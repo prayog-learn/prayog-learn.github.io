@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spin: why pulling your arms in speeds you up</title>
+  <meta name="description" content="Give a ring, a disc and a ball the same twist, slide masses along a rod, pull your arms in on a spinning chair, time a somersault dive, and see why a straight-line particle has angular momentum.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide{overflow-x:auto}
+.wide svg{display:block;width:100%;height:auto}
+@media (max-width:620px){.wide svg{min-width:560px}}
+table{border-collapse:collapse;margin:10px auto 0;font-size:14px}
+th,td{border:1px solid var(--border);padding:4px 10px;text-align:center;color:var(--text-primary);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{background:var(--bg-neutral);font-weight:600}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../">Prayog Learn</a> / Physics / <a href="../../class-11/physics/06-rotation/">Chapter 6: Rotation</a></div>
+  <h1>Spin: why pulling your arms in speeds you up</h1>
+  <p class="lede">A skater turning slowly draws in their arms and suddenly blurs. Nobody pushed. To see why, you need one new idea: in turning, it matters not only <em>how much</em> mass there is but <em>how far from the axis</em> it sits.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Mass far out resists more</b><span>The moment of inertia, I = Σ m r².</span></div>
+    <div class="step"><b>2. A twist speeds it up</b><span>Torque τ gives angular acceleration α = τ ÷ I.</span></div>
+    <div class="step"><b>3. No twist, no change</b><span>Without outside torque, L = I ω stays the same.</span></div>
+    <div class="step"><b>4. So shrink I</b><span>If I goes down, the spin ω must go up.</span></div>
+  </div>
+
+  <h2>1. Same twist, different spin</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="wide"><svg id="s1" viewBox="0 0 700 230" role="img" aria-label="A ring, a disc and a solid ball turned by equal torques"></svg></div>
+    <div class="ctl">
+      <button id="go1">Twist all three</button><button id="re1">Reset</button>
+      <label>Torque <input type="range" id="tq" min="0.05" max="0.3" step="0.01" value="0.2"><span id="tqv"></span></label>
+      <label>Mass <input type="range" id="m1" min="1" max="4" step="0.5" value="2"><span id="m1v"></span></label>
+      <label>Radius <input type="range" id="r1" min="0.2" max="0.5" step="0.05" value="0.3"><span id="r1v"></span></label>
+    </div>
+    <p class="note">All three have the same mass and radius. A hollow cylinder behaves like the ring, and a solid cylinder like the disc. The turning is shown five times slower than real.</p>
+  </div>
+
+  <h2>2. Move the mass, change the inertia</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="wide"><svg id="s2" viewBox="0 0 700 300" role="img" aria-label="Top view of a light rod with two half-kilogram beads, turning about an axis"></svg></div>
+    <div class="ctl">
+      <label>Beads from the rod's middle <input type="range" id="bd" min="0.1" max="0.5" step="0.01" value="0.5"><span id="bdv"></span></label>
+      <label>Axis away from the middle <input type="range" id="ax" min="0" max="0.5" step="0.01" value="0"><span id="axv"></span></label>
+    </div>
+    <div class="cards" id="c2"></div>
+    <p class="note">The rod itself is taken to have no mass. Every setting gets the same short flick, 0.1 N m s, so a smaller I turns faster.</p>
+  </div>
+
+  <h2>3. A pull on a wheel: the twin of F = ma</h2>
+  <div class="panel">
+    <div class="narr" id="n3" aria-live="polite"></div>
+    <div class="wide"><svg id="s3" viewBox="0 0 700 250" role="img" aria-label="A cord unwinding from a flywheel, with bars for work done and kinetic energy"></svg></div>
+    <div class="ctl">
+      <button id="go3">Pull 2 m of cord</button>
+      <label>Force <input type="range" id="f" min="5" max="50" step="1" value="25"><span id="fv"></span></label>
+      <label>Wheel mass <input type="range" id="m3" min="5" max="40" step="1" value="20"><span id="m3v"></span></label>
+      <label>Radius <input type="range" id="r3" min="0.1" max="0.4" step="0.01" value="0.2"><span id="r3v"></span></label>
+    </div>
+    <div class="wide"><table id="twin"></table></div>
+  </div>
+
+  <h2>4. The spinning chair</h2>
+  <div class="panel">
+    <div class="narr" id="n4" aria-live="polite"></div>
+    <div class="wide"><svg id="s4" viewBox="0 0 700 300" role="img" aria-label="Top view of a person on a turning chair holding a weight in each hand, with bars for inertia, spin, angular momentum and energy"></svg></div>
+    <div class="ctl">
+      <label>Arms <input type="range" id="arm" min="0.2" max="0.8" step="0.001" value="0.8"><span id="armv"></span></label>
+      <button id="go4">Pause</button>
+      <button id="book">Case: I drops to 2/5</button>
+    </div>
+    <p class="note">A frictionless chair. The person and chair count as 1.2 kg m², with a 3 kg weight in each hand.</p>
+  </div>
+
+  <h2>5. Dive: land it head first</h2>
+  <div class="panel">
+    <div class="narr" id="n5" aria-live="polite"></div>
+    <div class="wide"><svg id="s5" viewBox="0 0 700 380" role="img" aria-label="A diver leaving a 10 metre platform and turning while falling"></svg></div>
+    <div class="ctl">
+      <button id="go5">Jump</button><button id="tuck" aria-pressed="false">Tuck</button>
+      <label><input type="checkbox" id="slow" checked> Half speed</label>
+    </div>
+    <p class="note">Jump, tuck to spin fast, then straighten in time to enter the water head first after one and a half somersaults. The body values are round, illustrative numbers: I is 14 kg m² straight and 4 kg m² tucked.</p>
+  </div>
+
+  <h2>6. Going straight, yet "turning"</h2>
+  <div class="panel">
+    <div class="narr" id="n6" aria-live="polite"></div>
+    <div class="wide"><svg id="s6" viewBox="0 0 700 260" role="img" aria-label="A particle moving in a straight line past a point O, sweeping out equal areas in equal times"></svg></div>
+    <div class="ctl">
+      <button id="go6">Move</button>
+      <label>Miss distance <input type="range" id="d6" min="0" max="3" step="0.1" value="2"><span id="d6v"></span></label>
+      <label>Speed <input type="range" id="v6" min="0.5" max="2.5" step="0.1" value="1.2"><span id="v6v"></span></label>
+    </div>
+    <p class="note">Each coloured slice is what the line from O to the particle sweeps in one second. A 1 kg particle, no forces.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>Beat the ball.</strong> In section 1, can you change mass or radius so that the ring wins? (They all change together.)</li>
+    <li><strong>Find the laziest rod.</strong> In section 2, which two settings make the spin slowest?</li>
+    <li><strong>Double the wheel's radius.</strong> In section 3, pull the same 2 m. Why is the final energy unchanged but the spin lower?</li>
+    <li><strong>Count the cost.</strong> In section 4, pull your arms fully in and read the energy. Who supplied the extra?</li>
+    <li><strong>Aim at O.</strong> In section 6, set the miss distance to zero. What happens to the angular momentum?</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p>Every piece of a turning body moves in a circle. A piece at distance r moves at speed rω, so its energy is ½ m r² ω². Adding the pieces gives ½ I ω² with <strong>I = Σ m r²</strong>. That r² is why a ring is harder to start than a ball of the same mass and radius: all of the ring is as far out as it can be.</p>
+  <p>A torque changes the <strong>angular momentum</strong> L. When the outside torque along the axis is zero, L cannot change. Pulling your arms in is an inside force: it lowers I, so ω = L ÷ I rises. The energy L² ÷ 2I rises too, and it comes from the work your muscles do hauling the weights inward against their tendency to fly straight on.</p>
+  <p>Angular momentum does not need anything to go round. For one particle it is m v times the distance by which its line of travel misses the chosen point. On a straight path at steady speed, neither changes.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> the same physics at work. <span class="chip">Same maths</span> the same equations doing a different job.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Skating spins</h3>
+      <span class="tag method">Same effect</span>
+      <p>Skaters enter a spin with limbs spread, then pull them close to the body to turn faster.</p>
+      <button class="try" data-try="s4">Try it: the chair</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Figure_skating_spins" target="_blank" rel="noopener">Figure skating spins (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Somersault dives</h3>
+      <span class="tag method">Same effect</span>
+      <p>Divers somersault in straight, pike or tuck positions. Each shape has its own I, so the same take-off gives a different spin.</p>
+      <button class="try" data-try="s5">Try it: dive</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Diving_(sport)" target="_blank" rel="noopener">Diving (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Pulsars</h3>
+      <span class="tag method">Same effect</span>
+      <p>When a large star's core collapses into a tiny neutron star, its radius shrinks enormously and its spin speeds up to match.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Neutron_star" target="_blank" rel="noopener">Neutron star (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Flywheel energy stores</h3>
+      <span class="tag method">Same effect</span>
+      <p>A motor spins up a heavy rotor to bank energy as ½ I ω², and takes it back later by slowing the rotor down.</p>
+      <button class="try" data-try="s3">Try it: the wheel</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Flywheel_energy_storage" target="_blank" rel="noopener">Flywheel energy storage (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Turning spacecraft</h3>
+      <span class="tag method">Same effect</span>
+      <p>Spin a wheel one way inside a spacecraft and the craft turns the other way, with no fuel burnt. The total L stays put.</p>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Reaction_wheel" target="_blank" rel="noopener">Reaction wheel (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Planets</h3>
+      <span class="tag method">Same effect</span>
+      <p>Kepler found that the line from the Sun to a planet sweeps equal areas in equal times. It is section 6 with a force that always points at O, so L still cannot change.</p>
+      <button class="try" data-try="s6">Try it: equal areas</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Kepler%27s_laws_of_planetary_motion" target="_blank" rel="noopener">Kepler's laws (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Inertia:</strong> ring M R², disc ½ M R², solid ball ⅖ M R². The rod and the chair add up m r² for each weight.</li>
+      <li><strong>Steady torque</strong> (sections 1 and 3): α = τ ÷ I, ω = α t, θ = ½ α t², worked out exactly at each frame.</li>
+      <li><strong>Chair and diver:</strong> L is held fixed and ω = L ÷ I at every instant. The angle is added up in small time steps.</li>
+      <li><strong>Dive path:</strong> the centre of mass falls freely from 11 m with 3 m/s upward. Air resistance is ignored.</li>
+      <li><strong>Straight line:</strong> L = m(x v<sub>y</sub> − y v<sub>x</sub>) about O.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks"></ul>
+    <p>Full developer notes: demos/METHODS.md § 24.</p>
+  </details>
+
+  <footer>Part of <a href="../../">Prayog Learn</a>. Last in <a href="../../class-11/physics/06-rotation/">Chapter 6: Rotation</a>. Before this: <a href="../balance/">Balance</a>.</footer>
+</div>
+<script>
+// METHODS.md § 24. SI units throughout; angles in radians.
+const $=i=>document.getElementById(i), val=i=>+$(i).value, TAU=2*Math.PI;
+const line=(x1,y1,x2,y2,c='var(--b)',w=1.5,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const text=(x,y,s,anchor='middle')=>`<text class="ts" x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
+const dot=(x,y,r,fill='var(--accent)',extra='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
+const cards=a=>a.map(([k,v])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+const say=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
+const run={}; // which sections are animating
+
+// Section 1: equal torque on three shapes
+const SHAPES=[['Ring',1,'M R²'],['Disc',.5,'½ M R²'],['Solid ball',.4,'⅖ M R²']];
+const T1=4, SLOW=5;
+let t1=0, ph1=[0,0,0];
+const race=()=>SHAPES.map(([,k])=>{const I=k*val('m1')*val('r1')**2,a=val('tq')/I;return{I,a,w:a*t1,th:.5*a*t1*t1}});
+function draw1(){$('tqv').textContent=val('tq').toFixed(2)+' N m';$('m1v').textContent=val('m1')+' kg';$('r1v').textContent=val('r1').toFixed(2)+' m';
+ const r=40+val('r1')*60;
+ $('s1').innerHTML=race().map((s,i)=>{const x=120+i*230,y=92,th=s.th/SLOW,px=x+(r-5)*Math.cos(th),py=y+(r-5)*Math.sin(th);
+  const body=i===0?`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--text-primary)" stroke-width="10"/>`
+   :i===1?dot(x,y,r,'var(--bg-neutral)','stroke="var(--text-primary)" stroke-width="2"')
+   :`<radialGradient id="ball" cx=".35" cy=".35"><stop offset="0" stop-color="var(--bg2)"/><stop offset="1" stop-color="var(--t)"/></radialGradient>`+dot(x,y,r,'url(#ball)');
+  return body+line(x,y,px,py,'var(--accent)',3)+dot(px,py,6)+dot(x,y,3,'var(--text-primary)')
+   +text(x,180,`${SHAPES[i][0]}: I = ${SHAPES[i][2]} = ${s.I.toFixed(3)} kg m²`)+text(x,200,`α = ${s.a.toFixed(2)} rad/s²`)+text(x,218,`ω = ${s.w.toFixed(2)} rad/s`)}).join('');
+ say('n1',t1===0?'Each gets the same torque for 4 seconds. Which will be spinning fastest? Guess, then twist.'
+  :t1<T1?'The ball pulls ahead: less of its mass is far from the axis.'
+  :'After 4 s the ball spins 2.5 times as fast as the ring and 1.25 times as fast as the disc. That holds for any mass and radius.');}
+$('go1').onclick=()=>{if(t1>=T1)t1=0;run[1]=!run[1];$('go1').textContent=run[1]?'Pause':'Twist all three';draw1()};
+const reset1=()=>{t1=0;run[1]=false;$('go1').textContent='Twist all three';draw1()};
+$('re1').onclick=$('tq').oninput=$('m1').oninput=$('r1').oninput=reset1;
+
+// Section 2: two 0.5 kg beads on a light rod
+const BEAD=.5, J=.1;
+let th2=0;
+const rod=(d,a)=>{const I=BEAD*((d-a)**2+(d+a)**2);return{I,w:J/I,k:Math.sqrt(I/(2*BEAD))}};
+function draw2(){const d=val('bd'),a=val('ax'),s=rod(d,a),S=130,cx=350,cy=150,c=Math.cos(th2),n=Math.sin(th2);
+ $('bdv').textContent=d.toFixed(2)+' m';$('axv').textContent=a.toFixed(2)+' m';
+ const p=u=>[cx+(u-a)*S*c,cy+(u-a)*S*n],e1=p(-.5),e2=p(.5),b1=p(-d),b2=p(d),mid=p(0);
+ const path=u=>`<circle cx="${cx}" cy="${cy}" r="${Math.abs(u-a)*S}" fill="none" stroke="var(--t)" stroke-dasharray="4 4"/>`;
+ $('s2').innerHTML=path(-d)+path(d)+line(...e1,...e2,'var(--text-primary)',4)+dot(...b1,12)+dot(...b2,12)+dot(...mid,3,'var(--text-warning)')
+  +dot(cx,cy,6,'var(--card)','stroke="var(--text-primary)" stroke-width="3"')+text(20,24,'○ axis (pointing at you)','start')+text(20,42,"• middle of the rod",'start');
+ $('c2').innerHTML=cards([['Distances from the axis',`${Math.abs(d-a).toFixed(2)} m and ${(d+a).toFixed(2)} m`],['I = Σ m r²',s.I.toFixed(3)+' kg m²'],['Spin after the flick',s.w.toFixed(2)+' rad/s'],['Radius of gyration k',s.k.toFixed(3)+' m']]);
+ say('n2',a===0?(d>.35?'The beads are far out, so the flick only turns the rod slowly.':'Same mass, pulled inward: I has fallen and the flick spins it much faster.')
+  :`The axis is off the middle. I has grown by (total mass) × (shift)² = ${(2*BEAD*a*a).toFixed(3)} kg m². Turning about the centre of mass is always easiest.`);}
+$('bd').oninput=$('ax').oninput=draw2;
+
+// Section 3: cord on a flywheel (a disc)
+const CORD=2;
+let t3=0;
+const wheel=()=>{const F=val('f'),M=val('m3'),R=val('r3'),I=.5*M*R*R,tau=F*R,a=tau/I,end=Math.sqrt(2*CORD/R/a),t=Math.min(t3,end),th=.5*a*t*t,w=a*t;return{F,M,R,I,tau,a,end,th,w,s:th*R,W:tau*th,K:.5*I*w*w}};
+function draw3(){const s=wheel(),x=150,y=110,r=s.R*220,hand=y+10+s.s*55,max=50*CORD;
+ $('fv').textContent=s.F+' N';$('m3v').textContent=s.M+' kg';$('r3v').textContent=s.R.toFixed(2)+' m';
+ let g=dot(x,y,r,'var(--bg-neutral)','stroke="var(--text-primary)" stroke-width="3"');
+ for(let i=0;i<6;i++){const q=s.th+i*TAU/6;g+=line(x,y,x+r*Math.cos(q),y+r*Math.sin(q),'var(--t)')}
+ g+=line(x+r,y,x+r,hand,'var(--accent)',2.5)+`<path d="M${x+r-7} ${hand}h14l-7 14z" fill="var(--accent)"/>`+text(x+r+14,hand+8,`${s.s.toFixed(2)} m pulled`,'start');
+ [['Work done by the pull, F × s',s.W,'var(--accent)'],['Kinetic energy, ½ I ω²',s.K,'var(--text-warning)']].forEach(([k,v,c],i)=>{const by=70+i*70;
+  g+=text(330,by-8,`${k} = ${v.toFixed(1)} J`,'start')+`<rect x="330" y="${by}" width="${v/max*340}" height="22" rx="4" fill="${c}"/>`});
+ $('s3').innerHTML=g;
+ const rows=[['','Straight line: block','Turning: this wheel'],
+  ['How far',`x = ${s.s.toFixed(2)} m`,`θ = ${s.th.toFixed(2)} rad`],['How fast',`v = ${(s.w*s.R).toFixed(2)} m/s (rim)`,`ω = ${s.w.toFixed(2)} rad/s`],
+  ['Inertia','M',`I = ${s.I.toFixed(3)} kg m²`],['Push',`F = ${s.F} N`,`τ = F R = ${s.tau.toFixed(2)} N m`],
+  ["Newton's law",'F = M a',`τ = I α, α = ${s.a.toFixed(2)} rad/s²`],['Work','F x','τ θ'],['Energy','½ M v²','½ I ω²'],['Momentum','p = M v',`L = I ω = ${(s.I*s.w).toFixed(2)} kg m²/s`]];
+ $('twin').innerHTML=rows.map((r,i)=>'<tr>'+r.map((c,j)=>i===0||j===0?`<th>${c}</th>`:`<td>${c}</td>`).join('')+'</tr>').join('');
+ say('n3',t3===0?'Pull the cord and watch the two energy bars.':t3<s.end?'Every joule the hand puts in shows up as spin.':`Done in ${s.end.toFixed(2)} s: work and kinetic energy are both ${s.K.toFixed(1)} J. Nothing was lost.`);}
+$('go3').onclick=()=>{t3=0;run[3]=true;draw3()};
+$('f').oninput=$('m3').oninput=$('r3').oninput=()=>{t3=0;run[3]=false;draw3()};
+
+// Section 4: turntable, L fixed
+const I0=1.2, HAND=3, chairI=r=>I0+2*HAND*r*r;
+const W0=40*TAU/60, L4=chairI(.8)*W0; // starts at 40 rev/min, arms out
+let th4=0;
+function draw4(){const r=val('arm'),I=chairI(r),w=L4/I,K=L4*L4/(2*I),K0=L4*L4/(2*chairI(.8)),x=170,y=150,S=150,c=Math.cos(th4),n=Math.sin(th4);
+ $('armv').textContent=r.toFixed(2)+' m out';
+ const h1=[x+r*S*c,y+r*S*n],h2=[x-r*S*c,y-r*S*n];
+ let g=dot(x,y,52,'var(--bg-neutral)','stroke="var(--t)"')+line(...h1,...h2,'var(--text-primary)',9)+dot(...h1,15)+dot(...h2,15)
+  +`<ellipse cx="${x}" cy="${y}" rx="36" ry="21" fill="var(--t)" transform="rotate(${th4*180/Math.PI} ${x} ${y})"/>`+dot(x,y,16,'var(--card)','stroke="var(--text-primary)" stroke-width="2"')+dot(x-13*n,y+13*c,4,'var(--text-primary)');
+ [['Inertia I',I,chairI(.8),I.toFixed(2)+' kg m²'],['Spin ω',w,L4/chairI(.2),(w*60/TAU).toFixed(0)+' rev/min'],['Angular momentum L = I ω',L4,L4,L4.toFixed(1)+' kg m²/s (unchanged)'],['Kinetic energy ½ I ω²',K,L4*L4/(2*chairI(.2)),K.toFixed(0)+' J']].forEach(([k,v,max,label],i)=>{const by=50+i*66;
+  g+=text(350,by-8,`${k}: ${label}`,'start')+`<rect x="350" y="${by}" width="${v/max*320}" height="20" rx="4" fill="${i===2?'var(--text-warning)':'var(--accent)'}"/>`});
+ $('s4').innerHTML=g;
+ say('n4',r>.79?'Arms out: large I, slow spin. Now drag the Arms slider inward.'
+  :`I is ${(I/chairI(.8)).toFixed(2)} of its starting value, so the spin is ${(chairI(.8)/I).toFixed(2)} times faster. L has not moved. The energy is up ${(K-K0).toFixed(0)} J: that is the work you did pulling the weights in.`);}
+$('arm').oninput=draw4;
+const spin4=on=>{run[4]=on;$('go4').textContent=on?'Pause':'Spin'};
+$('go4').onclick=()=>spin4(!run[4]);
+$('book').onclick=()=>{$('arm').value=Math.sqrt((.4*chairI(.8)-I0)/(2*HAND));spin4(true);draw4()};
+
+// Section 5: dive
+const I_OUT=14, I_IN=4, L5=40, H=11, VY=3, G=9.8, ENTRY=1;
+const T5=(VY+Math.sqrt(VY*VY+2*G*(H-ENTRY)))/G;
+let t5=0, th5=0, k5=0, tucked=false, done=null;
+const inertia=k=>I_OUT+(I_IN-I_OUT)*k;
+function step5(dt){dt=Math.min(dt,T5-t5);const n=Math.ceil(dt/.002)||1,h=dt/n;
+ for(let i=0;i<n;i++){k5+=Math.max(-h/.15,Math.min(h/.15,(tucked?1:0)-k5));th5+=L5/inertia(k5)*h;t5+=h}
+ if(t5>=T5-1e-9){run[5]=false;const deg=th5*180/Math.PI,off=((deg%360)+360)%360-180;done={deg,off,turns:deg/360}}}
+function draw5(){const S=29,X=90+t5*170,y=H+VY*t5-G*t5*t5/2,Y=m=>350-m*S,cy=Y(y),deg=th5*180/Math.PI;
+ let g=`<rect x="0" y="${Y(0)}" width="700" height="30" fill="var(--accent)" opacity=".25"/>`+line(0,Y(10),80,Y(10),'var(--text-primary)',6)+line(30,Y(10),30,Y(0),'var(--t)',4)+text(40,Y(10)-10,'10 m');
+ const limb=(a,b)=>line(...a,...b,'var(--text-primary)',8), mix=(p,q)=>[p[0]+(q[0]-p[0])*k5,p[1]+(q[1]-p[1])*k5];
+ // body points (head up at angle 0), straight and tucked, about the centre of mass
+ const hip=mix([0,2],[-7,5]),sh=mix([0,-16],[0,-12]),head=mix([0,-27],[8,-17]),knee=mix([0,17],[11,-3]),foot=mix([0,31],[5,13]);
+ g+=`<g transform="translate(${X} ${cy}) rotate(${deg})">`+limb(sh,hip)+limb(hip,knee)+limb(knee,foot)+dot(...head,7,'var(--accent)')+'</g>';
+ g+=text(560,30,`turned ${deg.toFixed(0)}°`,'start')+text(560,50,`ω = ${(L5/inertia(k5)).toFixed(1)} rad/s`,'start')+text(560,70,`I = ${inertia(k5).toFixed(1)} kg m²`,'start')+text(560,90,`L = ${L5} kg m²/s`,'start');
+ $('s5').innerHTML=g;
+ say('n5',done?(Math.abs(done.off)<=30&&done.turns>1?`Clean entry, ${Math.abs(done.off).toFixed(0)}° from vertical after ${done.turns.toFixed(2)} somersaults.`
+   :done.turns<1?`Only ${done.turns.toFixed(2)} somersaults. Tuck sooner or for longer.`
+   :`Splash: ${Math.abs(done.off).toFixed(0)}° from head-first. ${done.off<0?'You under-rotated: stay tucked a little longer.':'You over-rotated: straighten sooner.'}`)
+  :t5===0?`You will be in the air for ${T5.toFixed(2)} s, with angular momentum ${L5} kg m²/s set at take-off. Press Jump, then Tuck.`
+  :tucked?'Tucked: small I, fast spin. Straighten in time.':'Straight: large I, slow spin.');}
+function setTuck(v){tucked=v;$('tuck').textContent=v?'Straighten':'Tuck';$('tuck').setAttribute('aria-pressed',v)}
+$('go5').onclick=()=>{t5=th5=k5=0;done=null;setTuck(false);run[5]=true;draw5()};
+$('tuck').onclick=()=>setTuck(!tucked);
+
+// Section 6: straight line past O
+const OX=350, OY=215, PX=55, X0=-6;
+let t6=2.5;
+const particle=(t,v,d)=>({x:X0+v*t,y:d,vx:v,vy:0});
+const angMom=p=>Math.abs(p.x*p.vy-p.y*p.vx); // m = 1 kg
+function draw6(){const d=val('d6'),v=val('v6'),p=particle(t6,v,d),sx=x=>OX+x*PX,sy=y=>OY-y*60;
+ $('d6v').textContent=d.toFixed(1)+' m';$('v6v').textContent=v.toFixed(1)+' m/s';
+ let g=line(sx(X0),sy(d),sx(-X0),sy(d),'var(--b)',1.5,'5 4');
+ for(let k=0;k<t6;k++){const a=X0+v*k,b=X0+v*Math.min(t6,k+1);g+=`<path d="M${OX} ${OY}L${sx(a)} ${sy(d)}L${sx(b)} ${sy(d)}Z" fill="var(--accent)" opacity="${k%2?.18:.35}"/>`}
+ g+=line(OX,OY,sx(p.x),sy(d),'var(--text-primary)',2)+line(OX,OY,OX,sy(d),'var(--text-warning)',3)+dot(OX,OY,5,'var(--text-primary)')+text(OX,OY+20,'O')+text(OX+8,(OY+sy(d))/2,`miss distance ${d.toFixed(1)} m`,'start')
+  +dot(sx(p.x),sy(d),9)+line(sx(p.x),sy(d),sx(p.x)+v*35,sy(d),'var(--accent)',3);
+ $('s6').innerHTML=g;
+ const r=Math.hypot(p.x,p.y),ang=Math.atan2(p.y,p.x)*180/Math.PI;
+ say('n6',d===0?'The line of travel goes through O, so L is zero: nothing sweeps out.'
+  :`r = ${r.toFixed(2)} m and the angle ${ang.toFixed(0)}° keep changing, but L = m v × (miss distance) = ${angMom(p).toFixed(2)} kg m²/s does not. Each full second sweeps ${(v*d/2).toFixed(2)} m².`);}
+$('go6').onclick=()=>{run[6]=!run[6];$('go6').textContent=run[6]?'Pause':'Move';if(run[6]&&X0+val('v6')*t6>=-X0-.01)t6=0};
+$('d6').oninput=draw6;$('v6').oninput=()=>{t6=Math.min(t6,-2*X0/val('v6'));draw6()};
+
+// one clock for everything
+let last=null;
+function frame(now){const dt=last===null?0:Math.min(.05,(now-last)/1000);last=now;
+ if(run[1]){t1=Math.min(T1,t1+dt);if(t1>=T1){run[1]=false;$('go1').textContent='Twist again'}draw1()}
+ th2=(th2+rod(val('bd'),val('ax')).w*dt)%TAU;draw2();
+ if(run[3]){t3+=dt;if(t3>=wheel().end){t3=wheel().end;run[3]=false}draw3()}
+ if(run[4]){th4=(th4+L4/chairI(val('arm'))*dt)%TAU;draw4()}
+ if(run[5]){step5(dt*($('slow').checked?.5:1));draw5()}
+ if(run[6]){t6+=dt;const end=-2*X0/val('v6');if(t6>=end){t6=end;run[6]=false;$('go6').textContent='Move'}draw6()}
+ requestAnimationFrame(frame)}
+
+document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>$(b.dataset.try).scrollIntoView({behavior:'smooth',block:'center'}));
+
+// "How we checked it": results of the checks recorded in METHODS.md § 24
+$('checks').innerHTML=[
+ 'Adding up m r² over 2 million random points gave 0.4002 for the solid ball (formula 0.4), 0.4997 for the disc (0.5) and exactly 1 for the ring.',
+ 'Stepping τ = I α forward in tiny steps for the example wheel (25 N, 20 kg, 0.2 m) gave 50.00 J of work and 50.00 J of kinetic energy.',
+ 'On the chair, the work needed to haul the weights in, added up from the force m ω² r at each radius, equals the rise in ½ I ω²: 110.54 J both ways.',
+ 'The example case (I falls to 2/5, starting at 40 rev/min) reaches 100 rev/min, to within the slider\'s step.',
+ 'A dive with no tuck turns 289.28°, the same as L T ÷ I.',
+ 'At 1,000 random moments the straight-line particle had L = m v d and swept v d ÷ 2 each second.'
+].map(t=>`<li>${t}</li>`).join('');
+
+spin4(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+draw1();draw2();draw3();draw4();draw5();draw6();requestAnimationFrame(frame);
+</script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>
