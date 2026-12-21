@@ -50,6 +50,12 @@
     catch (e) { analyser = null; }
   }
 
+  // set a slider, a tick box or a drop-down by its id, and tell the demo, whichever kind of event it listens for
+  function setControl(id, v) {
+    const el = document.getElementById(id);
+    if (el.type === 'checkbox') { el.checked = !!v; el.dispatchEvent(new Event('change')); return; }
+    el.value = v; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change'));
+  }
   function begin(line) {        // read each action's starting value once, so a glide knows where it starts
     return line.do.map(a => {
       return { ...a, at: a.at ?? 0, done: false };
@@ -61,8 +67,8 @@
       // a glide or view move reads where it starts only when it begins, and stops once it has arrived
       if ((a.type === 'glide' || a.type === 'view') && f >= a.at && a.from === undefined) a.from = a.type === 'glide' ? +document.getElementById(a.id).value : [views[a.id].az, views[a.id].el];
       if ((a.type === 'glide' || a.type === 'view') && a.done) continue;
-      if (a.type === 'set' && f >= a.at && !a.done) { a.done = true; for (const [id, v] of Object.entries(a.values)) { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('input')); } }
-      else if (a.type === 'click' && f >= a.at && !a.done) { a.done = true; const el = document.getElementById(a.id); if (!a.ifTextStarts || el.textContent.startsWith(a.ifTextStarts)) el.click(); }
+      if (a.type === 'set' && f >= a.at && !a.done) { a.done = true; for (const [id, v] of Object.entries(a.values)) setControl(id, v); }
+      else if (a.type === 'click' && f >= a.at && !a.done) { a.done = true; const el = a.selector ? document.querySelector(a.selector) : document.getElementById(a.id); if (el && (!a.ifTextStarts || el.textContent.startsWith(a.ifTextStarts))) el.click(); }
       else if (a.type === 'glide' && f >= a.at) { const el = document.getElementById(a.id), r = (f - a.at) / (a.over || .3), t = ease(r); el.value = a.from + (a.to - a.from) * t; el.dispatchEvent(new Event('input')); if (r >= 1) a.done = true; }
       else if (a.type === 'view' && f >= a.at) { const v = views[a.id], r = (f - a.at) / (a.over || .3), t = ease(r), RAD = Math.PI / 180;
         v.az = a.from[0] + (a.az * RAD - a.from[0]) * t; v.el = a.from[1] + (a.el * RAD - a.from[1]) * t; v.draw(); if (r >= 1) a.done = true; }
@@ -90,7 +96,9 @@
   // put the demo back as the student found it (the guide's own "start" block)
   function restore() {
     const s = sec.start; if (!s) return;
-    for (const [id, v] of Object.entries(s.values || {})) { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('input')); }
+    // buttons first (a mode or a shape), then the slider and tick values
+    for (const c of s.click || []) { const el = c.startsWith('[') ? document.querySelector(c) : document.getElementById(c); if (el) el.click(); }
+    for (const [id, v] of Object.entries(s.values || {})) setControl(id, v);
     const sw = s.swap && document.getElementById(s.swap); if (sw && sw.textContent.startsWith('Swap back')) sw.click();
     if (s.view) { const v = views[s.view.id]; v.az = s.view.az * Math.PI / 180; v.el = s.view.el * Math.PI / 180; v.draw(); }
   }

@@ -97,6 +97,8 @@ footer { margin-top: 40px; font-size: 13px; color: var(--text-muted); }
 .gd-dots i.done { background: var(--accent); opacity: .55; }
 .gd-dots i.now { background: var(--accent); }
 .gd-spot { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+/* a picture sits in a scrolling box that would cut an outside outline: draw it inside */
+svg.gd-spot { outline-offset: -3px; }
 @media (max-width: 520px) { .gd-face { width: 48px; height: 48px; } .gd { gap: 8px; } }
 /* while the guide talks, its captions replace the demo's own text box */
 .gd-on .narr { display: none; }
