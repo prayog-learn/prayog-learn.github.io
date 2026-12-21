@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D arrows: why a spinning wheel turns instead of falling</title>
+  <meta name="description" content="Turn vectors around in 3D: the cross product and the right-hand rule, torque and angular momentum as arrows, and why a spinning wheel hung by a string precesses.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:72px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+/* touch: a sideways drag turns the view, an up-down swipe still scrolls the page */
+svg.v3{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.work{overflow-x:auto;font:13px/1.8 Consolas,ui-monospace,monospace;color:var(--text-primary);white-space:pre;margin:8px 0 0}
+.beyond{font-size:12px;padding:1px 7px;border-radius:6px;border:1px solid var(--text-warning);color:var(--text-warning)}
+/* one colour per kind of arrow, the same in every picture */
+:root{--va:#2563a8;--vb:#a8439a;--vc:var(--accent);--vl:#c2571a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--va:#6ba8e8;--vb:#df83d1;--vl:#f08a4b}}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/06-rotation/">Chapter 6: Rotation</a></div>
+  <h1>3D arrows: why a spinning wheel turns instead of falling</h1>
+  <p class="lede">Hang a bicycle wheel by one end of its axle. It flops down, as you would expect. Now spin it fast and try again: it stays up and slowly walks round in a circle. To see why, you need a way of multiplying two arrows that gives a third arrow, pointing out of their plane.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Two arrows, one new one</b><span>a × b is at right angles to both.</span></div>
+    <div class="step"><b>2. Turning has a direction</b><span>Curl your right hand; the thumb points along it.</span></div>
+    <div class="step"><b>3. Torque changes L</b><span>τ = dL/dt, arrow for arrow.</span></div>
+    <div class="step"><b>4. Sideways push, sideways turn</b><span>So a spinning wheel circles instead of falling.</span></div>
+  </div>
+  <p class="note">In every picture, drag sideways or diagonally to look from another side.</p>
+
+  <h2>1. Two arrows make a third</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <svg class="v3" id="s1" viewBox="0 0 480 360" role="img" aria-label="Two arrows on a flat floor and their cross product standing at right angles to both"></svg>
+    <div class="ctl">
+      <label>Length of a <input type="range" id="la" min="0.5" max="3" step="0.1" value="2.5"><span id="lav"></span></label>
+      <label>Length of b <input type="range" id="lb" min="0.5" max="3" step="0.1" value="2"><span id="lbv"></span></label>
+      <label>Angle from a to b <input type="range" id="ang" min="0" max="360" step="1" value="60"><span id="angv"></span></label>
+    </div>
+    <div class="ctl">
+      <button id="swap">Swap: show b × a</button>
+      <button class="view">Reset view</button>
+    </div>
+    <div class="cards" id="c1"></div>
+    <p class="note">The shaded parallelogram has a and b as two sides. The dotted arc is the way your fingers curl: from the first arrow to the second, through the smaller angle.</p>
+  </div>
+
+  <h2>2. The same thing in numbers</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <svg class="v3" id="s2" viewBox="0 0 480 360" role="img" aria-label="Two arrows set by their components and their cross product"></svg>
+    <div class="ctl">
+      <label>a<sub>x</sub> <input type="range" id="ax" min="-5" max="5" step="1" value="3"><span></span></label>
+      <label>a<sub>y</sub> <input type="range" id="ay" min="-5" max="5" step="1" value="-4"><span></span></label>
+      <label>a<sub>z</sub> <input type="range" id="az" min="-5" max="5" step="1" value="5"><span></span></label>
+    </div>
+    <div class="ctl">
+      <label>b<sub>x</sub> <input type="range" id="bx" min="-5" max="5" step="1" value="-2"><span></span></label>
+      <label>b<sub>y</sub> <input type="range" id="by" min="-5" max="5" step="1" value="1"><span></span></label>
+      <label>b<sub>z</sub> <input type="range" id="bz" min="-5" max="5" step="1" value="-3"><span></span></label>
+    </div>
+    <div class="ctl">
+      <button id="ex64">Torque example</button>
+      <button id="ij">i × j</button>
+      <button id="par">Parallel arrows</button>
+      <button class="view">Reset view</button>
+    </div>
+    <div class="work" id="w2"></div>
+    <p class="note">i, j and k are arrows of length 1 along x, y and z. The pictured a × b is drawn to whatever scale fits: its length stands for an area, not a distance.</p>
+  </div>
+
+  <h2>3. A spinning body</h2>
+  <div class="panel">
+    <div class="narr" id="n3" aria-live="polite"></div>
+    <svg class="v3" id="s3" viewBox="0 0 480 360" role="img" aria-label="A spinning body with one marked point, its position arrow and its velocity arrow"></svg>
+    <div class="ctl">
+      <label>Angular velocity ω <input type="range" id="om" min="-3" max="3" step="0.1" value="1.5"><span id="omv"></span></label>
+      <label>Point's distance from axis <input type="range" id="rho" min="0" max="1.5" step="0.05" value="1.1"><span id="rhov"></span></label>
+    </div>
+    <div class="ctl">
+      <label>Point's height <input type="range" id="hp" min="-1" max="1.5" step="0.05" value="1"><span id="hpv"></span></label>
+      <label>Origin O on the axis <input type="range" id="oz" min="-1.2" max="1.2" step="0.05" value="0"><span id="ozv"></span></label>
+      <button class="view">Reset view</button>
+    </div>
+    <div class="cards" id="c3"></div>
+    <p class="note">ω is an arrow along the axis, of length equal to the turning rate. The velocity of the marked point P is v = ω × r. Slide the origin along the axis: r changes, v does not.</p>
+  </div>
+
+  <h2>4. Torque and angular momentum are arrows too</h2>
+  <div class="panel">
+    <div class="narr" id="n4" aria-live="polite"></div>
+    <svg class="v3" id="s4" viewBox="0 0 480 360" role="img" aria-label="A moving particle with its position, force, torque and angular momentum arrows"></svg>
+    <div class="ctl">
+      <label>Force on the particle <select id="force">
+        <option value="pull">Pulled towards O</option>
+        <option value="down">Pushed straight down</option>
+        <option value="none">No force</option>
+      </select></label>
+      <button id="re4">Start again</button>
+      <button class="view">Reset view</button>
+    </div>
+    <div class="cards" id="c4"></div>
+    <p class="note">One 1 kg particle. <strong style="color:var(--va)">r</strong> from O to the particle, <strong style="color:var(--vb)">F</strong> the force, <strong style="color:var(--vc)">τ = r × F</strong> and <strong style="color:var(--vl)">L = r × p</strong>, where p = mv. The last two start at O.</p>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <div class="narr" id="n5" aria-live="polite"></div>
+    <svg class="v3" id="s5" viewBox="0 0 480 360" role="img" aria-label="Two weights on a tilted rod spinning about a vertical axis, with angular velocity and angular momentum arrows"></svg>
+    <div class="ctl">
+      <label>Rod's angle to the axis <input type="range" id="tilt" min="0" max="90" step="1" value="45"><span id="tiltv"></span></label>
+      <label>Turning rate <input type="range" id="w5" min="0.5" max="3" step="0.1" value="1.5"><span id="w5v"></span></label>
+    </div>
+    <div class="ctl">
+      <label><input type="checkbox" id="pair"> Add a mirror-image rod</label>
+      <button class="view">Reset view</button>
+    </div>
+    <div class="cards" id="c5"></div>
+    <p class="note">A lopsided body: two 0.5 kg balls on a light 1 m rod, fixed at a slant to a vertical axle. The orange L of the whole body need not point along ω.</p>
+  </div>
+
+  <h2>5. The wheel on a string: precession</h2>
+  <div class="panel">
+    <div class="narr" id="n6" aria-live="polite"></div>
+    <svg class="v3" id="s6" viewBox="0 0 480 360" role="img" aria-label="A spinning wheel held at one end of its axle, with its angular momentum and the torque on it"></svg>
+    <div class="ctl">
+      <label>Wheel spin <input type="range" id="spin" min="-8" max="8" step="0.5" value="3"><span id="spinv"></span></label>
+      <label>String to wheel <input type="range" id="dist" min="0.05" max="0.3" step="0.01" value="0.15"><span id="distv"></span></label>
+    </div>
+    <div class="ctl">
+      <button id="go6">Let go</button><button id="re6">Hold it level</button>
+      <label><input type="checkbox" id="smooth"> Give it the exact sideways start</label>
+      <button class="view">Reset view</button>
+    </div>
+    <div class="cards" id="c6"></div>
+    <p class="note">A 2 kg wheel of radius 0.3 m. The end of the axle at the string is held still. <strong style="color:var(--vl)">L</strong> is the angular momentum, <strong style="color:var(--vc)">τ</strong> the torque of the wheel's weight, drawn from the tip of L because it says where that tip goes next. The chapter shows this as an activity; the rate formula and the wobble are <span class="beyond">Beyond the chapter</span></p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>Find the zero.</strong> In section 1, find every angle at which a × b vanishes, and the two where it is longest.</li>
+    <li><strong>Check a neighbour.</strong> In section 2, press i × j. Then make a = j and b = k, and then a = k and b = i. See the pattern?</li>
+    <li><strong>Balance the wheel.</strong> In section 4, make the lopsided body's torque zero in three different ways.</li>
+    <li><strong>Slow is fast.</strong> In section 5, halve the spin. Does the wheel go round faster or slower?</li>
+    <li><strong>Turn it backwards.</strong> Before you press Let go with a negative spin, say which way it will go round.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p>The <strong>cross product</strong> a × b has length ab sin θ and stands at right angles to both a and b. Of the two such directions, the right hand picks one. Order matters: b × a = −a × b.</p>
+  <p>Turning is described by arrows along the axis. A spinning body has ω, and each of its points moves with v = ω × r. A force has torque τ = r × F about an origin, a moving particle has angular momentum L = r × p, and for any system dL/dt = τ. This is Newton's second law again, with turning in place of moving.</p>
+  <p>Gravity pulls a hung wheel downwards, but its <em>torque</em> is horizontal, at right angles to the axle. A wheel at rest has L = 0, so the torque builds up L about that horizontal line, which means the wheel swings down. A wheel already spinning has a large L along its axle, and the small sideways additions τ dt swing that arrow round instead. The axle follows. With τ = mgd and a level axle, the rate is <strong>Ω = τ ÷ L</strong>, so faster spin means slower circling.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> the same physics at work. <span class="chip">Same maths</span> the same equations doing a different job.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>Electric motors</h3>
+      <span class="tag">Same maths</span>
+      <p>The magnetic force on a moving charge is a cross product, q v × B: at right angles to both the motion and the field.</p>
+      <button class="try" data-try="s1">Try it: two arrows</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Lorentz_force" target="_blank" rel="noopener">Lorentz force (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Lighting in 3D graphics</h3>
+      <span class="tag">Same maths</span>
+      <p>The cross product of two edges of a triangle gives its normal, the direction it faces, which decides how brightly it is lit.</p>
+      <button class="try" data-try="s2">Try it: components</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Normal_(geometry)" target="_blank" rel="noopener">Normal (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Wheel balancing</h3>
+      <span class="tag method">Same effect</span>
+      <p>A tyre with its mass unevenly spread shakes its bearings as it turns. Small added weights even it out.</p>
+      <button class="try" data-try="s5">Try it: the lopsided body</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Tire_balance" target="_blank" rel="noopener">Tire balance (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Gyrocompasses</h3>
+      <span class="tag method">Same effect</span>
+      <p>A fast spinning disc, nudged by the Earth's own rotation, finds true north without using magnetism.</p>
+      <button class="try" data-try="s6">Try it: the wheel</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Gyrocompass" target="_blank" rel="noopener">Gyrocompass (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Turning spacecraft</h3>
+      <span class="tag method">Same effect</span>
+      <p>Tilting a spinning rotor changes the direction of its L, and the torque that results turns the whole craft without using fuel as thrust.</p>
+      <button class="try" data-try="s6">Try it: the wheel</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Control_moment_gyroscope" target="_blank" rel="noopener">Control moment gyroscope (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>The Earth's slow wobble</h3>
+      <span class="tag method">Same effect</span>
+      <p>Gravity's torque on the slightly bulging Earth swings its axis round once in about 26,000 years.</p>
+      <button class="try" data-try="s6">Try it: the wheel</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Axial_precession" target="_blank" rel="noopener">Axial precession (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Spins in a magnetic field</h3>
+      <span class="tag">Same maths</span>
+      <p>Tiny magnets that also carry angular momentum, such as electrons and many nuclei, precess about a magnetic field. MRI relies on this.</p>
+      <button class="try" data-try="s6">Try it: the wheel</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Larmor_precession" target="_blank" rel="noopener">Larmor precession (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Drawing:</strong> each 3D point is turned by the view angle and flattened onto the screen with no perspective, so parallel lines stay parallel.</li>
+      <li><strong>Cross product:</strong> (a<sub>y</sub>b<sub>z</sub> − a<sub>z</sub>b<sub>y</sub>, a<sub>z</sub>b<sub>x</sub> − a<sub>x</sub>b<sub>z</sub>, a<sub>x</sub>b<sub>y</sub> − a<sub>y</sub>b<sub>x</sub>).</li>
+      <li><strong>Particle:</strong> stepped with F = ma in 2 ms steps (velocity Verlet). The pull towards O is F = −kr.</li>
+      <li><strong>Lopsided body:</strong> L = Σ r × mv over the balls, and the axle must supply τ = ω × L.</li>
+      <li><strong>Wheel:</strong> the axle's direction n and the vector L are stepped together, dn/dt = L × n ÷ I₁ and dL/dt = d n × (mg, downwards), with 4th-order Runge-Kutta in 1 ms steps. I₁ is the moment of inertia about the held end.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks"></ul>
+    <p>Full developer notes: demos/METHODS.md § 27.</p>
+  </details>
+
+  <footer>Part of <a href="../../../../../">Prayog Learn</a>. In <a href="../../../../../class-11/physics/06-rotation/">Chapter 6: Rotation</a>, before this: <a href="../centre-of-mass/">Centre of mass</a>. Next: <a href="../balance/">Balance</a>.</footer>
+</div>
+<script>
+// METHODS.md § 27. SI units; world axes are right-handed with z up.
+const $=i=>document.getElementById(i), val=i=>+$(i).value, G=9.8, RAD=Math.PI/180, TAU=2*Math.PI;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], len=a=>Math.hypot(...a), unit=a=>mul(a,1/(len(a)||1));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const num=(v,d=2)=>(Math.abs(v)<.5*10**-d?0:v).toFixed(d), vec=(v,d=2)=>'('+v.map(x=>num(x,d)).join(', ')+')';
+const cards=a=>a.map(([k,v])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+const say=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
+
+// one small 3D view per picture: azimuth and elevation, orthographic projection
+const views={};
+function view(id,scale,cx,cy,draw,az0=35,el0=22){
+ const v={az:az0*RAD,el:el0*RAD,scale,draw};views[id]=v;const s=$(id);
+ const P=p=>{const ca=Math.cos(v.az),sa=Math.sin(v.az),f=ca*p[0]+sa*p[1];
+  return[cx+v.scale*(-sa*p[0]+ca*p[1]),cy-v.scale*(Math.cos(v.el)*p[2]-Math.sin(v.el)*f)]};
+ const line=(a,b,c='var(--b)',w=1.5,dash='')=>{const A=P(a),B=P(b);return`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''}/>`};
+ const path=(pts,c='var(--t)',w=1.5,dash='',fill='none',op=1)=>`<path d="M${pts.map(p=>P(p).join(' ')).join('L')}" fill="${fill}" fill-opacity="${op}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+ const text=(p,t,c='var(--text-secondary)',dx=0,dy=0)=>{const A=P(p);return`<text class="ts" x="${A[0]+dx}" y="${A[1]+dy}" text-anchor="middle" style="fill:${c};font-weight:600">${t}</text>`};
+ const ball=(p,r,c='var(--text-primary)')=>{const A=P(p);return`<circle cx="${A[0]}" cy="${A[1]}" r="${r}" fill="${c}"/>`};
+ const arrow=(a,b,c,label='',w=3.5,dash='')=>{const A=P(a),B=P(b),L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<3)return'';
+  const ux=(B[0]-A[0])/L,uy=(B[1]-A[1])/L,h=Math.min(11,L),x=B[0]-ux*h,y=B[1]-uy*h;
+  return`<line x1="${A[0]}" y1="${A[1]}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''}/><path d="M${B[0]} ${B[1]}L${x-uy*h/2} ${y+ux*h/2}L${x+uy*h/2} ${y-ux*h/2}Z" fill="${c}"/>`
+   +(label?`<text class="ts" x="${B[0]+ux*13}" y="${B[1]+uy*13+4}" text-anchor="middle" style="fill:${c};font-weight:700;font-size:15px">${label}</text>`:'')};
+ const axes=n=>[[[n,0,0],'x'],[[0,n,0],'y'],[[0,0,n],'z']].map(([e,t])=>line(mul(e,-1),e,'var(--b)',1)+text(e,t,'var(--text-muted)',0,-3)).join('');
+ const floor=n=>{let g='';for(let i=-n;i<=n;i++)g+=line([i,-n,0],[i,n,0],'var(--b)',.5)+line([-n,i,0],[n,i,0],'var(--b)',.5);return g};
+ Object.assign(v,{P,line,path,text,ball,arrow,axes,floor,paint:g=>s.innerHTML=g});
+ let from=null;
+ s.addEventListener('pointerdown',e=>{from=[e.clientX,e.clientY];s.setPointerCapture(e.pointerId)});
+ s.addEventListener('pointermove',e=>{if(!from)return;v.az-=(e.clientX-from[0])*.01;v.el=Math.max(-1.4,Math.min(1.4,v.el+(e.clientY-from[1])*.01));from=[e.clientX,e.clientY];v.draw()});
+ s.addEventListener('pointerup',()=>from=null);s.addEventListener('pointercancel',()=>from=null);
+ s.parentNode.querySelectorAll('.view').forEach(b=>b.onclick=()=>{v.az=az0*RAD;v.el=el0*RAD;v.draw()});
+ return v;
+}
+const circle=(c,u,w,r,n=60,a0=0,a1=TAU)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return add(c,add(mul(u,r*Math.cos(a)),mul(w,r*Math.sin(a))))});
+
+// Section 1
+let swapped=false;
+const v1=view('s1',52,240,190,draw1);
+function draw1(){const a=val('la'),b=val('lb'),th=val('ang'),A=[a,0,0],B=[b*Math.cos(th*RAD),b*Math.sin(th*RAD),0];
+ const C=swapped?cross(B,A):cross(A,B),V=v1,small=th<=180?th:360-th,sense=th<=180?1:-1,area=a*b*Math.sin(small*RAD);
+ $('lav').textContent=a.toFixed(1);$('lbv').textContent=b.toFixed(1);$('angv').textContent=th+'°';
+ // curl arc from the first arrow to the second, through the smaller angle
+ const a0=swapped?th*RAD:0, a1=a0+(swapped?-sense:sense)*small*RAD;
+ let g=V.floor(3)+V.path([[0,0,0],A,add(A,B),B,[0,0,0]],'var(--t)',1,'4 3','var(--vc)',.18);
+ if(small>8&&small<179.5){const arc=circle([0,0,0],[1,0,0],[0,1,0],.8,30,a0,a1);g+=V.path(arc,'var(--text-primary)',1.5,'2 3')+V.arrow(arc[27],arc[30],'var(--text-primary)','',1.5)}
+ g+=V.arrow([0,0,0],A,'var(--va)','a')+V.arrow([0,0,0],B,'var(--vb)','b');
+ g+=len(C)<1e-9?V.ball([0,0,0],5,'var(--vc)'):V.arrow([0,0,0],mul(C,Math.min(1,3.2/len(C))),'var(--vc)',swapped?'b × a':'a × b',4.5);
+ V.paint(g);
+ $('c1').innerHTML=cards([['Smaller angle θ',small+'°'],['Length, ab sin θ',num(len(C))],['Area of the parallelogram',num(area)],['Points',Math.abs(C[2])<1e-9?'nowhere':C[2]>0?'up (+z)':'down (−z)']]);
+ say('n1',len(C)<1e-9?'The arrows lie along one line, so there is no parallelogram and no plane to stand at right angles to. The product is zero.'
+  :`Curl your right hand from ${swapped?'b to a':'a to b'}: your thumb points ${C[2]>0?'up':'down'}. The length ${num(len(C))} is the area of the shaded shape.${len(C)>3.2?' (The arrow is drawn shortened to fit.)':''}${swapped?' Swapping the order flipped the arrow and kept its length.':''}`);}
+['la','lb','ang'].forEach(i=>$(i).oninput=draw1);
+$('swap').onclick=()=>{swapped=!swapped;$('swap').textContent=swapped?'Swap back: show a × b':'Swap: show b × a';draw1()};
+
+// Section 2
+const v2=view('s2',26,240,180,draw2);
+const read=p=>['x','y','z'].map(c=>val(p+c));
+function draw2(){const a=read('a'),b=read('b'),c=cross(a,b),V=v2,sh=len(c)>6?6/len(c):1,d=mul(c,sh);
+ ['ax','ay','az','bx','by','bz'].forEach(i=>$(i).nextElementSibling.textContent=val(i));
+ let g=V.axes(6)+V.path([[0,0,0],a,add(a,b),b,[0,0,0]],'var(--t)',1,'4 3','var(--vc)',.18)+V.arrow([0,0,0],a,'var(--va)','a')+V.arrow([0,0,0],b,'var(--vb)','b')
+  +(len(c)<1e-9?V.ball([0,0,0],5,'var(--vc)'):V.arrow([0,0,0],d,'var(--vc)','a × b',4.5));
+ V.paint(g);
+ const br=x=>x<0?`(${x})`:x, row=(n,i,j)=>`${n}: ${br(a[i])}×${br(b[j])} − ${br(a[j])}×${br(b[i])} = ${c[['i','j','k'].indexOf(n)]}`;
+ $('w2').innerHTML=[row('i',1,2),row('j',2,0),row('k',0,1),`a × b = ${vec(c,0)}    length ${num(len(c))}`,`check: a·(a × b) = ${dot(a,c)},  b·(a × b) = ${dot(b,c)}`].map(t=>`<span class="r">${t}</span>`).join('\n'); // one span per row, so the guide can point at a row
+ say('n2',len(c)<1e-9?'a × b = 0: the two arrows are parallel, opposite, or one of them has no length.'
+  :'Each component uses only the other two directions. Both dot products in the last line are 0, so the new arrow really is at right angles to a and to b.');}
+const setAB=(a,b)=>{['x','y','z'].forEach((c,i)=>{$('a'+c).value=a[i];$('b'+c).value=b[i]});draw2()};
+['ax','ay','az','bx','by','bz'].forEach(i=>$(i).oninput=draw2);
+$('ex64').onclick=()=>setAB([3,-4,5],[-2,1,-3]);
+$('ij').onclick=()=>setAB([1,0,0],[0,1,0]);
+$('par').onclick=()=>setAB([2,1,1],[4,2,2]);
+
+// Section 3: v = omega x r
+let phi3=0;
+const v3=view('s3',80,240,200,draw3);
+const point=phi=>{const r=val('rho');return[r*Math.cos(phi),r*Math.sin(phi),val('hp')]};
+function draw3(){const w=val('om'),V=v3,p=point(phi3),O=[0,0,val('oz')],r=sub(p,O),W=[0,0,w],v=cross(W,r),rho=val('rho'),h=val('hp');
+ $('omv').textContent=w.toFixed(1)+' rad/s';$('rhov').textContent=rho.toFixed(2)+' m';$('hpv').textContent=h.toFixed(2)+' m';$('ozv').textContent=val('oz').toFixed(2)+' m';
+ let g=V.line([0,0,-1.5],[0,0,2.2],'var(--t)',1.5,'6 4');
+ // the body: a wheel-like disc through P, with four spokes that turn with it
+ g+=V.path(circle([0,0,h],[1,0,0],[0,1,0],1.5),'var(--t)',1,'','var(--t)',.1);
+ for(let k=0;k<4;k++){const q=phi3+k*Math.PI/2;g+=V.line([0,0,h],[1.5*Math.cos(q),1.5*Math.sin(q),h],'var(--b)',1.5)}
+ if(rho>0)g+=V.path(circle([0,0,h],[1,0,0],[0,1,0],rho),'var(--vc)',1,'3 4');
+ g+=V.arrow(O,p,'var(--va)','r')+V.arrow(O,add(O,mul(W,.6)),'var(--vl)','ω',5);
+ g+=V.ball(O,5)+V.text(O,'O','var(--text-primary)',-12,4)+V.arrow(p,add(p,mul(v,.35)),'var(--vc)','v')+V.ball(p,6)+V.text(p,'P','var(--text-primary)',0,16);
+ V.paint(g);
+ $('c3').innerHTML=cards([['ω × r',vec(v)+' m/s'],['Speed |v|',num(len(v))+' m/s'],['ω × distance from axis',num(Math.abs(w)*rho)+' m/s'],['ω · v and r · v',num(dot(W,v))+' and '+num(dot(r,v))]]);
+ say('n3',w===0?'Not turning: ω has no length, so every point is at rest.':rho===0?'P is on the axis. r lies along ω, so ω × r = 0: points on the axis do not move.'
+  :`v points along the circle P is tracing, at right angles to both ω and r. Its size is ω times the distance from the axis, not from O.${w<0?' Turning the other way flips ω, and so v.':''}`);}
+['om','rho','hp','oz'].forEach(i=>$(i).oninput=draw3);
+
+// Section 4a: one particle
+const K=.5, FD=.6, DT=.002;
+const forceAt=(kind,r)=>kind==='pull'?mul(r,-K):kind==='down'?[0,0,-FD]:[0,0,0];
+const start4=()=>({r:[2,0,.8],v:[0,1.2,.3],t:0,trail:[]});
+function step4(p,kind,h){const a=forceAt(kind,p.r);p.r=add(p.r,add(mul(p.v,h),mul(a,h*h/2)));p.v=add(p.v,mul(add(a,forceAt(kind,p.r)),h/2));p.t+=h} // m = 1 kg
+let p4=start4(), owed4=0;
+const v4=view('s4',55,240,200,draw4);
+function draw4(){const kind=$('force').value,V=v4,{r,v}=p4,F=forceAt(kind,r),L=cross(r,v),tau=cross(r,F);
+ let g=V.axes(3)+(p4.trail.length>1?V.path(p4.trail,'var(--t)',1.5,'3 3'):'');
+ g+=V.arrow([0,0,0],r,'var(--va)','r',2.5)+V.arrow([0,0,0],mul(L,.7),'var(--vl)','L',5)+V.arrow([0,0,0],mul(tau,.7),'var(--vc)','τ')+V.arrow(r,add(r,mul(F,1)),'var(--vb)','F')+V.arrow(r,add(r,mul(v,.6)),'var(--t)','p',2)+V.ball(r,7)+V.ball([0,0,0],4);
+ V.paint(g);
+ $('c4').innerHTML=cards([['L = r × p',vec(L)],['|L|',num(len(L))+' kg m²/s'],['τ = r × F',vec(tau)],['Time',p4.t.toFixed(1)+' s']]);
+ say('n4',kind==='pull'?'The pull points along r, so r × F = 0. No torque: L keeps its length and direction, and the path stays in one flat plane at right angles to it.'
+  :kind==='down'?'Now the force is not along r. The torque is horizontal, and L changes by τ dt each moment: watch the tip of L move the way τ points.'
+  :'No force, so no torque. The particle moves in a straight line and still has angular momentum about O, which never changes.');}
+const restart4=()=>{p4=start4();owed4=0;draw4()};
+$('force').onchange=$('re4').onclick=restart4;
+
+// Section 4b: lopsided body
+const MB=.5, HL=.5;
+let phi5=.4;
+const v5=view('s5',210,240,190,draw5);
+// balls at +-HL along the rod; a mirror rod has its slant reversed
+function balls(tilt,phi,pair){const out=[];for(const s of pair?[1,-1]:[1]){const n=[s*Math.sin(tilt)*Math.cos(phi),s*Math.sin(tilt)*Math.sin(phi),Math.cos(tilt)];out.push(mul(n,HL),mul(n,-HL))}return out}
+const angMom=(list,W)=>list.reduce((L,r)=>add(L,cross(r,mul(cross(W,r),MB))),[0,0,0]);
+function draw5(){const tilt=val('tilt')*RAD,w=val('w5'),pair=$('pair').checked,V=v5,W=[0,0,w],b=balls(tilt,phi5,pair),L=angMom(b,W),tau=cross(W,L);
+ // arrows are stretched to be readable, and shortened if they would leave the picture
+ const tip=mul(L,Math.min(1.6,.8/(len(L)||1)));
+ $('tiltv').textContent=val('tilt')+'°';$('w5v').textContent=w.toFixed(1)+' rad/s';
+ let g=V.line([0,0,-.8],[0,0,1],'var(--t)',2);
+ for(let i=0;i<b.length;i+=2)g+=V.line(b[i],b[i+1],'var(--text-primary)',4)+V.ball(b[i],11)+V.ball(b[i+1],11);
+ g+=V.path(circle([0,0,tip[2]],[1,0,0],[0,1,0],Math.hypot(tip[0],tip[1])),'var(--vl)',1,'3 4');
+ g+=V.arrow([0,0,0],mul(W,.35),'var(--va)','ω')+V.arrow([0,0,0],tip,'var(--vl)','L',5)+V.arrow(tip,add(tip,mul(tau,Math.min(1.2,.6/(len(tau)||1)))),'var(--vc)','τ');
+ V.paint(g);
+ const gap=len(L)<1e-9?null:Math.acos(Math.min(1,L[2]/len(L)))/RAD;
+ $('c5').innerHTML=cards([['|L|',num(len(L),3)+' kg m²/s'],['Part of L along the axis',num(L[2],3)],['Angle between L and ω',gap===null?'L is zero':num(gap,0)+'°'],['Torque the axle must give',num(len(tau),3)+' N m']]);
+ say('n5',len(L)<1e-9?'The balls sit on the axis itself and do not move, so L = 0.'
+  :len(tau)<1e-9?(pair?'With its mirror image the body is symmetric about the axle. The sideways parts of L cancel, L lies along ω, and no torque is needed.':'The rod is level, so L points along ω and stays put. No torque is needed.')
+  :'L is at right angles to the rod, not along the axle, so it sweeps round in a cone. A changing L needs a torque: the axle and its bearings must keep supplying it, and feel the shake.');}
+['tilt','w5'].forEach(i=>$(i).oninput=draw5);$('pair').onchange=draw5;
+
+// Section 5: the wheel as a symmetric top held at one point
+const WM=2, WR=.3, I3=WM*WR*WR, H=.001;
+const I1=d=>I3/2+WM*d*d;
+// state: n = unit vector along the axle, L = angular momentum about the held end
+const rate=(n,L,d)=>[mul(cross(L,n),1/I1(d)),mul(cross(n,[0,0,-WM*G]),d)];
+function stepTop(s,d,h){const k1=rate(s.n,s.L,d),k2=rate(add(s.n,mul(k1[0],h/2)),add(s.L,mul(k1[1],h/2)),d),k3=rate(add(s.n,mul(k2[0],h/2)),add(s.L,mul(k2[1],h/2)),d),k4=rate(add(s.n,mul(k3[0],h)),add(s.L,mul(k3[1],h)),d);
+ const mix=i=>mul(add(add(k1[i],k4[i]),mul(add(k2[i],k3[i]),2)),h/6);
+ s.n=unit(add(s.n,mix(0)));s.L=add(s.L,mix(1));s.t+=h}
+const precession=(d,L3)=>WM*G*d/L3;
+function newTop(spinRev,d,smooth){const L3=I3*spinRev*TAU,n=[1,0,0],push=smooth&&L3?I1(d)*precession(d,L3):0;
+ return{n,L:[L3,0,push],L3,t:0,az:0,turned:0,low:0,trail:[]}}
+// furthest the axle dips below level when released from rest (energy + zero vertical L)
+const dipExact=(d,L3)=>{const i=I1(d),m=WM*G*d;return Math.asin(Math.min(1,(-L3*L3+Math.sqrt(L3**4+16*i*i*m*m))/(4*i*m)))/RAD};
+let top6, run6=false, owed6=0, spun=0;
+const v6=view('s6',330,240,170,draw6,25,25);
+const reset6=()=>{run6=false;owed6=0;spun=0;top6=newTop(val('spin'),val('dist'),$('smooth').checked);draw6()};
+function draw6(){const s=top6,d=val('dist'),spin=val('spin'),V=v6,n=s.n,c=mul(n,d),tau=mul(cross(n,[0,0,-WM*G]),d),L=s.L;
+ $('spinv').textContent=spin.toFixed(1)+' turns/s';$('distv').textContent=d.toFixed(2)+' m';
+ const u=unit(cross([0,0,1],n)[0]||cross([0,0,1],n)[1]?cross([0,0,1],n):[0,1,0]),w=cross(n,u);
+ let g=V.path(circle([0,0,-.35],[1,0,0],[0,1,0],.3),'var(--b)',1)+V.line([0,0,0],[0,0,.42],'var(--t)',2);
+ if(s.trail.length>1)g+=V.path(s.trail,'var(--t)',1,'2 3');
+ g+=V.path(circle(c,u,w,WR),'var(--text-primary)',5);
+ for(let k=0;k<6;k++){const a=spun+k*Math.PI/3;g+=V.line(c,add(c,add(mul(u,WR*Math.cos(a)),mul(w,WR*Math.sin(a)))),'var(--t)',1)}
+ g+=V.line([0,0,0],mul(n,d+.1),'var(--text-primary)',4)+V.ball([0,0,0],5)+V.ball(c,6)+V.arrow(c,add(c,[0,0,-.2]),'var(--vb)','mg',3);
+ const k=.45/Math.max(3.4,len(L)),tip=mul(L,k);
+ g+=V.arrow([0,0,0],tip,'var(--vl)','L',5)+V.arrow(tip,add(tip,mul(tau,.09)),'var(--vc)','τ',4);
+ V.paint(g);
+ const L3=s.L3,O=L3?precession(d,L3):0,dip=Math.asin(Math.max(-1,Math.min(1,-n[2])))/RAD;
+ // released from rest the formula holds only while the dip stays small; with the exact start it always holds
+ const rough=!$('smooth').checked&&dipExact(d,L3)>10;
+ // with no spin the wheel swings through the bottom, where a compass rate means nothing
+ const meas=s.t>.5&&L3?s.turned/s.t:null;
+ $('c6').innerHTML=cards([['Torque of the weight',num(len(tau))+' N m'],['Spin angular momentum',num(Math.abs(L3))+' kg m²/s'],['Ω = τ ÷ L predicts',!L3?'no formula: not spinning':`${num(Math.abs(O))} rad/s, one circle in ${num(TAU/Math.abs(O),1)} s${rough?' (only rough here)':''}`],['Measured average',!L3?'no circling to measure':meas===null?'let go to measure':num(Math.abs(meas))+' rad/s'],['Axle below level',num(dip,1)+'° (lowest '+num(s.low,1)+'°)']]);
+ say('n6',!run6&&s.t===0?(spin===0?'Held level and not spinning. What will it do when you let go?':`Held level and spinning. L points along the axle${spin<0?', back towards the string':''}; the torque is horizontal, at right angles to it. Press Let go.`)
+  :spin===0?'No spin: the torque creates L from nothing, about a horizontal line, and the wheel simply swings down and up like a pendulum.'
+  :$('smooth').checked?'With just the right sideways start, the axle stays level and goes round steadily. τ only turns L; it never lengthens it.'
+  :rough?'Here L is too small to be merely steered. The axle dips a long way and bobs deeply as it goes round, more slowly than τ ÷ L predicts.'
+  :'The axle falls a little, then circles while bobbing. The small dip pays for the energy of going round. Faster spin makes the bob smaller and quicker.');}
+['spin','dist'].forEach(i=>$(i).oninput=reset6);$('smooth').onchange=$('re6').onclick=reset6;
+$('go6').onclick=()=>{reset6();run6=true};
+
+// one clock for everything; only pictures on screen are redrawn
+const seen=new Set(), io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target.id):seen.delete(e.target.id)));
+Object.keys(views).forEach(id=>io.observe($(id)));
+let last=null;
+function frame(now){const dt=last===null?0:Math.min(.05,(now-last)/1000);last=now;
+ if(seen.has('s3')&&val('om')){phi3+=val('om')*dt;draw3()}
+ if(seen.has('s4')){const kind=$('force').value;for(owed4+=dt;owed4>=DT;owed4-=DT)step4(p4,kind,DT);
+  p4.trail.push(p4.r);if(p4.trail.length>700)p4.trail.shift();
+  if(len(p4.r)>3.6||(kind!=='pull'&&p4.t>6))restart4();else draw4()}
+ if(seen.has('s5')){phi5+=val('w5')*dt;draw5()}
+ if(run6&&seen.has('s6')){const d=val('dist');
+  for(owed6+=dt;owed6>=H;owed6-=H){stepTop(top6,d,H);const az=Math.atan2(top6.n[1],top6.n[0]);let turn=az-top6.az;turn-=TAU*Math.round(turn/TAU);
+   // near the vertical the compass angle jumps; skip it there
+   if(Math.hypot(top6.n[0],top6.n[1])>.05)top6.turned+=turn;top6.az=az;top6.low=Math.max(top6.low,Math.asin(Math.max(-1,Math.min(1,-top6.n[2])))/RAD)}
+  spun+=Math.sign(val('spin'))*Math.min(Math.abs(val('spin'))*TAU,9)*dt; // spokes slowed for the eye
+  top6.trail.push(mul(top6.n,d+.1));if(top6.trail.length>900)top6.trail.shift();draw6()}
+ requestAnimationFrame(frame)}
+
+document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>$(b.dataset.try).scrollIntoView({behavior:'smooth',block:'center'}));
+
+// "How we checked it": results of the checks recorded in METHODS.md § 27
+$('checks').innerHTML=[
+ 'Cross product: for 10,000 random pairs, a × b was at right angles to both and its length matched ab sin θ to 3 parts in 10¹³ or better. The worked case gives (7, −1, −5).',
+ 'Spinning body: at 1,000 random points, ω × r matched the velocity found from the positions, to 2e-8 m/s.',
+ 'Particle: over 10 s the change in L matched τ added up over time, to 1e-11. With the pull towards O, L did not change.',
+ 'Lopsided body: in 1,000 random settings, the rate of change of L matched ω × L, to 2e-10 N m.',
+ 'Wheel with the exact sideways start, 3 turns/s: it circled at 0.86651 rad/s, the value of τ ÷ L, with the axle staying level.',
+ 'Wheel released from rest, 3 turns/s: lowest dip 3.935°, the same as energy and angular momentum predict; average rate 0.863 rad/s against 0.867. At 8 turns/s the bob repeats every 0.0937 s (theory for fast spin: 0.0938 s).',
+ 'Where the formula stops working: at 1.5 turns/s with the wheel 0.3 m from the string, the dip is 40° and the average rate 2.69 rad/s, not the 3.47 that τ ÷ L gives.'
+].map(t=>`<li>${t}</li>`).join('');
+
+reset6();draw1();draw2();draw3();draw4();draw5();requestAnimationFrame(frame);
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

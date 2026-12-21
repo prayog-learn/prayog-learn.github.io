@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Centre of mass: the point that keeps it simple</title>
+  <meta name="description" content="Drag masses and watch their centre follow, hang odd shapes from a pin, throw a tumbling dumbbell and burst it in mid-air, walk on a trolley, and tip a truck until it topples.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide{overflow-x:auto}
+.wide svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;cursor:pointer}
+@media (max-width:620px){.wide svg{min-width:560px}}
+.beyond{font-size:12px;padding:1px 7px;border-radius:6px;border:1px solid var(--text-warning);color:var(--text-warning)}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--bg-neutral)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/06-rotation/">Chapter 6: Rotation</a></div>
+  <h1>Centre of mass: the point that keeps it simple</h1>
+  <p class="lede">Toss a spanner across a room and it tumbles in a way that looks hopeless to describe. Yet one point in it sails along a smooth curve, just as a small ball would. The same point decides how a shape hangs, how far a boat slides when you walk in it, and when a truck rolls over.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. A weighted average</b><span>Heavier parts pull the centre towards them.</span></div>
+    <div class="step"><b>2. It need not be inside</b><span>A ring's centre is in empty space.</span></div>
+    <div class="step"><b>3. It moves simply</b><span>Only outside forces can change its motion.</span></div>
+    <div class="step"><b>4. It decides toppling</b><span>Keep it above the base and you stay up.</span></div>
+  </div>
+
+  <h2>1. Find the centre</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="wide"><svg id="s1" viewBox="0 0 700 340" role="img" aria-label="Up to three masses that can be dragged, with their centre of mass marked"></svg></div>
+    <div class="ctl">
+      <button id="exTri">Three particles</button>
+      <button id="exHCl">HCl molecule</button>
+    </div>
+    <div class="ctl">
+      <label>Mass A <input type="range" id="m0" min="0" max="300" step="0.5" value="100"><span id="m0v"></span></label>
+      <label>Mass B <input type="range" id="m1" min="0" max="300" step="0.5" value="150"><span id="m1v"></span></label>
+      <label>Mass C <input type="range" id="m2" min="0" max="300" step="0.5" value="200"><span id="m2v"></span></label>
+    </div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Drag the masses. The cross is the centre of mass. Each coordinate is the average of the positions, with every position counted as often as its mass: X = (m₁x₁ + m₂x₂ + m₃x₃) ÷ (m₁ + m₂ + m₃).</p>
+  </div>
+
+  <h2>2. Hang a shape and find it</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="wide"><svg id="s2" viewBox="0 0 700 370" role="img" aria-label="A flat shape that can be hung from any point on it"></svg></div>
+    <div class="ctl" id="shapes">
+      <button data-shape="L">L-shaped plate</button>
+      <button data-shape="hole">Disc with a hole</button>
+      <button data-shape="ring">Ring</button>
+      <button data-shape="bent">Bent strip</button>
+    </div>
+    <div class="ctl">
+      <button id="hang">Hang from a new point</button>
+      <button id="down">Take it down</button>
+      <label><input type="checkbox" id="show"> Show the centre of mass</label>
+    </div>
+    <div class="cards" id="c2"></div>
+    <p class="note">Tap any point of the shape to push a pin through it. The shape swings until it settles, and the string with a small weight (a plumb line) leaves a line on it. Do that twice. All shapes are thin, uniform plates.</p>
+  </div>
+
+  <h2>3. Throw it, then burst it</h2>
+  <div class="panel">
+    <div class="narr" id="n3" aria-live="polite"></div>
+    <div class="wide"><svg id="s3" viewBox="0 0 700 360" role="img" aria-label="A dumbbell thrown through the air, with the path of its centre of mass"></svg></div>
+    <div class="ctl">
+      <button id="throw">Throw</button>
+      <button id="burst">Burst it now</button>
+      <label><input type="checkbox" id="auto"> Burst at the top of the flight</label>
+    </div>
+    <div class="ctl">
+      <label>Speed <input type="range" id="v" min="4" max="8.5" step="0.1" value="7.5"><span id="vv"></span></label>
+      <label>Angle <input type="range" id="ang" min="20" max="70" step="1" value="50"><span id="angv"></span></label>
+      <label>Spin <input type="range" id="om" min="0" max="15" step="0.5" value="6"><span id="omv"></span></label>
+    </div>
+    <div class="ctl">
+      <label>Orange ball <input type="range" id="ma" min="0.5" max="3" step="0.1" value="2"><span id="mav"></span></label>
+      <label>Green ball <input type="range" id="mb" min="0.5" max="3" step="0.1" value="1"><span id="mbv"></span></label>
+    </div>
+    <div class="cards" id="c3"></div>
+    <p class="note">The balls are joined by a light 1 m rod. Shown at half speed, without air. The computer moves only the two balls; the ringed cross is worked out from where they are. The grey dashes show where a single small ball, thrown the same way, would go.</p>
+  </div>
+
+  <h2>4. You cannot move it from inside</h2>
+  <div class="panel">
+    <div class="narr" id="n4" aria-live="polite"></div>
+    <div class="wide"><svg id="s4" viewBox="0 0 700 280" role="img" aria-label="A child on a trolley, a radium nucleus decaying, or two stars circling each other"></svg></div>
+    <div class="ctl">
+      <button data-mode="trolley">Child on a trolley</button>
+      <button data-mode="decay">Radium decay</button>
+      <button data-mode="stars">Two stars</button>
+    </div>
+    <div id="k-trolley">
+      <div class="ctl">
+        <label>Child's place on the trolley <input type="range" id="s" min="0" max="4" step="0.05" value="0.3"><span id="sv"></span></label>
+        <button id="run">Run about</button>
+      </div>
+      <div class="ctl">
+        <label>Child <input type="range" id="cm" min="20" max="60" step="1" value="30"><span id="cmv"></span></label>
+        <label>Trolley <input type="range" id="tm" min="10" max="100" step="1" value="30"><span id="tmv"></span></label>
+        <label>Already rolling at <input type="range" id="tv" min="0" max="2" step="0.1" value="0"><span id="tvv"></span></label>
+      </div>
+    </div>
+    <div id="k-decay" hidden>
+      <div class="ctl"><button id="decay">Let it decay</button></div>
+    </div>
+    <div id="k-stars" hidden>
+      <div class="ctl">
+        <label>Star A <input type="range" id="sa" min="0.1" max="3" step="0.1" value="2"><span id="sav"></span></label>
+        <label>Star B <input type="range" id="sb" min="0.1" max="3" step="0.1" value="1"><span id="sbv"></span></label>
+      </div>
+    </div>
+    <div class="cards" id="c4"></div>
+    <p class="note" id="note4"></p>
+  </div>
+
+  <h2>5. When does it topple? <span class="beyond">Beyond the chapter</span></h2>
+  <div class="panel">
+    <div class="narr" id="n5" aria-live="polite"></div>
+    <div class="wide"><svg id="s5" viewBox="0 0 700 340" role="img" aria-label="A truck seen from behind on a tilting platform, with a line dropping from its centre of mass"></svg></div>
+    <div class="ctl">
+      <label>Tilt the platform <input type="range" id="tilt" min="0" max="55" step="0.5" value="10"><span id="tiltv"></span></label>
+    </div>
+    <div class="ctl">
+      <label>Load <input type="range" id="load" min="0" max="10" step="0.5" value="4"><span id="loadv"></span></label>
+      <label>Load's centre above the road <input type="range" id="lh" min="1.2" max="3.2" step="0.1" value="2"><span id="lhv"></span></label>
+    </div>
+    <div class="cards" id="c5"></div>
+    <p class="note">Seen from behind. The empty truck is 5 t with its centre 1 m above the road, and its wheels are 2 m apart. It is treated as one stiff block: real springs and tyres lean, so a real truck goes over sooner. It is assumed not to slide.</p>
+  </div>
+
+  <h2>Try this</h2>
+  <ol>
+    <li><strong>Beat the middle.</strong> In section 1, set two masses to the same value and the third to zero. Where is the cross? Now double one of them.</li>
+    <li><strong>Find it in thin air.</strong> In section 2, hang the ring twice. Where do the two lines cross?</li>
+    <li><strong>Fool the cross.</strong> In section 3, can any spin, mass or burst make the ringed cross leave the grey dashes?</li>
+    <li><strong>Get nowhere.</strong> In section 4, walk the child to the far end. How far does the trolley move if the child is much heavier than it?</li>
+    <li><strong>Load it safely.</strong> In section 5, keep the load at 8 t and find the highest it can sit while the truck still survives a 28° tilt.</li>
+  </ol>
+
+  <h2>What's going on</h2>
+  <p>A body is a crowd of small parts, each with its own mass and position. The <strong>centre of mass</strong> is the average of those positions, weighted by mass. For a shape with a line of symmetry it lies on that line, and you can treat each simple piece as a single particle at its own centre.</p>
+  <p>Its use is this: the parts may push and pull each other in any complicated way, but those forces come in equal and opposite pairs and cancel. So the centre of mass moves as if all the mass sat there and only the <strong>outside forces</strong> acted: M <strong>A</strong> = <strong>F</strong><sub>outside</sub>. A thrown dumbbell, bursting or not, has only gravity from outside, so its centre follows a parabola. A child on a frictionless trolley gets no sideways push from outside, so the centre's speed cannot change.</p>
+  <p>Near the ground, gravity pulls on every part in the same way, so the weight acts as though it were all at the centre of mass. That is why a hung shape settles with that point below the pin, and why a truck topples once a line dropped from it falls outside the wheels.</p>
+
+  <h2>Where it's used</h2>
+  <p class="uses-key"><span class="chip method">Same effect</span> the same physics at work. <span class="chip">Same maths</span> the same equations doing a different job.</p>
+  <div class="uses">
+    <div class="use">
+      <h3>The Fosbury flop</h3>
+      <span class="tag method">Same effect</span>
+      <p>A high jumper arches over the bar backwards. In theory their centre of mass can pass underneath it.</p>
+      <button class="try" data-try="s2">Try it: the bent strip</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Fosbury_flop" target="_blank" rel="noopener">Fosbury flop (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Loading an aircraft</h3>
+      <span class="tag method">Same effect</span>
+      <p>Before take-off the centre of gravity of the loaded plane is worked out, mass by mass, to check it is within limits.</p>
+      <button class="try" data-try="s1">Try it: the masses</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Center_of_gravity_of_an_aircraft" target="_blank" rel="noopener">Center of gravity of an aircraft (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Finding planets</h3>
+      <span class="tag method">Same effect</span>
+      <p>A planet and its star circle a shared centre of mass. The star's small wobble shifts the colour of its light and gives the planet away.</p>
+      <button class="try" data-try="s4" data-mode="stars">Try it: two stars</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Doppler_spectroscopy" target="_blank" rel="noopener">Doppler spectroscopy (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>Recoil in radioactivity</h3>
+      <span class="tag method">Same effect</span>
+      <p>When a nucleus throws out an alpha particle, what is left is kicked the other way and carries off a small share of the energy.</p>
+      <button class="try" data-try="s4" data-mode="decay">Try it: the decay</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Alpha_decay" target="_blank" rel="noopener">Alpha decay (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>The Sun's own wobble</h3>
+      <span class="tag method">Same effect</span>
+      <p>The centre of mass of the Sun and Jupiter lies slightly outside the Sun.</p>
+      <button class="try" data-try="s4" data-mode="stars">Try it: two stars</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Barycenter_(astronomy)" target="_blank" rel="noopener">Barycenter (Wikipedia)</a></span>
+    </div>
+    <div class="use">
+      <h3>The bus tilt test</h3>
+      <span class="tag method">Same effect</span>
+      <p>In the United Kingdom a fully laden double-decker bus must lean to 28° without tipping over.</p>
+      <button class="try" data-try="s5">Try it: the truck</button>
+      <span class="src">Source: <a href="https://en.wikipedia.org/wiki/Tilt_test_(vehicle_safety_test)" target="_blank" rel="noopener">Tilt test (Wikipedia)</a></span>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How it's computed</summary>
+    <h3>The steps</h3>
+    <ol>
+      <li><strong>Masses:</strong> X = Σ m<sub>i</sub>x<sub>i</sub> ÷ Σ m<sub>i</sub>, and the same for Y.</li>
+      <li><strong>Shapes:</strong> straight-edged shapes use the area formula for polygons; the holed disc and the ring are a full disc minus a smaller one. The hung shape swings as a damped pendulum until its centre is below the pin.</li>
+      <li><strong>Throw:</strong> each ball is moved under gravity in 1 ms steps, then nudged along the rod to keep it 1 m long, with the heavier ball nudged less. A burst removes the rod and gives the balls equal and opposite kicks.</li>
+      <li><strong>Trolley:</strong> the centre of mass keeps its speed V, so the trolley's middle is at X − m (s − L/2) ÷ (M + m), where s is the child's place on a trolley of length L.</li>
+      <li><strong>Decay and stars:</strong> total momentum is zero, so speeds are in the inverse ratio of the masses. For the stars, 1 AU apart, the period in years is 1 ÷ √(m<sub>A</sub> + m<sub>B</sub>) with masses in Suns.</li>
+      <li><strong>Truck:</strong> the height of the centre is the mass-weighted average of truck and load. It tips when tan(tilt) exceeds half the wheel spacing divided by that height.</li>
+    </ol>
+    <h3>How we checked it</h3>
+    <ul id="checks"></ul>
+    <p>Full developer notes: demos/METHODS.md § 26.</p>
+  </details>
+
+  <footer>Part of <a href="../../../../../">Prayog Learn</a>. Next in <a href="../../../../../class-11/physics/06-rotation/">Chapter 6: Rotation</a>: <a href="../cross-product/">3D arrows</a>.</footer>
+</div>
+<script>
+// METHODS.md § 26. SI units unless a label says otherwise; screen y points down, world y up.
+const $=i=>document.getElementById(i), val=i=>+$(i).value, G=9.8, RAD=Math.PI/180;
+const line=(x1,y1,x2,y2,c='var(--b)',w=1.5,dash='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const text=(x,y,s,anchor='middle')=>`<text class="ts" x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
+const dot=(x,y,r,fill='var(--accent)',extra='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
+const path=(pts,c,w=1.5,dash='')=>pts.length<2?'':`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+// the centre-of-mass mark: a ringed cross
+const mark=(x,y,r=8)=>dot(x,y,r,'var(--card)','stroke="var(--text-primary)" stroke-width="2"')+line(x-r-4,y,x+r+4,y,'var(--text-primary)',2)+line(x,y-r-4,x,y+r+4,'var(--text-primary)',2);
+const cards=a=>a.map(([k,v])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+const say=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const put=(id,v)=>{const e=$(id);e.value=clamp(v,+e.min,+e.max)};
+const at=(s,e)=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());return[p.x,p.y]};
+const centre=list=>{let M=0,x=0,y=0;for(const[m,a,b]of list){M+=m;x+=m*a;y+=m*b}return M?{M,x:x/M,y:y/M}:{M:0,x:0,y:0}};
+
+// ---- Section 1: masses ----
+const MODES={tri:{s:520,cx:.25,cy:.215,u:'m',mu:'g',d:2,snap:.01,pts:[[0,0],[.5,0],[.25,.25*Math.sqrt(3)]],m:[100,150,200],names:['A','B','C']},
+ hcl:{s:300,cx:.635,cy:0,u:'Å',mu:'u',d:3,snap:.01,pts:[[0,0],[1.27,0],[.635,.4]],m:[1,35.5,0],names:['H','Cl','C']}};
+let mode1='tri', pts=[], preset1=true;
+const S1=p=>{const o=MODES[mode1];return[350+(p[0]-o.cx)*o.s,170-(p[1]-o.cy)*o.s]};
+function load1(k){mode1=k;preset1=true;pts=MODES[k].pts.map(p=>p.slice());MODES[k].m.forEach((m,i)=>put('m'+i,m));draw1()}
+function draw1(){const o=MODES[mode1],m=[0,1,2].map(i=>val('m'+i)),c=centre(pts.map((p,i)=>[m[i],p[0],p[1]])),C=S1([c.x,c.y]);
+ [0,1,2].forEach(i=>$('m'+i+'v').textContent=m[i]+' '+o.mu);
+ let g='';if(c.M)pts.forEach((p,i)=>{if(m[i])g+=line(...S1(p),...C,'var(--t)',1,'3 4')});
+ pts.forEach((p,i)=>{const[x,y]=S1(p),r=m[i]?7+Math.cbrt(m[i])*(mode1==='tri'?2.6:5):7;
+  g+=dot(x,y,r,m[i]?'var(--accent)':'none',m[i]?'opacity=".75"':'stroke="var(--t)" stroke-dasharray="3 3" stroke-width="1.5"')
+   +text(x,y+r+15,`${mode1==='hcl'&&i<2?o.names[i]:'ABC'[i]}: ${m[i]} ${o.mu}`)});
+ if(c.M)g+=mark(...C)+text(C[0],C[1]-18,'centre of mass');
+ $('s1').innerHTML=g;
+ const f=v=>(Math.abs(v)<5e-4?0:v).toFixed(o.d)+' '+o.u;
+ const cs=[['Total mass',+c.M.toFixed(1)+' '+o.mu],['X from A\'s starting place',c.M?f(c.x):'none'],['Y',c.M?f(c.y):'none']];
+ if(mode1==='hcl'&&c.M){cs.push(['From the H nucleus',Math.hypot(c.x-pts[0][0],c.y-pts[0][1]).toFixed(3)+' Å'],['From the Cl nucleus',Math.hypot(c.x-pts[1][0],c.y-pts[1][1]).toFixed(3)+' Å'])}
+ $('c1').innerHTML=cards(cs);
+ say('n1',!c.M?'No mass, no centre. Give at least one of them some mass.'
+  :preset1&&mode1==='tri'?'Three masses: 100 g, 150 g and 200 g at the corners of a 0.5 m triangle. The centre is at (0.28 m, 0.19 m), not at the middle of the triangle, because the masses differ.'
+  :preset1?'Chlorine is 35.5 times as heavy as hydrogen, so the centre of the molecule is about 1.23 Å from H and only 0.035 Å from Cl: still inside the chlorine atom.'
+  :m.filter(x=>x).length===2?'With two masses the centre lies on the line between them, and mass times distance is the same on both sides.'
+  :'The centre leans towards the heavier masses. Move any one of them and it moves too, by a smaller step.');}
+[0,1,2].forEach(i=>$('m'+i).oninput=()=>{preset1=false;draw1()});
+$('exTri').onclick=()=>load1('tri');$('exHCl').onclick=()=>load1('hcl');
+{const s=$('s1');let held=-1;
+ const near=e=>{const[x,y]=at(s,e);let best=-1,bd=34;pts.forEach((p,i)=>{const q=S1(p),d=Math.hypot(x-q[0],y-q[1]);if(d<bd){bd=d;best=i}});return best};
+ const move=e=>{const o=MODES[mode1],[x,y]=at(s,e),snap=v=>Math.round(v/o.snap)*o.snap;
+  pts[held]=[snap(o.cx+(clamp(x,30,670)-350)/o.s),snap(o.cy-(clamp(y,30,310)-170)/o.s)];preset1=false;draw1()};
+ s.addEventListener('pointerdown',e=>{held=near(e);if(held>=0){s.setPointerCapture(e.pointerId);move(e)}});
+ s.addEventListener('pointermove',e=>{if(held>=0)move(e)});
+ s.addEventListener('pointerup',()=>held=-1);s.addEventListener('pointercancel',()=>held=-1);
+ s.addEventListener('touchstart',e=>{if(near(e.touches[0])>=0)e.preventDefault()},{passive:false});}
+
+// ---- Section 2: hanging shapes ----
+function polyCentre(p){let A=0,x=0,y=0;p.forEach((a,i)=>{const b=p[(i+1)%p.length],k=a[0]*b[1]-b[0]*a[1];A+=k;x+=(a[0]+b[0])*k;y+=(a[1]+b[1])*k});return[x/(3*A),y/(3*A)]}
+function inPoly(p,x,y){let c=false;p.forEach((a,i)=>{const b=p[(i+1)%p.length];if((a[1]>y)!==(b[1]>y)&&x<a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))c=!c});return c}
+const poly=p=>({loops:[p],cm:polyCentre(p),inside:(x,y)=>inPoly(p,x,y),mid:[(Math.min(...p.map(a=>a[0]))+Math.max(...p.map(a=>a[0])))/2,(Math.min(...p.map(a=>a[1]))+Math.max(...p.map(a=>a[1])))/2]});
+const circle=(cx,cy,r)=>Array.from({length:90},(_,i)=>[cx+r*Math.cos(i*4*RAD),cy+r*Math.sin(i*4*RAD)]);
+// disc of radius R with a round hole of radius r centred at (d,0): full disc minus the hole
+const holed=(R,r,d)=>({loops:[circle(0,0,R),circle(d,0,r)],cm:[-d*r*r/(R*R-r*r),0],mid:[0,0],
+ inside:(x,y)=>Math.hypot(x,y)<=R&&Math.hypot(x-d,y)>=r});
+const SHAPES={
+ L:{...poly([[0,0],[2,0],[2,1],[1,1],[1,2],[0,2]]),k:125,found:'L shape: the centre of the L is at (0.83 m, 0.83 m) from its outer corner, on the diagonal of symmetry.',where:'0.83 m in from each outer edge'},
+ hole:{...holed(1,.5,.5),k:130,found:'With a hole of half the radius, the centre moves R/6 from the middle, away from the hole.',where:'R/6 from the middle, away from the hole'},
+ ring:{...holed(1,.75,0),k:130,found:'The lines cross in the empty middle of the ring. The centre of mass need not be in the body at all.',where:'in the empty middle'},
+ bent:{...poly([[0,0],[2.2,0],[2.2,.45],[.45,.45],[.45,2.2],[0,2.2]]),k:118,found:'The lines cross outside the strip. A high jumper bent over a bar does the same trick.',where:'outside the strip'}};
+let shape='L', hangP=null, th=0, thv=0, thGoal=0, lines=[], swinging=false;
+const PIN=[350,40];
+// body point -> screen. At rest the shape sits in the middle; hung, it turns about the pin.
+function S2(p){const o=SHAPES[shape],c=Math.cos(th),s=Math.sin(th),ref=hangP||o.mid,org=hangP?PIN:[350,185],x=p[0]-ref[0],y=p[1]-ref[1];
+ return[org[0]+(c*x-s*y)*o.k,org[1]-(s*x+c*y)*o.k]}
+function body(X,Y){const o=SHAPES[shape],c=Math.cos(th),s=Math.sin(th),ref=hangP||o.mid,org=hangP?PIN:[350,185],x=(X-org[0])/o.k,y=(org[1]-Y)/o.k;
+ return[ref[0]+c*x+s*y,ref[1]-s*x+c*y]}
+const atCentre=()=>hangP&&Math.hypot(SHAPES[shape].cm[0]-hangP[0],SHAPES[shape].cm[1]-hangP[1])<.04;
+function hangFrom(p){const o=SHAPES[shape],c=Math.cos(th),s=Math.sin(th),ref=hangP||o.mid,x=p[0]-ref[0],y=p[1]-ref[1];
+ hangP=p;thv=0;
+ if(atCentre()){thGoal=th;swinging=false}
+ else{let goal=-Math.PI/2-Math.atan2(o.cm[1]-p[1],o.cm[0]-p[0]);goal+=2*Math.PI*Math.round((th-goal)/(2*Math.PI));thGoal=goal;
+  if(Math.abs(th-goal)<.25)th+=.5; // give it a visible swing
+  swinging=true}
+ draw2()}
+function settle(){const o=SHAPES[shape],d=[o.cm[0]-hangP[0],o.cm[1]-hangP[1]],L=Math.hypot(...d),u=[d[0]/L,d[1]/L];
+ // one mark per direction: hanging from two points on the same line adds nothing
+ if(!lines.some(l=>Math.abs(l.u[0]*u[1]-l.u[1]*u[0])<.05))lines.push({p:hangP,u})}
+// longest stretch of the plumb line that stays near the shape
+const reach=l=>{const o=SHAPES[shape],t=(o.cm[0]-l.p[0])*l.u[0]+(o.cm[1]-l.p[1])*l.u[1],T=t+.45;return[l.p,[l.p[0]+l.u[0]*T,l.p[1]+l.u[1]*T]]};
+function draw2(){const o=SHAPES[shape],show=$('show').checked;
+ const d=o.loops.map(l=>'M'+l.map(p=>S2(p).join(' ')).join('L')+'Z').join('');
+ let g=`<path d="${d}" fill="var(--bg-neutral)" fill-rule="evenodd" stroke="var(--text-primary)" stroke-width="1.5"/>`;
+ lines.forEach(l=>{const[a,b]=reach(l);g+=line(...S2(a),...S2(b),'var(--text-warning)',2)+dot(...S2(l.p),4,'var(--text-warning)')});
+ if(hangP){const c=S2(hangP);if(!atCentre())g+=line(c[0],c[1],c[0],345,'var(--t)',1.5,'5 4')+`<path d="M${c[0]} 362l-8 -17h16z" fill="var(--t)"/>`;
+  g+=dot(...c,7,'var(--accent)')+dot(...c,2.5,'var(--card)')+text(c[0]+14,c[1]-8,'pin','start')}
+ if(show)g+=mark(...S2(o.cm),6);
+ $('s2').innerHTML=g;
+ $('c2').innerHTML=cards([['Lines marked',lines.length],['Centre of mass',show||lines.length>1?o.where:'find it first']]);
+ document.querySelectorAll('#shapes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shape===shape));
+ say('n2',atCentre()?'You pinned it at its centre of mass. There is no torque, so it stays whichever way you leave it.'
+  :swinging?'Swinging. It will stop with its centre of mass straight below the pin.'
+  :lines.length>1?o.found
+  :lines.length===1?'One line marked: the centre is somewhere on it. Now tap a different point.'
+  :'Where is the balance point of this shape? Tap a point on it to hang it up.');}
+const reset2=k=>{shape=k;hangP=null;th=thv=0;lines=[];swinging=false;draw2()};
+document.querySelectorAll('#shapes button').forEach(b=>b.onclick=()=>reset2(b.dataset.shape));
+$('down').onclick=()=>reset2(shape);
+$('show').onchange=draw2;
+$('hang').onclick=()=>{const o=SHAPES[shape];
+ for(let i=0;i<500;i++){const p=[o.mid[0]+(Math.random()-.5)*2.3,o.mid[1]+(Math.random()-.5)*2.3],d=[o.cm[0]-p[0],o.cm[1]-p[1]],L=Math.hypot(...d);
+  if(!o.inside(...p)||L<.4)continue;
+  if(lines.some(l=>Math.abs(l.u[0]*d[1]-l.u[1]*d[0])/L<.5))continue;
+  hangFrom(p);return}};
+$('s2').addEventListener('click',e=>{const p=body(...at($('s2'),e));if(SHAPES[shape].inside(...p))hangFrom(p)});
+
+// ---- Section 3: throw ----
+const K3=70, ROD=1, RB=.09;
+const W3=(x,y)=>[x*K3,340-y*K3];
+let fly=null, run3=false;
+function launch(o){const{v,ang,om,ma,mb}=o,M=ma+mb,c=[.7,1.2],V=[v*Math.cos(ang*RAD),v*Math.sin(ang*RAD)];
+ // rod starts upright; ball 1 and 2 sit on either side of the centre of mass in inverse proportion to mass
+ const r1=ROD*mb/M,r2=ROD*ma/M;
+ return{t:0,m:[ma,mb],p:[[c[0],c[1]-r1],[c[0],c[1]+r2]],v:[[V[0]+om*r1,V[1]],[V[0]-om*r2,V[1]]],c0:c,V0:V,rod:true,end:false,trail:[[],[],[]]}}
+// one step of length h: free fall, then (while joined) pull back to the rod length
+function stepBalls(b,h){const old=[b.p[1][0]-b.p[0][0],b.p[1][1]-b.p[0][1]];
+ b.p.forEach((p,i)=>{const v=b.v[i];p[0]+=v[0]*h;p[1]+=v[1]*h-G*h*h/2;v[1]-=G*h});
+ if(b.rod){const w=[1/b.m[0],1/b.m[1]],S=w[0]+w[1],
+  fix=(dst,l,k)=>{dst[0][0]-=l*w[0]*old[0]*k;dst[0][1]-=l*w[0]*old[1]*k;dst[1][0]+=l*w[1]*old[0]*k;dst[1][1]+=l*w[1]*old[1]*k};
+  let d=[b.p[1][0]-b.p[0][0],b.p[1][1]-b.p[0][1]];
+  const a=(old[0]**2+old[1]**2)*S*S,bb=2*(d[0]*old[0]+d[1]*old[1])*S,cc=d[0]**2+d[1]**2-ROD*ROD;
+  const l=-2*cc/(bb+Math.sqrt(bb*bb-4*a*cc));
+  b.p[0][0]-=l*w[0]*old[0];b.p[0][1]-=l*w[0]*old[1];b.p[1][0]+=l*w[1]*old[0];b.p[1][1]+=l*w[1]*old[1];
+  fix(b.v,l,1/h);
+  // remove any speed of one ball toward or away from the other
+  d=[b.p[1][0]-b.p[0][0],b.p[1][1]-b.p[0][1]];
+  const mu=((b.v[1][0]-b.v[0][0])*d[0]+(b.v[1][1]-b.v[0][1])*d[1])/(S*ROD*ROD);
+  b.v[0][0]+=mu*w[0]*d[0];b.v[0][1]+=mu*w[0]*d[1];b.v[1][0]-=mu*w[1]*d[0];b.v[1][1]-=mu*w[1]*d[1];}
+ b.t+=h}
+// break the rod and kick the pieces apart along the direction of flight (3 m/s relative speed)
+function burstNow(b){const J=b.m[0]*b.m[1]/(b.m[0]+b.m[1])*3;b.rod=false;b.v[0][0]-=J/b.m[0];b.v[1][0]+=J/b.m[1]}
+const com=b=>centre(b.p.map((p,i)=>[b.m[i],p[0],p[1]]));
+const ideal=(b,t)=>[b.c0[0]+b.V0[0]*t,b.c0[1]+b.V0[1]*t-G*t*t/2];
+const par3=()=>({v:val('v'),ang:val('ang'),om:val('om'),ma:val('ma'),mb:val('mb')});
+function draw3(){const b=fly||launch(par3()),c=com(b),P=ideal(b,b.t),B=b.p.map(p=>W3(...p));
+ $('vv').textContent=val('v').toFixed(1)+' m/s';$('angv').textContent=val('ang')+'°';$('omv').textContent=val('om')+' rad/s';$('mav').textContent=val('ma').toFixed(1)+' kg';$('mbv').textContent=val('mb').toFixed(1)+' kg';
+ const path0=[];for(let t=0;;t+=.02){const q=ideal(b,t);if(q[1]<0)break;path0.push(W3(...q))}
+ const col=['var(--text-warning)','var(--accent)'];
+ let g=line(0,341,700,341,'var(--b)',3)+path(path0,'var(--t)',1.5,'6 5');
+ b.trail.slice(0,2).forEach((t,i)=>g+=path(t,col[i],1));g+=path(b.trail[2],'var(--text-primary)',2);
+ if(b.rod)g+=line(...B[0],...B[1],'var(--text-primary)',4);
+ B.forEach((q,i)=>g+=dot(...q,7+Math.sqrt(b.m[i])*4,col[i]));
+ g+=mark(...W3(c.x,c.y),5);
+ $('s3').innerHTML=g;
+ $('burst').disabled=!run3||!b.rod;
+ const gap=Math.hypot(c.x-P[0],c.y-P[1]);
+ $('c3').innerHTML=cards([['Time',b.t.toFixed(2)+' s'],['Centre of mass',`(${c.x.toFixed(2)}, ${c.y.toFixed(2)}) m`],['Single thrown ball',`(${P[0].toFixed(2)}, ${P[1].toFixed(2)}) m`],['Gap between them',(gap*1000).toFixed(1)+' mm']]);
+ say('n3',!fly?'The cross marks the centre of mass, nearer the heavier ball. Press Throw.'
+  :b.end?(b.rod?'The balls weave loops and waves, but the cross drew one smooth parabola.':'The rod burst and the pieces flew apart, yet their centre of mass stayed on the old parabola. The burst forces were inside forces. Once a piece touches the ground, an outside force acts and this ends.')
+  :b.rod?'Watch the cross: the balls circle round it while it flies like a single thrown ball.'
+  :'Burst! The two pieces go their own ways. Keep watching the cross.');}
+const reset3=()=>{fly=null;run3=false;draw3()};
+['v','ang','om','ma','mb'].forEach(i=>$(i).oninput=reset3);
+$('throw').onclick=()=>{fly=launch(par3());run3=true;draw3()};
+$('burst').onclick=()=>{if(run3&&fly.rod){burstNow(fly);draw3()}};
+function advance3(dt){const b=fly;
+ for(let n=Math.round(dt/1e-3);n>0&&!b.end;n--){
+  if(b.rod&&$('auto').checked&&b.t>=b.V0[1]/G)burstNow(b);
+  stepBalls(b,1e-3);
+  if(b.p.some(p=>p[1]<=RB))b.end=true}
+ const c=com(b);b.p.forEach((p,i)=>b.trail[i].push(W3(...p)));b.trail[2].push(W3(c.x,c.y));
+ if(b.end)run3=false;draw3()}
+
+// ---- Section 4: inside forces ----
+let mode4='trolley', tx=0, goalS=null, running=0, alpha=null, run4=false, phase=0;
+const TL=4;
+// positions on a trolley: the centre of mass is at X, the child s metres from the trolley's left end
+const trolley=(X,s,m,M)=>{const t=X-m*(s-TL/2)/(M+m);return{t,child:t-TL/2+s}};
+const Q=4.871, RN=222, HE=4; // MeV released by radium-226; mass numbers of the pieces
+const decay=()=>{const Ka=Q*RN/(RN+HE),Kr=Q-Ka,u=1.6605e-27,v=(K,A)=>Math.sqrt(2*K*1.6022e-13/(A*u));return{Ka,Kr,va:v(Ka,HE),vr:v(Kr,RN)}};
+const stars=(a,b)=>{const M=a+b,T=1/Math.sqrt(M),ra=b/M,rb=a/M;return{T,ra,rb,va:2*Math.PI*ra/T*4.7406,vb:2*Math.PI*rb/T*4.7406}};
+const NOTE4={trolley:'A 4 m trolley on a smooth floor; its own centre is at its middle. Drag the slider to walk the child. When the trolley is already rolling, the picture travels with the centre of mass and the floor slides past.',
+ decay:'The chapter\'s example: radium-226 splits into radon-222 and an alpha particle. The two distances are drawn to scale with each other; the sizes of the particles are not, and the real motion is far too fast to see.',
+ stars:'The chapter\'s binary stars, on circular orbits, held 1 AU (the Sun to Earth distance) apart. Masses are in Suns, the motion is slowed down, and only the two stars are considered.'};
+function draw4(){const C=350;let g='';
+ document.querySelectorAll('[data-mode]:not(.try)').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode4));
+ ['trolley','decay','stars'].forEach(k=>$('k-'+k).hidden=k!==mode4);$('note4').textContent=NOTE4[mode4];
+ if(mode4==='trolley'){const s=val('s'),m=val('cm'),M=val('tm'),V=val('tv'),k=80,p=trolley(0,s,m,M),X=x=>C+x*k;
+  $('sv').textContent=s.toFixed(2)+' m';$('cmv').textContent=m+' kg';$('tmv').textContent=M+' kg';$('tvv').textContent=V.toFixed(1)+' m/s';
+  g+=line(0,228,700,228,'var(--b)',3);
+  for(let x=-((tx*k)%80+80)%80;x<=700;x+=80)g+=line(x,229,x-10,242,'var(--t)',1.5);
+  const L=X(p.t-TL/2),H=X(p.child);
+  g+=`<rect x="${L}" y="186" width="${TL*k}" height="18" rx="4" fill="var(--bg-neutral)" stroke="var(--text-primary)" stroke-width="1.5"/>`+dot(L+40,216,12,'var(--text-primary)')+dot(L+TL*k-40,216,12,'var(--text-primary)');
+  const sc=.75+m/120,head=186-78*sc;
+  g+=line(H-12*sc,186,H,186-32*sc,'var(--accent)',5)+line(H+12*sc,186,H,186-32*sc,'var(--accent)',5)+line(H,186-32*sc,H,head+12,'var(--accent)',8)+line(H-15*sc,186-42*sc,H+15*sc,186-42*sc,'var(--accent)',4)+dot(H,head,12*sc);
+  g+=dot(X(p.t),195,5,'var(--card)','stroke="var(--text-primary)"')+line(C,40,C,262,'var(--text-warning)',1.5,'6 5')+mark(C,160,7)+text(C,30,'centre of mass of child + trolley')+text(C,276,V?'centre of mass moves right at a steady speed':'centre of mass stays put');
+  $('c4').innerHTML=cards([['Child from the centre of mass',(p.child).toFixed(2)+' m'],['Trolley\'s middle from it',p.t.toFixed(2)+' m'],['m × child\'s distance',Math.abs(m*p.child).toFixed(1)+' kg m'],['M × trolley\'s distance',Math.abs(M*p.t).toFixed(1)+' kg m'],['Speed of the centre of mass',V.toFixed(1)+' m/s']]);
+  say('n4',V?`The child can run about however they like. The centre of mass of the pair carries on at ${V.toFixed(1)} m/s, because nothing outside pushes them along.`
+   :'When the child walks one way, the trolley slides the other. Their centre of mass does not move at all.');}
+ else if(mode4==='decay'){const d=decay(),r=alpha===null?0:alpha,far=r*300,near=far*HE/RN,x0=330;
+  g+=line(x0,40,x0,240,'var(--text-warning)',1.5,'6 5');
+  if(alpha===null)g+=dot(x0,140,34,'var(--accent)')+text(x0,196,'radium-226, at rest');
+  else g+=line(x0,140,x0+far,140,'var(--t)',1,'3 4')+dot(x0-near,140,34,'var(--accent)','opacity=".85"')+dot(x0+far,140,9,'var(--text-warning)')+text(x0-near,196,'radon-222')+text(x0+far,166,'alpha');
+  g+=mark(x0,140,6)+text(x0,30,'centre of mass');
+  $('s4').innerHTML=g;
+  $('c4').innerHTML=cards(alpha===null?[['Total momentum','zero']]:[['Alpha particle',`${(d.va/1000).toFixed(0)} km/s`],['Radon nucleus',`${(d.vr/1000).toFixed(0)} km/s`],['Alpha\'s energy',d.Ka.toFixed(2)+' MeV'],['Radon\'s energy',(d.Kr*1000).toFixed(0)+' keV'],['Total momentum','zero']]);
+  say('n4',alpha===null?'A radium nucleus at rest. It is about to throw out an alpha particle.'
+   :'The two pieces leave in opposite directions. Radon is 55.5 times heavier, so it moves 55.5 times more slowly, and their centre of mass stays where the radium was.');
+  return}
+ else{const a=val('sa'),b=val('sb'),o=stars(a,b),k=200,c=Math.cos(phase),s=Math.sin(phase),A=[C-o.ra*k*c,140+o.ra*k*s*.55],B=[C+o.rb*k*c,140-o.rb*k*s*.55];
+  $('sav').textContent=a.toFixed(1)+' Suns';$('sbv').textContent=b.toFixed(1)+' Suns';
+  const orbit=(r,col)=>`<ellipse cx="${C}" cy="140" rx="${r*k}" ry="${r*k*.55}" fill="none" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  g+=orbit(o.ra,'var(--text-warning)')+orbit(o.rb,'var(--accent)')+line(...A,...B,'var(--b)',1)+dot(...A,7+Math.cbrt(a)*8,'var(--text-warning)')+dot(...B,7+Math.cbrt(b)*8,'var(--accent)')+mark(C,140,5)+text(A[0],A[1]-8-7-Math.cbrt(a)*8,'A')+text(B[0],B[1]-8-7-Math.cbrt(b)*8,'B')+text(C,270,'orbits seen at a slant; the cross is the centre of mass');
+  $('c4').innerHTML=cards([['A from the centre',o.ra.toFixed(3)+' AU'],['B from the centre',o.rb.toFixed(3)+' AU'],['One orbit takes',(o.T*365.25).toFixed(0)+' days'],['Speed of A',o.va.toFixed(1)+' km/s'],['Speed of B',o.vb.toFixed(1)+' km/s']]);
+  say('n4',Math.abs(a-b)<.05?'Equal stars circle a point halfway between them, with nothing there.'
+   :`Both stars circle the same empty point, always on opposite sides of it. Star ${a>b?'A':'B'} is heavier, so it moves on the smaller circle.`);}
+ $('s4').innerHTML=g;}
+function setMode(k){mode4=k;goalS=null;running=0;alpha=null;run4=false;draw4()}
+document.querySelectorAll('[data-mode]:not(.try)').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+['cm','tm','tv','sa','sb'].forEach(i=>$(i).oninput=draw4);
+$('s').oninput=()=>{running=0;goalS=null;draw4()};
+$('run').onclick=()=>{running=6;goalS=null};
+$('decay').onclick=()=>{alpha=0;run4=true;draw4()};
+
+// ---- Section 5: toppling ----
+const TRUCK=5, H0=1, TRACK=2;
+const truck=(load,lh)=>{const h=(TRUCK*H0+load*lh)/(TRUCK+load);return{h,tip:Math.atan(TRACK/2/h)/RAD}};
+let fall=0, fallv=0;
+const over=()=>val('tilt')>truck(val('load'),val('lh')).tip+1e-9;
+function draw5(){const t=val('tilt'),load=val('load'),lh=val('lh'),o=truck(load,lh),k=58;
+ $('tiltv').textContent=t.toFixed(1)+'°';$('loadv').textContent=load.toFixed(1)+' t';$('lhv').textContent=lh.toFixed(1)+' m';
+ // platform hinged at its right end so that the left side rises; the truck tips about its downhill (right) wheels
+ const hinge=[560,310],c=Math.cos(t*RAD),s=Math.sin(t*RAD),mid=3.2,
+  onDeck=(x,y)=>[hinge[0]+((x-mid)*c+y*s)*k,hinge[1]+((x-mid)*s-y*c)*k],
+  cf=Math.cos(fall),sf=Math.sin(fall),
+  on=(x,y)=>{const dx=x-TRACK/2;return onDeck(TRACK/2+dx*cf+y*sf,-dx*sf+y*cf)};
+ const pg=(q,fill)=>`<path d="M${q.map(p=>on(...p).join(' ')).join('L')}Z" fill="${fill}" stroke="var(--text-primary)" stroke-width="1.5"/>`;
+ let g=line(40,hinge[1]+4,680,hinge[1]+4,'var(--b)',3)+line(...onDeck(-2,0),...onDeck(3.2,0),'var(--text-primary)',5);
+ g+=pg([[-1.05,.45],[1.05,.45],[1.05,1],[-1.05,1]],'var(--t)');
+ if(load){const hh=.25+load*.05;g+=pg([[-1,lh-hh],[1,lh-hh],[1,lh+hh],[-1,lh+hh]],'var(--bg-neutral)')+line(...on(-.9,1),...on(-.9,lh-hh),'var(--t)',2)+line(...on(.9,1),...on(.9,lh-hh),'var(--t)',2)+`<text class="ts" x="${on(0,lh)[0]-40}" y="${on(0,lh)[1]+4}" text-anchor="middle">load</text>`}
+ g+=pg([[-1.15,0],[-.85,0],[-.85,.6],[-1.15,.6]],'var(--text-primary)')+pg([[.85,0],[1.15,0],[1.15,.6],[.85,.6]],'var(--text-primary)');
+ const C=on(0,o.h),foot=on(TRACK/2,0);
+ g+=line(C[0],C[1],C[0],hinge[1],over()?'var(--text-warning)':'var(--accent)',2.5,'6 4')+mark(...C,6)+dot(...foot,6,'var(--text-warning)')+text(foot[0]+12,foot[1]-6,'pivot edge','start');
+ $('s5').innerHTML=g;
+ $('c5').innerHTML=cards([['Height of the centre of mass',o.h.toFixed(2)+' m'],['Topples beyond',o.tip.toFixed(1)+'°'],['Tilt now',t.toFixed(1)+'°'],['28° test (buses)',o.tip>=28?'survives':'fails']]);
+ say('n5',over()?'The line down from the centre of mass now misses the wheels. Gravity\'s torque about the lower edge turns the truck over.'
+  :o.tip-t<3?'Nearly there: the line from the centre of mass is just inside the lower wheels.'
+  :'While the line down from the centre of mass falls between the wheels, gravity pulls the truck back onto the platform.');}
+$('tilt').oninput=$('load').oninput=$('lh').oninput=()=>{if(!over()){fall=0;fallv=0}draw5()};
+
+// ---- one clock for everything ----
+let last=null;
+function frame(now){const dt=last===null?0:Math.min(.05,(now-last)/1000);last=now;
+ if(swinging){for(let n=Math.ceil(dt/.002);n>0;n--){const h=dt/Math.ceil(dt/.002);thv+=(-30*Math.sin(th-thGoal)-4*thv)*h;th+=thv*h}
+  if(Math.abs(th-thGoal)<.006&&Math.abs(thv)<.03){th=thGoal;swinging=false;settle()}draw2()}
+ if(run3)advance3(dt/2);
+ if(mode4==='trolley'){const V=val('tv');let moved=false;
+  if(running>0){running=Math.max(0,running-dt);if(goalS===null||Math.abs(goalS-val('s'))<.05)goalS=Math.random()*TL}
+  if(goalS!==null){const s=val('s'),step=1.6*dt,n=Math.abs(goalS-s)<=step?goalS:s+Math.sign(goalS-s)*step;$('s').value=n;moved=true;if(!running&&Math.abs(n-goalS)<.05)goalS=null}
+  if(V){tx+=V*dt;moved=true}
+  if(moved)draw4()}
+ else if(mode4==='stars'){phase+=2*Math.PI*dt/(6*stars(val('sa'),val('sb')).T);draw4()}
+ else if(run4){alpha=Math.min(1,alpha+dt/1.5);if(alpha>=1)run4=false;draw4()}
+ if(over()&&fall<Math.PI/2-val('tilt')*RAD){const o=truck(val('load'),val('lh')),r2=o.h**2+(TRACK/2)**2,lean=val('tilt')*RAD-Math.atan(TRACK/2/o.h)+fall;
+  fallv+=G*Math.sin(lean)/Math.sqrt(r2)*dt;fall=Math.min(Math.PI/2-val('tilt')*RAD,fall+fallv*dt);draw5()}
+ requestAnimationFrame(frame)}
+
+document.querySelectorAll('.use .try').forEach(b=>b.onclick=()=>{
+ if(b.dataset.mode)setMode(b.dataset.mode);
+ if(b.dataset.try==='s2')reset2('bent');
+ $(b.dataset.try).scrollIntoView({behavior:'smooth',block:'center'})});
+
+// "How we checked it": results of the checks recorded in METHODS.md § 26
+$('checks').innerHTML=[
+ 'Masses: over 10,000 random sets, the sum of mass × distance from the computed centre was zero. The three-mass case gives (0.278 m, 0.192 m).',
+ 'Shapes: the formulas agreed with adding up millions of tiny squares of each plate, and in 1,200 random hangings the centre ended directly below the pin.',
+ 'Throw: in 500 random throws, half of them burst, the centre worked out from the two stepped balls stayed within a billionth of a millimetre of the single-ball parabola.',
+ 'Trolley: in 10,000 random cases the centre of mass of child and trolley was where it should be. Sun and Jupiter give a centre 742,700 km from the Sun\'s middle.',
+ 'Radium: the alpha particle gets 4.78 MeV and radon 86 keV, with equal and opposite momenta.',
+ 'Truck: at the computed tipping angle, the line down from the centre of mass passes exactly through the wheel edge.'
+].map(t=>`<li>${t}</li>`).join('');
+
+load1('tri');draw2();draw3();draw4();draw5();requestAnimationFrame(frame);
+// on narrow screens, start the sideways-scrolling pictures in the middle (the throw starts at the left)
+['s1','s2','s4','s5'].forEach(i=>{const w=$(i).parentNode;w.scrollLeft=(w.scrollWidth-w.clientWidth)/2});
+</script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>
