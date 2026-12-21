@@ -296,7 +296,7 @@ function draw2(){const a=read('a'),b=read('b'),c=cross(a,b),V=v2,sh=len(c)>6?6/l
   +(len(c)<1e-9?V.ball([0,0,0],5,'var(--vc)'):V.arrow([0,0,0],d,'var(--vc)','a × b',4.5));
  V.paint(g);
  const br=x=>x<0?`(${x})`:x, row=(n,i,j)=>`${n}: ${br(a[i])}×${br(b[j])} − ${br(a[j])}×${br(b[i])} = ${c[['i','j','k'].indexOf(n)]}`;
- $('w2').textContent=[row('i',1,2),row('j',2,0),row('k',0,1),`a × b = ${vec(c,0)}    length ${num(len(c))}`,`check: a·(a × b) = ${dot(a,c)},  b·(a × b) = ${dot(b,c)}`].join('\n');
+ $('w2').innerHTML=[row('i',1,2),row('j',2,0),row('k',0,1),`a × b = ${vec(c,0)}    length ${num(len(c))}`,`check: a·(a × b) = ${dot(a,c)},  b·(a × b) = ${dot(b,c)}`].map(t=>`<span class="r">${t}</span>`).join('\n'); // one span per row, so the guide can point at a row
  say('n2',len(c)<1e-9?'a × b = 0: the two arrows are parallel, opposite, or one of them has no length.'
   :'Each component uses only the other two directions. Both dot products in the last line are 0, so the new arrow really is at right angles to a and to b.');}
 const setAB=(a,b)=>{['x','y','z'].forEach((c,i)=>{$('a'+c).value=a[i];$('b'+c).value=b[i]});draw2()};
@@ -439,5 +439,6 @@ $('checks').innerHTML=[
 
 reset6();draw1();draw2();draw3();draw4();draw5();requestAnimationFrame(frame);
 </script>
+<script src="../shared/guide.js"></script>
 <p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
 </html>
