@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where does the energy go? A slope and a spring</title>
+  <meta name="description" content="Slide a block down a slope and push a block into a spring. Watch one bar of energy change shape: gravity, motion, spring and heat, always adding up to the same total.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px;max-width:42vw}
+.ctl output{min-width:3.4em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ground{fill:none;stroke:var(--text-primary);stroke-width:2}
+svg.g .blk{fill:var(--bg-neutral);stroke:var(--text-primary);stroke-width:1.6}
+svg.g .spr{fill:none;stroke:#7c3aed;stroke-width:2}
+svg.g .wall{stroke:var(--text-primary);stroke-width:3}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+svg.g .tl{font-size:10px;fill:#fff;font-weight:600}
+svg.g .hd{stroke:var(--border-strong);stroke-width:1;stroke-dasharray:3 3}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-secondary);margin:6px 0}
+.key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/05-work-energy/">Chapter 5: Work, Energy and Power</a></div>
+  <h1>Where does the energy go?</h1>
+  <p class="lede">A block starts with some energy. As it slides down a slope or squeezes a spring, the energy changes shape: gravity, motion, spring and heat. The bar below each picture is the whole energy, and its length never changes. Friction only turns some of it into heat.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Down a slope</b><span>Height turns into speed. On a smooth slope the speed does not depend on the mass or the angle. Friction takes a share as heat.</span></div>
+    <div class="step"><b>2. Into a spring</b><span>Motion turns into spring energy, and back. Friction makes the spring squeeze less.</span></div>
+  </div>
+
+  <h2>1. Slide down a slope</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Height <input type="range" id="hA" min="1" max="5" step="0.5" value="2.5" aria-label="Height of the top of the slope in metres"><output id="hAout"></output></label>
+      <label>Mass <input type="range" id="mA" min="1" max="5" step="1" value="2" aria-label="Mass of the block in kilograms"><output id="mAout"></output></label>
+      <label>Slope angle <input type="range" id="aA" min="20" max="60" step="5" value="45" aria-label="Angle of the slope in degrees"><output id="aAout"></output></label>
+      <label>Friction <input type="range" id="uA" min="0" max="0.5" step="0.05" value="0" aria-label="Coefficient of kinetic friction on the slope"><output id="uAout"></output></label>
+      <label>How far down <input type="range" id="pA" min="0" max="100" step="1" value="0" aria-label="How far down the slope the block has gone, in percent"><output id="pAout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presetsA"><button type="button" id="preA0" data-i="0">At the top</button><button type="button" id="preA1" data-i="1">Halfway, smooth</button><button type="button" id="preA2" data-i="2">Bottom, smooth</button><button type="button" id="preA3" data-i="3">Bottom, rough</button></span></div>
+    <svg class="g" id="gA" viewBox="0 0 320 175" role="img" aria-label="A block on a slope"></svg>
+    <div class="key"><span><i style="background:#2563eb"></i>gravity (height)</span><span><i style="background:#16a34a"></i>motion</span><span><i style="background:#c2410c"></i>heat from friction</span></div>
+    <svg class="g" id="bA" viewBox="0 0 320 52" role="img" aria-label="Bar showing how the total energy is shared"></svg>
+    <div class="cards" id="cardsA"></div>
+    <p class="note">The total energy is the weight times the starting height. It stays the same at every point. Try changing the mass: the bars change size, but the speed does not.</p>
+  </div>
+
+  <h2>2. Squeeze a spring</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Mass <input type="range" id="mB" min="1" max="4" step="1" value="2" aria-label="Mass of the block in kilograms"><output id="mBout"></output></label>
+      <label>Speed <input type="range" id="uB" min="1" max="4" step="0.5" value="3" aria-label="Speed of the block when it touches the spring, in metres per second"><output id="uBout"></output></label>
+      <label>Spring constant <input type="range" id="kB" min="50" max="400" step="50" value="200" aria-label="Spring constant in newtons per metre"><output id="kBout"></output></label>
+      <label>Friction <input type="range" id="fB" min="0" max="0.5" step="0.05" value="0" aria-label="Coefficient of kinetic friction on the floor"><output id="fBout"></output></label>
+      <label>How far in <input type="range" id="xB" min="0" max="100" step="1" value="0" aria-label="How far into the greatest compression the spring is, in percent"><output id="xBout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presetsB"><button type="button" id="preB0" data-i="0">Just touching</button><button type="button" id="preB1" data-i="1">Halfway in</button><button type="button" id="preB2" data-i="2">Greatest squeeze</button><button type="button" id="preB3" data-i="3">Rough floor, greatest squeeze</button></span></div>
+    <svg class="g" id="gB" viewBox="0 0 320 110" role="img" aria-label="A block pressing on a spring"></svg>
+    <div class="key"><span><i style="background:#16a34a"></i>motion</span><span><i style="background:#7c3aed"></i>spring</span><span><i style="background:#c2410c"></i>heat from friction</span></div>
+    <svg class="g" id="bB" viewBox="0 0 320 52" role="img" aria-label="Bar showing how the total energy is shared"></svg>
+    <div class="cards" id="cardsB"></div>
+    <p class="note">The spring is a light spring, fixed to a wall. The squeeze percentage is measured against the greatest compression for the settings you chose, so the block always ends at rest at 100%. Add friction and the greatest compression gets smaller.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: g is taken as 10 m/s&sup2;, no air, a light spring that obeys F = kx, one block, one slope with one friction coefficient, friction on the whole floor under the spring. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// g = 10 m/s^2. Kinetic friction only; the block on the slope starts from rest at the top.
+const G = 10;
+const rad = d => d * Math.PI / 180;
+// A block of mass m (kg) at the top of a slope of height h (m) and angle th (degrees), friction coefficient mu.
+// f (0 to 1) is how far down the slope it has gone. V gravity, K motion, Q heat (all in joules), E the total.
+function slide(m, h, th, mu, f) {
+  const E = m * G * h, L = h / Math.sin(rad(th));
+  if (Math.tan(rad(th)) <= mu + 1e-12) return { slips: false, L, d: 0, y: h, V: E, K: 0, Q: 0, E, v: 0, vBottom: 0 };
+  const d = f * L, y = h * (1 - f), Q = mu * m * G * Math.cos(rad(th)) * d;
+  const K = Math.max(0, E - m * G * y - Q);
+  const KB = E - mu * m * G * Math.cos(rad(th)) * L;
+  return { slips: true, L, d, y, V: m * G * y, K, Q, E, v: Math.sqrt(2 * K / m), vBottom: Math.sqrt(2 * KB / m) };
+}
+// A block of mass m (kg) moving at u (m/s) hits a light spring (k in N/m) on a floor with friction mu.
+// The greatest compression xm solves (1/2) k x^2 + mu m g x = (1/2) m u^2 (positive root).
+function press(m, u, k, mu) {
+  const b = mu * m * G, K0 = 0.5 * m * u * u;
+  const xm = (-b + Math.sqrt(b * b + 2 * k * K0)) / k;
+  return { xm, K0, Vs: 0.5 * k * xm * xm, Q: b * xm };
+}
+// At a compression x = f * xm (f from 0 to 1): spring energy, heat, what is left as motion, and the speed.
+function squeeze(m, u, k, mu, f) {
+  const P = press(m, u, k, mu), x = f * P.xm, Vs = 0.5 * k * x * x, Q = mu * m * G * x, K = Math.max(0, P.K0 - Vs - Q);
+  return { x, xm: P.xm, Vs, Q, K, E: P.K0, v: Math.sqrt(2 * K / m) };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = x => { const s = (Math.round(x * 100) / 100).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const COL = { V: '#2563eb', K: '#16a34a', S: '#7c3aed', Q: '#c2410c' };
+
+// one stacked bar, 4 segments at most: [label, value, colour]; the whole bar is the total E
+function bar(el, E, parts) {
+  const L = 8, W = 304, H = 26, Y = 14; let x = L, s = '';
+  for (const [lab, val, col] of parts) {
+    const w = E > 0 ? W * val / E : 0;
+    if (w > 0.2) { s += `<rect x="${x.toFixed(1)}" y="${Y}" width="${w.toFixed(1)}" height="${H}" fill="${col}"/>`;
+      if (w > 46) s += `<text class="tl" x="${(x + w / 2).toFixed(1)}" y="${Y + 17}" text-anchor="middle">${lab} ${num(val)} J</text>`; }
+    x += w;
+  }
+  s += `<rect x="${L}" y="${Y}" width="${W}" height="${H}" fill="none" stroke="var(--text-primary)" stroke-width="1.2"/><text class="ts" x="${L}" y="9">Total energy ${num(E)} J, the same at every point</text>`;
+  el.innerHTML = s;
+}
+
+// ---- panel 1
+function drawA() {
+  const h = +$('hA').value, m = +$('mA').value, th = +$('aA').value, mu = +$('uA').value, p = +$('pA').value / 100;
+  const R = slide(m, h, th, mu, p);
+  $('hAout').textContent = num(h) + ' m'; $('mAout').textContent = num(m) + ' kg'; $('aAout').textContent = num(th) + '\u00b0'; $('uAout').textContent = num(mu); $('pAout').textContent = Math.round(p * 100) + '%';
+  const t = Math.tan(rad(th)), Hp = Math.min(125, 262 * t), Bp = Hp / t, x0 = 20, yg = 150, yt = yg - Hp;
+  const dir = [Math.cos(rad(th)), Math.sin(rad(th))], nrm = [Math.sin(rad(th)), -Math.cos(rad(th))], Lp = Hp / Math.sin(rad(th));
+  const P0 = [x0 + dir[0] * Lp * (R.slips ? p : 0), yt + dir[1] * Lp * (R.slips ? p : 0)];
+  const pt = (a, b) => [P0[0] + dir[0] * a + nrm[0] * b, P0[1] + dir[1] * a + nrm[1] * b];
+  const poly = pts => pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+  let s = `<polygon points="${poly([[x0, yt], [x0 + Bp, yg], [x0, yg]])}" fill="none" stroke="var(--text-primary)" stroke-width="2"/><line class="ground" x1="${x0}" y1="${yg}" x2="300" y2="${yg}"/>`;
+  s += `<line class="hd" x1="${x0 - 8}" y1="${yt}" x2="${x0 + 60}" y2="${yt}"/><text class="ts" x="${x0 + 62}" y="${yt + 3}">top, ${num(h)} m</text>`;
+  s += `<polygon class="blk" points="${poly([pt(-12, 0), pt(12, 0), pt(12, 22), pt(-12, 22)])}"/>`;
+  $('gA').innerHTML = s;
+  bar($('bA'), R.E, [['gravity', R.V, COL.V], ['motion', R.K, COL.K], ['heat', R.Q, COL.Q]]);
+  $('cardsA').innerHTML = card('Height now', num(R.y) + ' m') + card('Gravity energy', num(R.V) + ' J') + card('Motion energy', num(R.K) + ' J') + card('Heat from friction', num(R.Q) + ' J') +
+    card('Total energy', num(R.E) + ' J') + card('Speed now', num(R.v) + ' m/s') + card('Speed at the bottom', num(R.vBottom) + ' m/s');
+  $('n1').innerHTML = !R.slips ? `Friction is too big for this slope: tan of ${num(th)}\u00b0 is not more than ${num(mu)}. The block does not move, and all <b>${num(R.E)} J</b> stays as gravity energy.` :
+    p === 0 ? `The block is at the top, at rest. All of its <b>${num(R.E)} J</b> is gravity energy. Move the slider down the slope.` :
+    `The block has gone down by <b>${num(h - R.y)} m</b>. Gravity energy is <b>${num(R.V)} J</b>, motion energy <b>${num(R.K)} J</b>, heat <b>${num(R.Q)} J</b>. They add up to <b>${num(R.V + R.K + R.Q)} J</b>.`;
+}
+// ---- panel 2
+function drawB() {
+  const m = +$('mB').value, u = +$('uB').value, k = +$('kB').value, mu = +$('fB').value, f = +$('xB').value / 100;
+  const R = squeeze(m, u, k, mu, f);
+  $('mBout').textContent = num(m) + ' kg'; $('uBout').textContent = num(u) + ' m/s'; $('kBout').textContent = num(k) + ' N/m'; $('fBout').textContent = num(mu); $('xBout').textContent = Math.round(f * 100) + '%';
+  const wallX = 304, yf = 82, natural = 120, comp = 70 * f, front = wallX - natural + comp, bw = 44;
+  let s = `<line class="ground" x1="10" y1="${yf}" x2="${wallX}" y2="${yf}"/><line class="wall" x1="${wallX}" y1="${yf - 46}" x2="${wallX}" y2="${yf}"/>`;
+  const zig = []; const n = 10; const len = wallX - front;
+  for (let i = 0; i <= n; i++) zig.push([(front + len * i / n).toFixed(1), (yf - 18 + (i === 0 || i === n ? 0 : (i % 2 ? -9 : 9))).toFixed(1)]);
+  s += `<polyline class="spr" points="${zig.map(q => q.join(',')).join(' ')}"/>`;
+  s += `<rect class="blk" x="${(front - bw).toFixed(1)}" y="${yf - 36}" width="${bw}" height="36"/><text class="ts" x="${(front - bw / 2).toFixed(1)}" y="${yf - 14}" text-anchor="middle">${num(m)} kg</text>`;
+  s += `<text class="ts" x="14" y="${yf + 16}">compression ${num(R.x)} m (greatest ${num(R.xm)} m)</text>`;
+  $('gB').innerHTML = s;
+  bar($('bB'), R.E, [['motion', R.K, COL.K], ['spring', R.Vs, COL.S], ['heat', R.Q, COL.Q]]);
+  $('cardsB').innerHTML = card('Compression now', num(R.x) + ' m') + card('Greatest compression', num(R.xm) + ' m') + card('Motion energy', num(R.K) + ' J') + card('Spring energy', num(R.Vs) + ' J') +
+    card('Heat from friction', num(R.Q) + ' J') + card('Total energy', num(R.E) + ' J') + card('Speed now', num(R.v) + ' m/s');
+  $('n2').innerHTML = f === 0 ? `The block touches the spring moving at <b>${num(u)} m/s</b>. All of its <b>${num(R.E)} J</b> is motion energy.` :
+    f >= 1 ? `The block stops for a moment. Motion energy is <b>${num(R.K)} J</b>. The spring holds <b>${num(R.Vs)} J</b>${mu > 0 ? ` and friction took <b>${num(R.Q)} J</b>` : ''}. The compression is <b>${num(R.xm)} m</b>.` :
+    `The block is slowing down at <b>${num(R.v)} m/s</b>. Motion <b>${num(R.K)} J</b>, spring <b>${num(R.Vs)} J</b>, heat <b>${num(R.Q)} J</b>: together <b>${num(R.K + R.Vs + R.Q)} J</b>.`;
+}
+const PA = [[2.5, 2, 45, 0, 0], [2.5, 2, 45, 0, 50], [2.5, 2, 45, 0, 100], [2.5, 2, 45, 0.5, 100]];
+$('presetsA').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; const p = PA[i]; $('hA').value = p[0]; $('mA').value = p[1]; $('aA').value = p[2]; $('uA').value = p[3]; $('pA').value = p[4]; drawA(); };
+const PB = [[2, 3, 200, 0, 0], [2, 3, 200, 0, 50], [2, 3, 200, 0, 100], [2, 3, 200, 0.2, 100]];
+$('presetsB').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; const p = PB[i]; $('mB').value = p[0]; $('uB').value = p[1]; $('kB').value = p[2]; $('fB').value = p[3]; $('xB').value = p[4]; drawB(); };
+for (const id of ['hA', 'mA', 'aA', 'uA', 'pA']) $(id).oninput = drawA;
+for (const id of ['mB', 'uB', 'kB', 'fB', 'xB']) $(id).oninput = drawB;
+
+$('checks').innerHTML = [
+  'The slope energies were compared with a step-by-step simulation of the block (force along the slope, friction as a force, steps of 0.0001 s, no energy formula shared with the model) on hundreds of random cases (tests/energy-ramp.test.js).',
+  'The greatest compression and the energies in the spring were compared with a step-by-step simulation of the block, the spring force and the friction force (also tested). Gravity, motion, spring and heat always add up to the starting energy.',
+  'Hand cases: a smooth drop of 1.8 m gives 6 m/s; a 2 kg block at 3 m/s on a 200 N/m spring squeezes it by 0.3 m on a smooth floor.',
+].map(t => `<li>${t}</li>`).join('');
+drawA(); drawB();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

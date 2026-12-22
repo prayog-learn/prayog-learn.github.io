@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projectile motion: two motions, one clock</title>
+  <meta name="description" content="Launch a ball with a chosen speed, angle and height. Slide the clock and watch the sideways and upward parts of the velocity separately. Then compare two launch angles that add up to ninety degrees.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:3.4em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px}
+svg.g .ax{stroke:var(--border-strong);stroke-width:1}
+svg.g .gr{stroke:var(--border);stroke-width:1;stroke-dasharray:2 4}
+svg.g .pa{fill:none;stroke:var(--accent);stroke-width:2.2}
+svg.g .pb{fill:none;stroke:#c2410c;stroke-width:2.2;stroke-dasharray:6 3}
+svg.g .dot{fill:var(--accent);stroke:var(--card);stroke-width:1.5}
+svg.g .ax-h{stroke:#2563eb;stroke-width:2.4}
+svg.g .ax-v{stroke:#c2410c;stroke-width:2.4}
+svg.g .ax-s{stroke:var(--text-primary);stroke-width:1.6;stroke-dasharray:3 2}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-secondary);margin:6px 0}
+.key i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:2px}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/03-plane/">Chapter 3: Motion in a Plane</a></div>
+  <h1>Projectile motion: two motions, one clock</h1>
+  <p class="lede">A thrown ball moves sideways at a steady speed and up and down under gravity, both at once. Launch it, slide the clock, and watch each part of the velocity on its own.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Two parts</b><span>The sideways part never changes. The upward part loses 10 m/s every second.</span></div>
+    <div class="step"><b>2. Two angles</b><span>An angle and 90 degrees minus it give the same range.</span></div>
+  </div>
+
+  <h2>1. One launch, two velocity parts</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Launch speed <input type="range" id="uA" min="5" max="30" step="1" value="20" aria-label="Launch speed in metres per second"><output id="uAout"></output></label>
+      <label>Launch angle <input type="range" id="angA" min="0" max="90" step="1" value="30" aria-label="Launch angle above the horizontal in degrees"><output id="angAout"></output></label>
+      <label>Launch height <input type="range" id="hA" min="0" max="30" step="1" value="0" aria-label="Height of the launch point above the ground in metres"><output id="hAout"></output></label>
+      <label>Time (the clock) <input type="range" id="tA" min="0" max="6" step="0.05" value="0" aria-label="The clock, in seconds"><output id="tAout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presetsA"><button type="button" id="preA0" data-i="0">30 degrees, level ground</button><button type="button" id="preA1" data-i="1">Throw sideways from a height</button><button type="button" id="preA2" data-i="2">Straight up</button></span></div>
+    <div class="key"><span><i style="background:#2563eb"></i>sideways part of the velocity</span><span><i style="background:#c2410c"></i>upward part of the velocity</span><span><i style="background:var(--text-primary)"></i>the velocity itself</span></div>
+    <svg class="g" id="gA" viewBox="0 0 320 170" role="img" aria-label="Path of the projectile with its velocity arrows at the clock time"></svg>
+    <div class="cards" id="cardsA"></div>
+    <p class="note">Each arrow is drawn to the same scale. Watch the blue arrow: it never changes. The orange arrow shrinks, reverses at the top and grows again on the way down.</p>
+  </div>
+
+  <h2>2. Two angles, one range</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Launch speed <input type="range" id="uB" min="5" max="30" step="1" value="20" aria-label="Launch speed in metres per second"><output id="uBout"></output></label>
+      <label>First angle <input type="range" id="angB" min="5" max="85" step="1" value="30" aria-label="The first launch angle in degrees"><output id="angBout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presetsB"><button type="button" id="preB0" data-i="0">30 and 60 degrees</button><button type="button" id="preB1" data-i="1">45 degrees</button><button type="button" id="preB2" data-i="2">15 and 75 degrees</button></span></div>
+    <div class="key"><span><i style="background:var(--accent)"></i>first angle</span><span><i style="background:#c2410c"></i>the angle that adds up to 90 degrees</span></div>
+    <svg class="g" id="gB" viewBox="0 0 320 150" role="img" aria-label="Two paths with the same speed and angles that add up to ninety degrees"></svg>
+    <div class="cards" id="cardsB"></div>
+    <p class="note">The two paths land in the same place, but the steeper one goes much higher and takes longer. At 45 degrees the two are the same path, and the range is as large as it can be for this speed. Level ground, no air.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: g is taken as 10 m/s&sup2;, no air, flat ground, speed 5 to 30 m/s, launch height 0 to 30 m. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// Projectile with launch speed u (m/s), angle a (degrees above the horizontal) and launch height h (m); g = 10 m/s^2.
+const G = 10;
+const rad = d => d * Math.PI / 180;
+const vx0 = (u, a) => u * Math.cos(rad(a));
+const vy0 = (u, a) => u * Math.sin(rad(a));
+const xAt = (u, a, t) => vx0(u, a) * t;
+const yAt = (u, a, h, t) => h + vy0(u, a) * t - 0.5 * G * t * t;
+const vyAt = (u, a, t) => vy0(u, a) - G * t;
+const speedAt = (u, a, t) => Math.hypot(vx0(u, a), vyAt(u, a, t));
+// time to the top (0 if the ball starts going down or sideways), greatest height above the ground
+const topTime = (u, a) => Math.max(0, vy0(u, a) / G);
+const topHeight = (u, a, h) => h + (vy0(u, a) > 0 ? vy0(u, a) * vy0(u, a) / (2 * G) : 0);
+// time until it reaches the ground: the positive root of h + vy t - g t^2 / 2 = 0
+const flightTime = (u, a, h) => (vy0(u, a) + Math.sqrt(vy0(u, a) * vy0(u, a) + 2 * G * h)) / G;
+const rangeOf = (u, a, h) => vx0(u, a) * flightTime(u, a, h);
+// the standard result for level ground
+const rangeLevel = (u, a) => u * u * Math.sin(rad(2 * a)) / G;
+function summary(u, a, h) {
+  return { vx: vx0(u, a), vy: vy0(u, a), T: flightTime(u, a, h), tTop: topTime(u, a), H: topHeight(u, a, h), R: rangeOf(u, a, h), vLand: speedAt(u, a, flightTime(u, a, h)) };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = x => { const s = (Math.round(x * 100) / 100).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+// A fixed picture frame, so that changing a slider moves the path inside it. xm, ym: metres shown across and up.
+function frame(w, hgt, xm, ym) {
+  const L = 28, R = 8, Tp = 8, Bt = 18;
+  const k = Math.min((w - L - R) / xm, (hgt - Tp - Bt) / ym);
+  const sx = x => L + x * k, sy = y => hgt - Bt - y * k;
+  let s = '';
+  for (let x = 0; x <= xm; x += 20) s += `<line class="gr" x1="${sx(x)}" y1="${sy(0)}" x2="${sx(x)}" y2="${sy(ym)}"/><text class="ts" x="${sx(x)}" y="${hgt - 5}" text-anchor="middle">${x}</text>`;
+  for (let y = 0; y <= ym; y += 20) s += `<line class="gr" x1="${sx(0)}" y1="${sy(y)}" x2="${sx(xm)}" y2="${sy(y)}"/><text class="ts" x="${L - 4}" y="${sy(y) + 3}" text-anchor="end">${y}</text>`;
+  s += `<line class="ax" x1="${sx(0)}" y1="${sy(0)}" x2="${sx(xm)}" y2="${sy(0)}"/><line class="ax" x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(ym)}"/>`;
+  return { s, sx, sy, k };
+}
+function pathD(F, u, a, h, T) {
+  const pts = [];
+  for (let i = 0; i <= 80; i++) { const t = T * i / 80; pts.push(F.sx(xAt(u, a, t)).toFixed(1) + ' ' + F.sy(yAt(u, a, h, t)).toFixed(1)); }
+  return 'M' + pts.join(' L');
+}
+const arrow = (x1, y1, x2, y2, cls) => {
+  const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+  if (len < 1) return '';
+  const ux = dx / len, uy = dy / len, hx = x2 - 6 * ux, hy = y2 - 6 * uy;
+  return `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}"/><polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(hx - 3 * uy).toFixed(1)},${(hy + 3 * ux).toFixed(1)} ${(hx + 3 * uy).toFixed(1)},${(hy - 3 * ux).toFixed(1)}" fill="${cls === 'ax-h' ? '#2563eb' : cls === 'ax-v' ? '#c2410c' : 'var(--text-primary)'}"/>`;
+};
+
+// ---- panel 1
+function drawA() {
+  const u = +$('uA').value, a = +$('angA').value, h = +$('hA').value, tc = +$('tA').value;
+  const S = summary(u, a, h), t = Math.min(tc, S.T), landed = tc >= S.T - 1e-9;
+  $('uAout').textContent = num(u) + ' m/s'; $('angAout').textContent = num(a) + '\u00b0'; $('hAout').textContent = num(h) + ' m'; $('tAout').textContent = num(tc) + ' s';
+  const F = frame(320, 170, 120, 60);
+  let s = F.s + `<path class="pa" d="${pathD(F, u, a, h, S.T)}"/>`;
+  const px = F.sx(xAt(u, a, t)), py = F.sy(Math.max(0, yAt(u, a, h, t))), vx = S.vx, vy = vyAt(u, a, t), sc = 1.6;
+  s += arrow(px, py, px + vx * sc, py, 'ax-h') + arrow(px, py, px, py - vy * sc, 'ax-v') + arrow(px, py, px + vx * sc, py - vy * sc, 'ax-s');
+  s += `<circle class="dot" cx="${px}" cy="${py}" r="4.5"/>`;
+  $('gA').innerHTML = s;
+  const y = Math.max(0, yAt(u, a, h, t)), sp = speedAt(u, a, t);
+  $('cardsA').innerHTML = card('Sideways velocity', num(vx) + ' m/s') + card('Upward velocity now', num(vy) + ' m/s') + card('Speed now', num(sp) + ' m/s') + card('Height now', num(y) + ' m') +
+    card('Time of flight', num(S.T) + ' s') + card('Greatest height', num(S.H) + ' m') + card('Range', num(S.R) + ' m');
+  const upDown = vy > 1e-9 ? 'still rising' : vy < -1e-9 ? 'falling' : 'at the top';
+  $('n1').innerHTML = landed ? `The ball has landed after <b>${num(S.T)} s</b>, <b>${num(S.R)} m</b> from the launch point, moving at <b>${num(S.vLand)} m/s</b>.` :
+    `At <b>${num(t)} s</b> the ball is <b>${upDown}</b>. Its sideways velocity is still <b>${num(vx)} m/s</b>; its upward velocity is <b>${num(vy)} m/s</b>; the speed is <b>${num(sp)} m/s</b>.`;
+}
+// ---- panel 2
+function drawB() {
+  const u = +$('uB').value, a = +$('angB').value, b = 90 - a;
+  $('uBout').textContent = num(u) + ' m/s'; $('angBout').textContent = num(a) + '\u00b0 and ' + num(b) + '\u00b0';
+  const F = frame(320, 150, 100, 50), A = summary(u, a, 0), B = summary(u, b, 0);
+  let s = F.s + `<path class="pb" d="${pathD(F, u, b, 0, B.T)}"/><path class="pa" d="${pathD(F, u, a, 0, A.T)}"/>`;
+  $('gB').innerHTML = s;
+  $('cardsB').innerHTML = card('Range at ' + num(a) + '\u00b0', num(A.R) + ' m') + card('Range at ' + num(b) + '\u00b0', num(B.R) + ' m') +
+    card('Greatest height at ' + num(a) + '\u00b0', num(A.H) + ' m') + card('Greatest height at ' + num(b) + '\u00b0', num(B.H) + ' m') +
+    card('Time of flight at ' + num(a) + '\u00b0', num(A.T) + ' s') + card('Time of flight at ' + num(b) + '\u00b0', num(B.T) + ' s') + card('Largest possible range', num(u * u / G) + ' m');
+  $('n2').innerHTML = a === 45 ? `At <b>45\u00b0</b> the two angles are the same, so there is one path. Its range, <b>${num(A.R)} m</b>, is the largest this speed can give.` :
+    `At <b>${num(a)}\u00b0</b> and <b>${num(b)}\u00b0</b> the range is <b>${num(A.R)} m</b> both times. The steeper path reaches <b>${num(Math.max(A.H, B.H))} m</b>; the flatter one only <b>${num(Math.min(A.H, B.H))} m</b>.`;
+}
+const PA = [[20, 30, 0, 0], [15, 0, 20, 0], [20, 90, 0, 0]];
+$('presetsA').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; const p = PA[i]; $('uA').value = p[0]; $('angA').value = p[1]; $('hA').value = p[2]; $('tA').value = p[3]; drawA(); };
+const PB = [[20, 30], [20, 45], [20, 15]];
+$('presetsB').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; const p = PB[i]; $('uB').value = p[0]; $('angB').value = p[1]; drawB(); };
+for (const id of ['uA', 'angA', 'hA', 'tA']) $(id).oninput = drawA;
+for (const id of ['uB', 'angB']) $(id).oninput = drawB;
+
+$('checks').innerHTML = [
+  'Position, velocity, time of flight, greatest height and range were compared with a step-by-step numerical simulation on thousands of random launches (tests/projectile.test.js).',
+  'On level ground the range from the time of flight equals u\u00b2 sin 2\u03b8 / g, and the angles \u03b8 and 90\u00b0 \u2212 \u03b8 give the same range (also tested).',
+  'Hand cases were checked: 20 m/s at 30\u00b0 gives 2 s, 5 m and 34.6 m; a ball thrown sideways at 15 m/s from 20 m lands after 2 s, 30 m away.',
+].map(t => `<li>${t}</li>`).join('');
+drawA(); drawB();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Significant figures: count, add, multiply, round</title>
+  <meta name="description" content="Type a measured number and see which digits are significant. Then add, subtract, multiply or divide two measured numbers and see how many digits the answer may keep, and why.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=text]{font:inherit;font-size:15px;width:9.5em;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--card);color:var(--text-primary)}
+.ctl select{max-width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.err{color:var(--text-warning);font-size:14px;min-height:20px;margin:4px 0}
+.digits{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 4px}
+.dg{display:flex;flex-direction:column;align-items:center;min-width:34px;padding:6px 4px;border-radius:8px;border:1px solid var(--border-strong);background:var(--card)}
+.dg b{font-size:24px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.dg i{font-style:normal;font-size:10px;color:var(--text-secondary);margin-top:2px;text-align:center}
+.dg.pt{min-width:14px;border:none;background:none}
+.dg.nz,.dg.mid,.dg.tail{background:var(--accent);border-color:var(--accent)}
+.dg.nz b,.dg.mid b,.dg.tail b,.dg.nz i,.dg.mid i,.dg.tail i{color:#fff}
+.dg.lead,.dg.dead{background:var(--bg-neutral);opacity:.75}
+.dg.lead b,.dg.dead b{color:var(--text-muted);text-decoration:line-through}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-secondary);margin:6px 0}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--border-strong)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.big{font-size:22px;font-weight:600;color:var(--accent)}
+.bad{color:var(--text-warning)}
+.chk{display:flex;align-items:center;gap:6px}
+.try button{margin:2px 4px 2px 0}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/01-units/">Chapter 1: Units and Measurement</a></div>
+  <h1>Significant figures: count, add, multiply, round</h1>
+  <p class="lede">A measured number carries its doubt with it. Type a number and see which digits count. Then combine two measured numbers and see how many digits the answer may keep.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Count the digits</b><span>Which digits are significant, and why.</span></div>
+    <div class="step"><b>2. Calculate</b><span>Multiply, divide, add or subtract, then round.</span></div>
+  </div>
+
+  <h2>1. Which digits are significant?</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Measured number <input type="text" id="numIn" value="0.004050" autocomplete="off" inputmode="text" aria-label="A measured number, for example 0.004050 or 2.50e3"></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets"></span></div>
+    <div class="key"><span><i style="background:var(--accent)"></i>significant</span><span><i style="background:var(--bg-neutral)"></i>not significant</span><span>Under each digit: N non-zero, M zero between digits, T zero after the point, L leading zero, E zero at the end with no point</span></div>
+    <div class="digits" id="digits" role="img" aria-label="The digits of the number, coloured by whether they are significant"></div>
+    <div class="err" id="err1"></div>
+    <div class="cards" id="cnt"></div>
+    <p class="note">Write a power of ten as e: <b>2.50e3</b> means 2.50 &times; 10<sup>3</sup>. The power of ten never changes the count. A zero at the end of a number with no decimal point is not counted (by the usual rule), so 4700 is read as two significant figures.</p>
+  </div>
+
+  <h2>2. Calculate with two measured numbers</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>A <input type="text" id="valA" value="4.5" autocomplete="off" inputmode="text" aria-label="First measured number"></label>
+      <label>Operation <select id="op"><option value="mul">A &times; B</option><option value="div">A &divide; B</option><option value="add">A + B</option><option value="sub">A &minus; B</option></select></label>
+      <label>B <input type="text" id="valB" value="2.34" autocomplete="off" inputmode="text" aria-label="Second measured number"></label>
+    </div>
+    <div class="ctl">
+      <label class="chk"><input type="checkbox" id="exactB"> B is an exact number (a count)</label>
+      <label>A lone 5 is rounded <select id="mode"><option value="even">to make the last digit even (textbook)</option><option value="up">always up</option></select></label>
+    </div>
+    <div class="err" id="err2"></div>
+    <div class="cards" id="cd">
+      <div class="card" id="cardA"></div><div class="card" id="cardB"></div>
+      <div class="card" id="cardRaw"></div><div class="card" id="cardRule"></div>
+    </div>
+    <div class="sum" id="cardResult"></div>
+    <div class="sum" id="cardWrong"></div>
+    <p class="note">The calculator value is worked out exactly (no rounding error in the demo itself). "Significant figures" counts digits; "decimal places" counts digits after the point. Enter numbers like 31.4, 0.4 or 9.46e15.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: two numbers at a time, no uncertainty propagation (percentage errors are in the practice questions), and the rule for zeros at the end follows the usual textbook convention. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// Read a number typed as text, such as "0.004050", "4700", "2.50e3". Returns null if it is not a number.
+function parseNum(str) {
+  const m = String(str).trim().match(/^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/);
+  if (!m || (m[2] === '' && (m[3] === undefined || m[3] === ''))) return null;
+  const int = m[2], frac = m[3] === undefined ? '' : m[3], hasPoint = m[3] !== undefined;
+  const exp = m[4] ? parseInt(m[4], 10) : 0;
+  if (Math.abs(exp) > 60 || int.length + frac.length > 18) return null;
+  return { neg: m[1] === '-', int, frac, hasPoint, exp, D: int + frac };
+}
+// Which digits count. Each digit gets a kind: nz (non-zero), mid (zero between), tail (zero after the point at the end),
+// lead (leading zero), dead (zero at the end with no decimal point).
+function sigInfo(str) {
+  const p = parseNum(str); if (!p) return null;
+  const D = p.D, f = D.search(/[1-9]/);
+  const cells = [...D].map((ch, j) => ({ ch, kind: null, j }));
+  if (f < 0) { cells.forEach(c => c.kind = 'lead'); return { p, cells, count: 0, dp: p.frac.length - p.exp, zero: true }; }
+  let last = D.length - 1;
+  if (!p.hasPoint) while (D[last] === '0') last--;
+  cells.forEach(c => {
+    if (c.j < f) c.kind = 'lead';
+    else if (c.j > last) c.kind = 'dead';
+    else if (c.ch !== '0') c.kind = 'nz';
+    else c.kind = c.j === D.length - 1 ? 'tail' : (D.slice(c.j).search(/[1-9]/) >= 0 ? 'mid' : 'tail');
+  });
+  const count = last - f + 1;
+  // decimal places = how far right of the units place the last significant digit is
+  const dp = (last + 1 - p.int.length) - p.exp;
+  return { p, cells, count, dp, zero: false, last, f };
+}
+// exact value as a fraction of BigInts {n, d} (d > 0)
+const P10 = k => 10n ** BigInt(k);
+function toRat(p) { const e = p.exp - p.frac.length; let n = BigInt(p.D || '0'); if (p.neg) n = -n; return e >= 0 ? { n: n * P10(e), d: 1n } : { n, d: P10(-e) }; }
+function ratOp(a, b, op) {
+  if (op === 'mul') return { n: a.n * b.n, d: a.d * b.d };
+  if (op === 'div') { if (b.n === 0n) return null; const s = b.n < 0n ? -1n : 1n; return { n: s * a.n * b.d, d: s * a.d * b.n }; }
+  if (op === 'add') return { n: a.n * b.d + b.n * a.d, d: a.d * b.d };
+  return { n: a.n * b.d - b.n * a.d, d: a.d * b.d };
+}
+const babs = x => (x < 0n ? -x : x);
+// Round v to a multiple of 10^-k. Returns { N, k, tie } with N a BigInt. A lone 5 (an exact tie) goes by mode.
+function roundPlace(v, k, mode) {
+  const num = v.n * (k > 0 ? P10(k) : 1n), den = v.d * (k < 0 ? P10(-k) : 1n);
+  const a = babs(num); let q = a / den; const r = a % den, twice = 2n * r; let tie = false;
+  if (twice > den) q += 1n;
+  else if (twice === den) { tie = true; if (mode === 'up' || q % 2n === 1n) q += 1n; }
+  return { N: num < 0n ? -q : q, k, tie };
+}
+// exponent e with 10^e <= |v| < 10^(e+1)
+function magnitude(v) {
+  const a = babs(v.n); let e = Math.floor(Math.log10(Number(a) / Number(v.d)));
+  if (!isFinite(e)) e = 0;
+  const ge = x => (x >= 0 ? a >= P10(x) * v.d : a * P10(-x) >= v.d);
+  while (!ge(e)) e--; while (ge(e + 1)) e++;
+  return e;
+}
+function roundSF(v, n, mode) {
+  if (v.n === 0n) return { N: 0n, k: n - 1, tie: false };
+  const e = magnitude(v); let r = roundPlace(v, n - 1 - e, mode);
+  if (String(babs(r.N)).length > n) r = { N: r.N / 10n, k: r.k - 1, tie: r.tie };
+  return r;
+}
+// show N x 10^-k as a plain decimal; when it would need zeros that look like precision, use scientific notation
+function fmt(r) {
+  const neg = r.N < 0n, s = String(babs(r.N)), k = r.k;
+  let out;
+  if (r.N === 0n) out = k > 0 ? '0.' + '0'.repeat(k) : '0';
+  else if (k <= 0) out = s + '0'.repeat(-k);
+  else if (s.length > k) out = s.slice(0, s.length - k) + '.' + s.slice(s.length - k);
+  else out = '0.' + '0'.repeat(k - s.length) + s;
+  return (neg ? '-' : '') + out;
+}
+function sci(r) {
+  if (r.N === 0n) return '0';
+  const neg = r.N < 0n, s = String(babs(r.N)), pow = s.length - 1 - r.k;
+  return (neg ? '-' : '') + (s.length > 1 ? s[0] + '.' + s.slice(1) : s) + ' × 10^' + pow;
+}
+// an exact decimal string for a fraction, if it ends; otherwise 10 significant digits and an ellipsis
+function exactString(v) {
+  if (v.n === 0n) return '0';
+  let d = v.d, g = (a, b) => { a = babs(a); while (b) [a, b] = [b, a % b]; return a; }, gg = g(v.n, d); d /= gg;
+  let t = d; while (t % 2n === 0n) t /= 2n; while (t % 5n === 0n) t /= 5n;
+  if (t === 1n) { let k = 0; while ((v.n * P10(k)) % v.d !== 0n) k++; return fmt({ N: (v.n * P10(k)) / v.d, k }); }
+  return fmt(roundSF(v, 10, 'even')) + '…';
+}
+// The whole calculation. inputs are strings; exactB means B limits nothing.
+function calc(aStr, bStr, op, exactB, mode) {
+  const a = sigInfo(aStr), b = sigInfo(bStr);
+  if (!a) return { error: 'A is not a number. Try 4.5 or 9.46e15.' };
+  if (!b) return { error: 'B is not a number. Try 2.34 or 20.' };
+  if (a.zero || (b.zero && !exactB)) return { error: 'A measured number needs at least one non-zero digit.' };
+  const va = toRat(a.p), vb = toRat(b.p), raw = ratOp(va, vb, op);
+  if (!raw) return { error: 'You cannot divide by zero.' };
+  const times = op === 'mul' || op === 'div';
+  const sfLimit = exactB ? a.count : Math.min(a.count, b.count);
+  const dpLimit = exactB ? a.dp : Math.min(a.dp, b.dp);
+  let res, rule, other, otherRule;
+  if (times) { res = roundSF(raw, sfLimit, mode); rule = `${sfLimit} significant figure${sfLimit === 1 ? '' : 's'}`; other = roundPlace(raw, dpLimit, mode); otherRule = `${dpLimit} decimal place${dpLimit === 1 ? '' : 's'}`; }
+  else { res = roundPlace(raw, dpLimit, mode); rule = dpLimit < 0 ? `last digit in the ${10 ** -dpLimit}s place` : `${dpLimit} decimal place${dpLimit === 1 ? '' : 's'}`; other = roundSF(raw, sfLimit, mode); otherRule = `${sfLimit} significant figure${sfLimit === 1 ? '' : 's'}`; }
+  return { a, b, raw, times, sfLimit, dpLimit, res, rule, other, otherRule, same: fmt(res) === fmt(other) };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const KIND = { nz: 'N', mid: 'M', tail: 'T', lead: 'L', dead: 'E' };
+const PRESETS = ['0.004050', '4700', '4.700e3', '5.007', '2.50', '100.', '0.0600'];
+$('presets').innerHTML = PRESETS.map(p => `<button type="button" data-v="${p}">${p}</button>`).join('');
+$('presets').onclick = e => { const v = e.target.dataset && e.target.dataset.v; if (v) { $('numIn').value = v; draw1(); } };
+$('numIn').oninput = draw1;
+for (const id of ['valA', 'valB']) $(id).oninput = draw2;
+for (const id of ['op', 'mode', 'exactB']) $(id).onchange = draw2;
+
+function draw1() {
+  const s = sigInfo($('numIn').value), box = $('digits');
+  if (!s) { box.innerHTML = ''; $('cnt').innerHTML = ''; $('err1').textContent = 'That is not a number. Try 0.004050, 4700 or 2.50e3.'; $('n1').textContent = ''; return; }
+  $('err1').textContent = s.zero ? 'This is just zero: it has no non-zero digit, so there is nothing to count.' : '';
+  let html = '';
+  s.cells.forEach((c, j) => {
+    if (s.p.hasPoint && j === s.p.int.length) html += '<div class="dg pt"><b>.</b></div>';
+    html += `<div class="dg ${c.kind}"><b>${c.ch}</b><i>${KIND[c.kind]}</i></div>`;
+  });
+  if (s.p.hasPoint && s.p.frac === '') html += '<div class="dg pt"><b>.</b></div>';
+  box.innerHTML = html;
+  const sciR = s.zero ? null : { N: BigInt(s.p.D.slice(s.f, s.last + 1)), k: 0 };
+  const mant = s.zero ? '0' : s.p.D[s.f] + (s.count > 1 ? '.' + s.p.D.slice(s.f + 1, s.last + 1) : '');
+  const pow = s.zero ? 0 : s.p.exp + s.p.int.length - 1 - s.f;
+  $('cnt').innerHTML = [['Significant figures', s.count], ['In scientific notation', s.zero ? '0' : `${mant} × 10<sup>${pow}</sup>`], ['Last digit is in', s.dp < 0 ? `the ${10 ** -s.dp}s place` : s.dp === 0 ? 'the units place' : `decimal place ${s.dp}`]]
+    .map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  $('n1').innerHTML = s.zero ? 'Zero has no significant digits.' : `<b>${$('numIn').value.trim()}</b> has <b>${s.count}</b> significant figure${s.count === 1 ? '' : 's'}.`;
+}
+
+function draw2() {
+  const exactB = $('exactB').checked, r = calc($('valA').value, $('valB').value, $('op').value, exactB, $('mode').value);
+  const ids = ['cardA', 'cardB', 'cardRaw', 'cardRule', 'cardResult', 'cardWrong'];
+  if (r.error) { $('err2').textContent = r.error; ids.forEach(i => $(i).innerHTML = ''); $('n2').textContent = ''; return; }
+  $('err2').textContent = '';
+  const card = (k, v) => `<div class="k">${k}</div><div class="v">${v}</div>`;
+  const dpTxt = n => n < 0 ? `last digit in the ${10 ** -n}s place` : `${n} decimal place${n === 1 ? '' : 's'}`, sfTxt = n => `${n} significant figure${n === 1 ? '' : 's'}`;
+  $('cardA').innerHTML = card('A', `${sfTxt(r.a.count)}, ${dpTxt(r.a.dp)}`);
+  $('cardB').innerHTML = card('B', exactB ? 'exact: limits nothing' : `${sfTxt(r.b.count)}, ${dpTxt(r.b.dp)}`);
+  $('cardRaw').innerHTML = card('Calculator says', exactString(r.raw));
+  const opName = { mul: 'Multiplying', div: 'Dividing', add: 'Adding', sub: 'Subtracting' }[$('op').value];
+  $('cardRule').innerHTML = card(`${opName} keeps the fewest ${r.times ? 'significant figures' : 'decimal places'}`, r.rule);
+  $('cardResult').innerHTML = `Answer: <span class="big">${fmt(r.res)}</span> ${/\^0$/.test(sci(r.res)) ? '' : '&nbsp;(' + sci(r.res).replace(/\^(-?\d+)/, '<sup>$1</sup>') + ')'}` + (r.res.tie ? ' &nbsp;· the dropped digit was a lone 5' : '');
+  $('cardWrong').innerHTML = r.same ? `The other rule (${r.otherRule}) happens to give the same answer here.`
+    : `<span class="bad">Common mistake:</span> using the ${r.times ? 'decimal-places' : 'significant-figures'} rule (${r.otherRule}) would give <b>${fmt(r.other)}</b>, which ${r.times ? (sigInfo(fmt(r.other)).count > r.sfLimit ? 'claims more significant figures than the measurements allow' : 'throws digits away') : (sigInfo(fmt(r.other)).dp > r.dpLimit ? 'claims more decimal places than the measurements allow' : 'throws digits away')}.`;
+  $('n2').innerHTML = `${r.times ? 'Products and quotients keep the <b>fewest significant figures</b>.' : 'Sums and differences keep the <b>fewest decimal places</b>.'} Here: <b>${fmt(r.res)}</b>.`;
+}
+
+$('checks').innerHTML = [
+  'The counting rules and the rounding were run on thousands of random numbers and compared with an independent method (tests/sig-figs.test.js).',
+  'Lone-5 cases (2.745, 2.735, 3.065, 8.915 and more) were checked by hand against the even rule and against "always up".',
+  'The answers of the practice questions on this topic were recomputed with the same model.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

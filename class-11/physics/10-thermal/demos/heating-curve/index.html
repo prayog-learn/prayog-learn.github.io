@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heating ice to steam, and mixing ice with water</title>
+  <meta name="description" content="Add heat to a block of ice and watch the temperature rise, stop while it melts, rise, stop while it boils. Then mix ice with warm water and find out whether the ice all melts.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px;max-width:40vw}
+.ctl output{min-width:3.6em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+svg.g .ax{stroke:var(--border-strong);stroke-width:1}
+svg.g .grid{stroke:var(--border);stroke-width:.6;stroke-dasharray:3 3}
+svg.g .curve{fill:none;stroke:#1d4ed8;stroke-width:2.5}
+svg.g .dot{fill:#dc2626;stroke:#fff;stroke-width:1.5}
+svg.g .flat{fill:none;stroke:#c2410c;stroke-width:4;opacity:.35}
+svg.g .bar{fill:#2563eb}
+svg.g .bar.need{fill:#c2410c}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/10-thermal/">Chapter 10: Thermal Properties of Matter</a></div>
+  <h1>Heating ice to steam, and mixing ice with water</h1>
+  <p class="lede">While ice melts or water boils, heat goes in and the temperature does not move. Follow a block of ice from minus 20 degrees to steam, and then mix ice with warm water and find out whether the ice all melts.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. A heating curve</b><span>Slide the heat supplied. The line climbs while the ice, water or steam warms, and goes flat while the state changes.</span></div>
+    <div class="step"><b>2. Ice in warm water</b><span>Compare the heat the water can give up with the heat needed to melt all the ice. That decides the final state.</span></div>
+  </div>
+
+  <h2>1. From ice at &minus;20 &deg;C to steam</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Mass <input type="range" id="hM" min="0.1" max="0.5" step="0.1" value="0.2" aria-label="Mass of the block of ice in kilograms"><output id="hMout"></output></label>
+      <label>Heat supplied <input type="range" id="hQ" min="0" max="1600" step="0.1" value="0" aria-label="Heat supplied in kilojoules"><output id="hQout"></output></label>
+    </div>
+    <div class="ctl try">Go to: <span id="presetsH"><button type="button" id="preH0" data-i="0">Ice at &minus;20 &deg;C</button><button type="button" id="preH1" data-i="1">Melting starts</button><button type="button" id="preH2" data-i="2">Half melted</button><button type="button" id="preH3" data-i="3">All water at 0 &deg;C</button><button type="button" id="preH4" data-i="4">Boiling starts</button><button type="button" id="preH5" data-i="5">Half boiled</button><button type="button" id="preH6" data-i="6">All steam at 100 &deg;C</button><button type="button" id="preH7" data-i="7">Steam at 120 &deg;C</button></span></div>
+    <svg class="g" id="gH" viewBox="0 0 320 200" role="img" aria-label="Graph of temperature against heat supplied for ice heated to steam, with the present point marked"></svg>
+    <div class="cards" id="cardsH"></div>
+    <p class="note">Ice 2100, water 4200 and steam 2000 J per kg per K; latent heat of fusion 3.36 &times; 10<sup>5</sup> and of vaporisation 2.24 &times; 10<sup>6</sup> J per kg. A steady heater gives heat in proportion to time, so the horizontal axis is also a time axis. The page stops at 120 &deg;C. The faint orange bars mark the flat parts.</p>
+  </div>
+
+  <h2>2. Ice in warm water</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Water, mass <input type="range" id="mW" min="0.2" max="0.6" step="0.1" value="0.5" aria-label="Mass of the warm water in kilograms"><output id="mWout"></output></label>
+      <label>Water, temperature <input type="range" id="tW" min="20" max="80" step="10" value="60" aria-label="Temperature of the warm water in degrees Celsius"><output id="tWout"></output></label>
+      <label>Ice at 0 &deg;C, mass <input type="range" id="mI" min="0.1" max="0.5" step="0.1" value="0.2" aria-label="Mass of the ice in kilograms"><output id="mIout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presetsM"><button type="button" id="preM0" data-i="0">0.20 kg ice, 0.50 kg water at 60 &deg;C</button><button type="button" id="preM1" data-i="1">Lots of ice</button><button type="button" id="preM2" data-i="2">Just enough</button><button type="button" id="preM3" data-i="3">0.60 kg at 70 &deg;C, 0.30 kg ice</button></span></div>
+    <svg class="g" id="gM" viewBox="0 0 320 120" role="img" aria-label="Two bars: the heat the warm water can give up, and the heat needed to melt all the ice"></svg>
+    <div class="cards" id="cardsM"></div>
+    <p class="note">Water 4200 J per kg per K; latent heat of fusion 3.36 &times; 10<sup>5</sup> J per kg. Nothing is lost to the surroundings. If the water cannot melt all the ice, the mixture stays at 0 &deg;C.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: pure water, one pressure (the boiling and melting points are fixed), and the specific heats are taken as constants. The page stops at 120 &deg;C. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// Units: joule, kilogram, kelvin. Constants of the page (not exact values for real water).
+const S_ICE = 2100, S_W = 4200, S_ST = 2000, LF = 3.36e5, LV = 2.24e6;
+// Heating curve: m kg of ice at -20 C, Qj joules supplied; stops at 120 C.
+function heating(m, Qj) {
+  const q1 = m * S_ICE * 20, q2 = q1 + m * LF, q3 = q2 + m * S_W * 100, q4 = q3 + m * LV, q5 = q4 + m * S_ST * 20;
+  let T, stage, frac = 0;
+  if (Qj <= q1) { T = -20 + Qj / (m * S_ICE); stage = 'ice'; }
+  else if (Qj <= q2) { T = 0; stage = 'melting'; frac = (Qj - q1) / (m * LF); }
+  else if (Qj <= q3) { T = (Qj - q2) / (m * S_W); stage = 'water'; }
+  else if (Qj <= q4) { T = 100; stage = 'boiling'; frac = (Qj - q3) / (m * LV); }
+  else { T = 100 + (Math.min(Qj, q5) - q4) / (m * S_ST); stage = 'steam'; }
+  return { T, stage, frac, bounds: [q1, q2, q3, q4, q5] };
+}
+// Ice at 0 C put into water: mW kg at tW C and mI kg of ice; nothing lost.
+function mixIce(mW, tW, mI) {
+  const give = mW * S_W * tW, need = mI * LF;
+  if (give >= need) return { allMelts: true, T: (give - need) / ((mW + mI) * S_W), iceLeft: 0, give, need };
+  return { allMelts: false, T: 0, iceLeft: mI - give / LF, give, need };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const STAGE = { ice: 'Ice, warming', melting: 'Melting (ice and water)', water: 'Water, warming', boiling: 'Boiling (water and steam)', steam: 'Steam, warming' };
+
+function drawH() {
+  const m = +$('hM').value, Qk = +$('hQ').value, h = heating(m, Qk * 1000), b = h.bounds.map(x => x / 1000);
+  $('hMout').textContent = num(m, 1) + ' kg'; $('hQout').textContent = num(Qk, 1) + ' kJ';
+  const X = q => 40 + q / 1600 * 260, Y = t => 170 - (t + 30) / 160 * 150;           // 0..1600 kJ, -30..130 C
+  let g = '';
+  for (const t of [0, 100]) g += `<line class="grid" x1="40" y1="${Y(t)}" x2="300" y2="${Y(t)}"/>`;
+  g += `<line class="ax" x1="40" y1="170" x2="300" y2="170"/><line class="ax" x1="40" y1="20" x2="40" y2="170"/>`;
+  for (const t of [-20, 0, 100, 120]) g += `<text class="ts" x="6" y="${Y(t) + 3}">${num(t, 0)}</text>`;
+  for (const q of [0, 400, 800, 1200, 1600]) g += `<text class="ts" x="${X(q) - 6}" y="184">${q}</text>`;
+  g += `<text class="ts" x="130" y="197">heat supplied (kJ)</text><text class="ts" x="4" y="14">temperature (&deg;C)</text>`;
+  g += `<line class="flat" x1="${X(b[0])}" y1="${Y(0)}" x2="${X(b[1])}" y2="${Y(0)}"/><line class="flat" x1="${X(b[2])}" y1="${Y(100)}" x2="${X(b[3])}" y2="${Y(100)}"/>`;
+  g += `<polyline class="curve" points="${X(0)},${Y(-20)} ${X(b[0])},${Y(0)} ${X(b[1])},${Y(0)} ${X(b[2])},${Y(100)} ${X(b[3])},${Y(100)} ${X(b[4])},${Y(120)}"/>`;
+  g += `<circle class="dot" cx="${X(Math.min(Qk, 1600)).toFixed(1)}" cy="${Y(h.T).toFixed(1)}" r="5"/>`;
+  $('gH').innerHTML = g;
+  const flat = h.stage === 'melting' ? 'melted' : 'turned to steam';
+  $('cardsH').innerHTML = card('What is happening', STAGE[h.stage]) + card('Temperature', num(h.T, 1) + ' \u00b0C') +
+    card('Heat supplied', num(Qk, 1) + ' kJ') +
+    card(h.stage === 'melting' || h.stage === 'boiling' ? 'Share ' + flat : 'Next flat part starts at', h.stage === 'melting' || h.stage === 'boiling' ? num(h.frac * 100, 0) + ' %' : (h.stage === 'steam' ? 'no more' : num(h.stage === 'ice' ? b[0] : b[2], 1) + ' kJ')) +
+    card('Melting takes', num(b[1] - b[0], 1) + ' kJ') + card('Boiling takes', num(b[3] - b[2], 1) + ' kJ');
+  let words;
+  if (h.stage === 'ice') words = `The ice is warming, now at <b>${num(h.T, 1)} &deg;C</b>, after <b>${num(Qk, 1)} kJ</b>. It needs ${num(b[0], 1)} kJ to reach 0 &deg;C.`;
+  else if (h.stage === 'melting') words = `The ice is melting at a steady <b>0 &deg;C</b>. <b>${num(h.frac * 100, 0)}%</b> has melted after ${num(Qk, 1)} kJ. The flat part takes ${num(b[1] - b[0], 1)} kJ in all.`;
+  else if (h.stage === 'water') words = `The water is warming, now at <b>${num(h.T, 1)} &deg;C</b>, after ${num(Qk, 1)} kJ.`;
+  else if (h.stage === 'boiling') words = `The water is boiling at a steady <b>100 &deg;C</b>. <b>${num(h.frac * 100, 0)}%</b> has turned to steam after ${num(Qk, 1)} kJ. The flat part takes ${num(b[3] - b[2], 1)} kJ in all.`;
+  else words = `All the water is steam, now at <b>${num(h.T, 1)} &deg;C</b>, after ${num(Qk, 1)} kJ.`;
+  $('n1').innerHTML = words;
+}
+
+function drawM() {
+  const mW = +$('mW').value, tW = +$('tW').value, mI = +$('mI').value, r = mixIce(mW, tW, mI);
+  $('mWout').textContent = num(mW, 1) + ' kg'; $('tWout').textContent = tW + ' \u00b0C'; $('mIout').textContent = num(mI, 1) + ' kg';
+  const gk = r.give / 1000, nk = r.need / 1000, sc = 190 / Math.max(gk, nk, 1);
+  let g = `<text class="ts" x="8" y="18">Heat the water can give up (cooling to 0 &deg;C)</text><rect class="bar" x="8" y="24" width="${(gk * sc).toFixed(1)}" height="18"/><text class="ts" x="${(gk * sc + 14).toFixed(1)}" y="37">${num(gk, 1)} kJ</text>`;
+  g += `<text class="ts" x="8" y="66">Heat needed to melt all the ice</text><rect class="bar need" x="8" y="72" width="${(nk * sc).toFixed(1)}" height="18"/><text class="ts" x="${(nk * sc + 14).toFixed(1)}" y="85">${num(nk, 1)} kJ</text>`;
+  g += `<text class="ts" x="8" y="112">${r.allMelts ? 'The water has enough: all the ice melts.' : 'The water runs out first: some ice stays.'}</text>`;
+  $('gM').innerHTML = g;
+  $('cardsM').innerHTML = card('Water can give', num(gk, 1) + ' kJ') + card('Melting all the ice needs', num(nk, 1) + ' kJ') +
+    card('Outcome', r.allMelts ? 'all the ice melts' : 'some ice is left') + card('Final temperature', num(r.T, 1) + ' \u00b0C') +
+    card('Ice left', num(r.iceLeft, 2) + ' kg');
+  $('n2').innerHTML = r.allMelts
+    ? `The water can give <b>${num(gk, 1)} kJ</b> and the ice needs <b>${num(nk, 1)} kJ</b> to melt, so <b>all the ice melts</b>. The ${num(gk - nk, 1)} kJ left warms all ${num(mW + mI, 1)} kg of water to <b>${num(r.T, 1)} &deg;C</b>.`
+    : `The water can give only <b>${num(gk, 1)} kJ</b> but melting all the ice needs <b>${num(nk, 1)} kJ</b>. The water cools to 0 &deg;C and melts only ${num(mI - r.iceLeft, 2)} kg. <b>${num(r.iceLeft, 2)} kg of ice is left</b>, and the mixture stays at <b>0 &deg;C</b>.`;
+}
+
+const PH = i => { const m = +$('hM').value, b = heating(m, 0).bounds / 1; return null; };
+function presetQ(i) {
+  const b = heating(+$('hM').value, 0).bounds.map(x => x / 1000), q = [0, b[0], (b[0] + b[1]) / 2, b[1], b[2], (b[2] + b[3]) / 2, b[3], b[4]];
+  return Math.round(q[i] * 10) / 10;
+}
+$('presetsH').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('hQ').value = presetQ(+i); drawH(); };
+const PM = [[0.5, 60, 0.2], [0.3, 40, 0.5], [0.4, 20, 0.1], [0.6, 70, 0.3]];
+$('presetsM').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('mW').value = PM[i][0]; $('tW').value = PM[i][1]; $('mI').value = PM[i][2]; drawM(); };
+for (const id of ['hM', 'hQ']) $(id).oninput = drawH;
+for (const id of ['mW', 'tW', 'mI']) $(id).oninput = drawM;
+
+$('checks').innerHTML = [
+  'The heating curve was compared with a step-by-step run: heat added in steps of 50 J to a block that passes through the stages ice, melting, water, boiling and steam in turn (tests/heating-curve.test.js), for 300 random masses and amounts of heat.',
+  'The mix was compared with a run in which small amounts of heat pass from the water to the ice, the melted ice joins the water at 0 \u00b0C, and the run goes on until the ice is gone or the water has cooled to 0 \u00b0C. It does not compare the two heats first. Hand case: 0.20 kg of ice in 0.50 kg of water at 60 \u00b0C gives 20 \u00b0C.',
+].map(t => `<li>${t}</li>`).join('');
+drawH(); drawM();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

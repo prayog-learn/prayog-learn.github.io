@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motion graphs: position, velocity and acceleration together</title>
+  <meta name="description" content="Choose a starting velocity and a constant acceleration, slide the clock, and watch the position-time, velocity-time and acceleration-time graphs. Then see displacement and distance as areas under the velocity-time graph.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:3.4em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.gl{font-size:13px;color:var(--text-secondary);margin:10px 0 2px}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px}
+svg.g .ax{stroke:var(--border-strong);stroke-width:1}
+svg.g .ln{fill:none;stroke:var(--accent);stroke-width:2.2}
+svg.g .cur{stroke:var(--text-muted);stroke-width:1;stroke-dasharray:3 3}
+svg.g .dot{fill:var(--accent);stroke:var(--card);stroke-width:1.5}
+svg.g .up{fill:var(--accent);opacity:.30}
+svg.g .dn{fill:#c2410c;opacity:.32}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-secondary);margin:6px 0}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--border-strong)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/02-straight-line/">Chapter 2: Motion in a Straight Line</a></div>
+  <h1>Motion graphs: position, velocity and acceleration together</h1>
+  <p class="lede">One motion, three graphs. Choose how fast it starts and how it accelerates, then slide the clock and see what each graph says. Then look at the area under the velocity-time graph.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Three graphs</b><span>Slope of position is velocity. Slope of velocity is acceleration.</span></div>
+    <div class="step"><b>2. Area</b><span>Area under the velocity graph is displacement. Add the sizes for distance.</span></div>
+  </div>
+
+  <h2>1. Three graphs of one motion</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Starting velocity <input type="range" id="v0A" min="-10" max="10" step="1" value="8" aria-label="Starting velocity in metres per second"><output id="v0Aout"></output></label>
+      <label>Acceleration <input type="range" id="aA" min="-5" max="5" step="0.5" value="-2" aria-label="Constant acceleration in metres per second squared"><output id="aAout"></output></label>
+      <label>Time (the clock) <input type="range" id="tA" min="0" max="10" step="0.1" value="2" aria-label="The clock, in seconds"><output id="tAout"></output></label>
+    </div>
+    <div class="gl">Position <b>x</b> (m) against time <b>t</b> (s). The slope here is the velocity.</div>
+    <svg class="g" id="gx" viewBox="0 0 320 120" role="img" aria-label="Position-time graph"></svg>
+    <div class="gl">Velocity <b>v</b> (m/s) against time. The slope here is the acceleration.</div>
+    <svg class="g" id="gv" viewBox="0 0 320 120" role="img" aria-label="Velocity-time graph"></svg>
+    <div class="gl">Acceleration <b>a</b> (m/s&sup2;) against time. It is constant, so the line is flat.</div>
+    <svg class="g" id="ga" viewBox="0 0 320 120" role="img" aria-label="Acceleration-time graph"></svg>
+    <div class="cards" id="cardsA"></div>
+    <p class="note">The dashed line is the clock. Starting position is zero. Try a positive velocity with a negative acceleration: the position graph rises, turns over, then falls.</p>
+  </div>
+
+  <h2>2. Area under the velocity-time graph</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Starting velocity <input type="range" id="v0B" min="-20" max="20" step="1" value="8" aria-label="Starting velocity in metres per second"><output id="v0Bout"></output></label>
+      <label>Acceleration <input type="range" id="aB" min="-10" max="10" step="0.5" value="-4" aria-label="Constant acceleration in metres per second squared"><output id="aBout"></output></label>
+      <label>Stop the clock at <input type="range" id="tB" min="1" max="10" step="0.5" value="6" aria-label="The time up to which the area is taken, in seconds"><output id="tBout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets"><button type="button" id="pre0" data-i="0">Throw up</button><button type="button" id="pre1" data-i="1">Brake to a stop</button><button type="button" id="pre2" data-i="2">Speed up</button><button type="button" id="pre3" data-i="3">Turn round</button></span></div>
+    <div class="key"><span><i style="background:var(--accent);opacity:.5"></i>area above the axis (moving forward)</span><span><i style="background:#c2410c;opacity:.5"></i>area below the axis (moving backward)</span></div>
+    <svg class="g" id="gb" viewBox="0 0 320 150" role="img" aria-label="Velocity-time graph with the areas shaded"></svg>
+    <div class="cards" id="cardsB"></div>
+    <div class="sum" id="eqB"></div>
+    <p class="note">Displacement is the area above the axis minus the area below. The distance travelled adds the two areas, ignoring the sign. They match only if the velocity never changes sign.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: one constant acceleration, one straight line, starting position zero, no air. Time runs from 0 to 10 s. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// Motion on a line with constant acceleration a, starting at x = 0 with velocity v0 at t = 0.
+const pos = (v0, a, t) => v0 * t + 0.5 * a * t * t;
+const vel = (v0, a, t) => v0 + a * t;
+// the time at which the velocity is zero and about to change sign (null if it never turns round)
+const turnTime = (v0, a) => (a !== 0 && v0 * a < 0 ? -v0 / a : null);
+// what the speed is doing: compare the signs of v and a
+function trend(v0, a, t) {
+  const v = vel(v0, a, t);
+  if (a === 0) return v === 0 ? 'at rest' : 'constant speed';
+  if (v === 0) return 'momentarily at rest';
+  return v * a > 0 ? 'speeding up' : 'slowing down';
+}
+// Areas between the v-t line and the time axis from 0 to T, found piece by piece with trapezoids.
+// up: area above the axis (>= 0). down: size of the area below the axis (>= 0).
+function areas(v0, a, T) {
+  const tt = turnTime(v0, a);
+  const seg = (t1, t2) => (vel(v0, a, t1) + vel(v0, a, t2)) / 2 * (t2 - t1);
+  let up = 0, down = 0;
+  const add = A => { if (A >= 0) up += A; else down -= A; };
+  if (tt !== null && tt < T) { add(seg(0, tt)); add(seg(tt, T)); } else add(seg(0, T));
+  return { up, down, net: up - down, dist: up + down };
+}
+function summary(v0, a, T) {
+  const A = areas(v0, a, T);
+  return { up: A.up, down: A.down, disp: A.net, dist: A.dist, avgV: A.net / T, avgS: A.dist / T, turn: turnTime(v0, a), eq: pos(v0, a, T), vEnd: vel(v0, a, T) };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = x => { const s = (Math.round(x * 100) / 100).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const NS = 'http://www.w3.org/2000/svg';
+
+// Draw one graph. fn(t) is the curve, ct the clock. under(sx, sy) may return extra shapes drawn first.
+function plot(svg, fn, ct, under) {
+  const W = 320, H = +svg.getAttribute('viewBox').split(' ')[3], L = 38, R = 10, Tp = 10, Bt = 20, TM = 10, n = 100;
+  const pts = []; let lo = 0, hi = 0;
+  for (let i = 0; i <= n; i++) { const t = TM * i / n, y = fn(t); pts.push([t, y]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+  if (hi - lo < 1e-9) { hi = 1; lo = -1; }
+  const pad = (hi - lo) * 0.08; hi += pad; lo -= pad;
+  const sx = t => L + t / TM * (W - L - R), sy = y => Tp + (hi - y) / (hi - lo) * (H - Tp - Bt);
+  let s = under ? under(sx, sy) : '';
+  s += `<line class="ax" x1="${L}" y1="${sy(0)}" x2="${W - R}" y2="${sy(0)}"/><line class="ax" x1="${L}" y1="${Tp}" x2="${L}" y2="${H - Bt}"/>`;
+  s += `<path class="ln" d="M${pts.map(([t, y]) => sx(t).toFixed(1) + ' ' + sy(y).toFixed(1)).join(' L')}"/>`;
+  s += `<line class="cur" x1="${sx(ct)}" y1="${Tp}" x2="${sx(ct)}" y2="${H - Bt}"/><circle class="dot" cx="${sx(ct)}" cy="${sy(fn(ct))}" r="4.5"/>`;
+  for (const t of [0, 5, 10]) s += `<text class="ts" x="${sx(t)}" y="${H - 5}" text-anchor="middle">${t}</text>`;
+  s += `<text class="ts" x="${L - 4}" y="${Tp + 9}" text-anchor="end">${num(hi)}</text><text class="ts" x="${L - 4}" y="${H - Bt}" text-anchor="end">${num(lo)}</text>`;
+  svg.innerHTML = s;
+}
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+// ---- panel 1
+function drawA() {
+  const v0 = +$('v0A').value, a = +$('aA').value, t = +$('tA').value;
+  $('v0Aout').textContent = num(v0) + ' m/s'; $('aAout').textContent = num(a) + ' m/s\u00b2'; $('tAout').textContent = num(t) + ' s';
+  plot($('gx'), s => pos(v0, a, s), t); plot($('gv'), s => vel(v0, a, s), t); plot($('ga'), () => a, t);
+  const tr = trend(v0, a, t);
+  $('cardsA').innerHTML = card('Position x', num(pos(v0, a, t)) + ' m') + card('Velocity v (slope of x)', num(vel(v0, a, t)) + ' m/s') + card('Acceleration a (slope of v)', num(a) + ' m/s\u00b2') + card('The speed is', tr);
+  const why = tr === 'speeding up' ? 'v and a have the same sign.' : tr === 'slowing down' ? 'v and a have opposite signs.' : tr === 'momentarily at rest' ? 'v is zero for an instant, yet a is not zero.' : '';
+  $('n1').innerHTML = `At <b>${num(t)} s</b> the velocity is <b>${num(vel(v0, a, t))} m/s</b> and the acceleration is <b>${num(a)} m/s\u00b2</b>: the speed is <b>${tr}</b>. ${why}`;
+}
+// ---- panel 2
+function drawB() {
+  const v0 = +$('v0B').value, a = +$('aB').value, T = +$('tB').value, S = summary(v0, a, T);
+  $('v0Bout').textContent = num(v0) + ' m/s'; $('aBout').textContent = num(a) + ' m/s\u00b2'; $('tBout').textContent = num(T) + ' s';
+  const f = s => vel(v0, a, s);
+  plot($('gb'), f, T, (sx, sy) => {
+    const tt = S.turn, pieces = tt !== null && tt < T ? [[0, tt], [tt, T]] : [[0, T]];
+    return pieces.map(([t1, t2]) => { const m = (f(t1) + f(t2)) / 2, cls = m >= 0 ? 'up' : 'dn';
+      return `<polygon class="${cls}" points="${sx(t1)},${sy(0)} ${sx(t1)},${sy(f(t1))} ${sx(t2)},${sy(f(t2))} ${sx(t2)},${sy(0)}"/>`; }).join('');
+  });
+  $('cardsB').innerHTML = card('Area above the axis', num(S.up) + ' m') + card('Area below the axis', num(S.down) + ' m') + card('Displacement (above \u2212 below)', num(S.disp) + ' m') +
+    card('Distance travelled (above + below)', num(S.dist) + ' m') + card('Average velocity', num(S.avgV) + ' m/s') + card('Average speed', num(S.avgS) + ' m/s');
+  $('eqB').innerHTML = `Check with the equation: <b>v<sub>0</sub>t + &frac12;at&sup2;</b> = ${num(S.eq)} m, the same as the displacement from the areas.` + (S.turn !== null && S.turn < T ? ` The velocity turned over at ${num(S.turn)} s.` : '');
+  $('n2').innerHTML = `Up to <b>${num(T)} s</b> the particle's displacement is <b>${num(S.disp)} m</b>, but it has travelled <b>${num(S.dist)} m</b> along its path.` + (S.turn !== null && S.turn < T ? ' It turned round, so the two differ.' : ' It never turned round, so the two agree.');
+}
+const PRESETS = [['Throw up', 20, -10, 4], ['Brake to a stop', 20, -5, 4], ['Speed up', 0, 2, 6], ['Turn round', 8, -4, 6]];
+$('presets').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; const p = PRESETS[i]; $('v0B').value = p[1]; $('aB').value = p[2]; $('tB').value = p[3]; drawB(); };
+for (const id of ['v0A', 'aA', 'tA']) $(id).oninput = drawA;
+for (const id of ['v0B', 'aB', 'tB']) $(id).oninput = drawB;
+
+$('checks').innerHTML = [
+  'Position, velocity, the turning time and the areas were compared with a fine numerical integration on thousands of random cases (tests/motion-graphs.test.js).',
+  'The areas from the trapezoid pieces always equal v\u2080t + \u00bdat\u00b2 (the displacement), and the distance equals the area with signs removed.',
+  'The textbook-style cases (start 8 m/s, deceleration 4 m/s\u00b2, 6 s; start 20 m/s, deceleration 10 m/s\u00b2, 4 s) were checked by hand, and the answers of the practice questions on this topic were recomputed with the same model.',
+].map(t => `<li>${t}</li>`).join('');
+drawA(); drawB();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

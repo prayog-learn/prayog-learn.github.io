@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Friction: it adjusts itself, then lets go</title>
+  <meta name="description" content="Push a block on a floor and tilt a plank under it. Watch static friction grow to match the push, reach its limit, and drop to the smaller sliding value.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px;max-width:42vw}
+.ctl output{min-width:3.4em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ax{stroke:var(--border-strong);stroke-width:1}
+svg.g .gr{stroke:var(--border);stroke-width:1;stroke-dasharray:2 4}
+svg.g .cv{fill:none;stroke:var(--accent);stroke-width:2.4}
+svg.g .lim{stroke:#c2410c;stroke-width:1.2;stroke-dasharray:5 3}
+svg.g .dot{fill:#c2410c;stroke:var(--card);stroke-width:1.5}
+svg.g .ground{fill:none;stroke:var(--text-primary);stroke-width:2}
+svg.g .blk{fill:var(--bg-neutral);stroke:var(--text-primary);stroke-width:1.6}
+svg.g .a-pull{stroke:#2563eb;stroke-width:2.6}
+svg.g .a-fric{stroke:#c2410c;stroke-width:2.6}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-secondary);margin:6px 0}
+.key i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:2px}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/04-laws/">Chapter 4: Laws of Motion</a></div>
+  <h1>Friction: it adjusts itself, then lets go</h1>
+  <p class="lede">Static friction is not a fixed number. It grows to match the push, up to a limit. Past the limit the block slides and friction drops to a smaller, steady value. Try it on a floor, then on a tilting plank.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. On the floor</b><span>Friction equals the push, until the push passes the limit.</span></div>
+    <div class="step"><b>2. On the plank</b><span>The plank is tilted. The block slips when the tangent of the angle reaches the friction coefficient. The mass does not matter.</span></div>
+  </div>
+
+  <h2>1. Push a block along the floor</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Mass <input type="range" id="mA" min="1" max="10" step="1" value="5" aria-label="Mass of the block in kilograms"><output id="mAout"></output></label>
+      <label>Static coefficient <input type="range" id="sA" min="0.2" max="0.8" step="0.05" value="0.4" aria-label="Coefficient of static friction"><output id="sAout"></output></label>
+      <label>Kinetic coefficient <input type="range" id="kA" min="0.1" max="0.8" step="0.05" value="0.3" aria-label="Coefficient of kinetic friction"><output id="kAout"></output></label>
+      <label>Push <input type="range" id="FA" min="0" max="80" step="1" value="0" aria-label="Horizontal push in newtons"><output id="FAout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presetsA"><button type="button" id="preA0" data-i="0">A small push</button><button type="button" id="preA1" data-i="1">At the limit</button><button type="button" id="preA2" data-i="2">Just over the limit</button></span></div>
+    <svg class="g" id="gA" viewBox="0 0 320 170" role="img" aria-label="Graph of the friction force against the push"></svg>
+    <div class="cards" id="cardsA"></div>
+    <p class="note">Orange dot: where you are now. The curve rises along the diagonal (friction equals the push), then drops to the flat line (sliding friction). The kinetic coefficient cannot be larger than the static one, so it follows the static slider if you try.</p>
+  </div>
+
+  <h2>2. Tilt the plank</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Mass <input type="range" id="mB" min="1" max="10" step="1" value="5" aria-label="Mass of the block in kilograms"><output id="mBout"></output></label>
+      <label>Static coefficient <input type="range" id="sB" min="0.2" max="0.8" step="0.05" value="0.5" aria-label="Coefficient of static friction"><output id="sBout"></output></label>
+      <label>Kinetic coefficient <input type="range" id="kB" min="0.1" max="0.8" step="0.05" value="0.4" aria-label="Coefficient of kinetic friction"><output id="kBout"></output></label>
+      <label>Angle of the plank <input type="range" id="aB" min="0" max="60" step="1" value="10" aria-label="Angle of the plank in degrees"><output id="aBout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presetsB"><button type="button" id="preB0" data-i="0">A gentle tilt</button><button type="button" id="preB1" data-i="1">Just before slipping</button><button type="button" id="preB2" data-i="2">A heavy block, same slipping angle</button></span></div>
+    <div class="key"><span><i style="background:#2563eb"></i>part of the weight along the plank</span><span><i style="background:#c2410c"></i>friction</span></div>
+    <svg class="g" id="gB" viewBox="0 0 320 170" role="img" aria-label="A block on a tilted plank with the two forces along the plank"></svg>
+    <svg class="g" id="gC" viewBox="0 0 320 150" role="img" aria-label="Graph of the friction force against the angle of the plank"></svg>
+    <div class="cards" id="cardsB"></div>
+    <p class="note">The graph shows friction against the angle. It follows the weight's pull along the plank until the angle where tan of the angle equals the static coefficient, and then falls to the sliding value. Change the mass: the angle where it breaks does not move.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: g is taken as 10 m/s&sup2;, dry surfaces, the simple friction laws, mass 1 to 10 kg, angle 0 to 60 degrees. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// Block of mass m (kg) with static coefficient mus and kinetic coefficient muk (muk is never above mus); g = 10 m/s^2.
+const G = 10;
+const rad = d => d * Math.PI / 180;
+const kin = (mus, muk) => Math.min(muk, mus);
+// A horizontal push F (N) on a level floor. f is the friction force, a the acceleration, moves says if it slides.
+function level(m, mus, muk, F) {
+  const N = m * G, fmax = mus * N, fk = kin(mus, muk) * N;
+  if (F <= fmax + 1e-9) return { N, fmax, f: F, moves: false, a: 0, net: 0 };
+  return { N, fmax, f: fk, moves: true, a: (F - fk) / m, net: F - fk };
+}
+// A plank at angle th (degrees). pull is the part of the weight along the plank.
+function slope(m, mus, muk, th) {
+  const N = m * G * Math.cos(rad(th)), pull = m * G * Math.sin(rad(th)), fmax = mus * N, fk = kin(mus, muk) * N;
+  if (pull <= fmax + 1e-9) return { N, pull, fmax, f: pull, moves: false, a: 0 };
+  return { N, pull, fmax, f: fk, moves: true, a: (pull - fk) / m };
+}
+// the angle at which the block starts to slide: tan(angle) = mus
+const slipAngle = mus => Math.atan(mus) * 180 / Math.PI;
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = x => { const s = (Math.round(x * 100) / 100).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+// graph frame: x from 0 to xm, y from 0 to ym, with labels
+function frame(w, h, xm, ym, xs, ys, xl) {
+  const L = 30, R = 8, T = 8, B = 20, kx = (w - L - R) / xm, ky = (h - T - B) / ym;
+  const sx = x => L + x * kx, sy = y => h - B - y * ky;
+  let s = '';
+  for (let x = 0; x <= xm + 1e-9; x += xs) s += `<line class="gr" x1="${sx(x)}" y1="${sy(0)}" x2="${sx(x)}" y2="${sy(ym)}"/><text class="ts" x="${sx(x)}" y="${h - 8}" text-anchor="middle">${x}</text>`;
+  for (let y = 0; y <= ym + 1e-9; y += ys) s += `<line class="gr" x1="${sx(0)}" y1="${sy(y)}" x2="${sx(xm)}" y2="${sy(y)}"/><text class="ts" x="${L - 4}" y="${sy(y) + 3}" text-anchor="end">${y}</text>`;
+  s += `<line class="ax" x1="${sx(0)}" y1="${sy(0)}" x2="${sx(xm)}" y2="${sy(0)}"/><line class="ax" x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(ym)}"/>`;
+  s += `<text class="ts" x="${w - R}" y="${h - 8}" text-anchor="end">${xl}</text><text class="ts" x="${L + 4}" y="${T + 6}">friction (N)</text>`;
+  return { s, sx, sy };
+}
+
+// ---- panel 1
+function drawA() {
+  const m = +$('mA').value, mus = +$('sA').value; let muk = +$('kA').value;
+  if (muk > mus) { muk = mus; $('kA').value = muk; }
+  const F = +$('FA').value, R = level(m, mus, muk, F);
+  $('mAout').textContent = num(m) + ' kg'; $('sAout').textContent = num(mus); $('kAout').textContent = num(muk); $('FAout').textContent = num(F) + ' N';
+  const ym = Math.max(20, Math.ceil(mus * m * G / 10) * 10 + 10);
+  const fr = frame(320, 170, 80, ym, 20, ym > 60 ? 20 : 10, 'push (N)');
+  const pts = [];
+  for (let x = 0; x <= 80; x += 0.5) pts.push(fr.sx(x).toFixed(1) + ' ' + fr.sy(level(m, mus, muk, x).f).toFixed(1));
+  let s = fr.s + `<line class="lim" x1="${fr.sx(0)}" y1="${fr.sy(R.fmax)}" x2="${fr.sx(80)}" y2="${fr.sy(R.fmax)}"/><text class="ts" x="${fr.sx(80) - 2}" y="${fr.sy(R.fmax) - 3}" text-anchor="end">greatest static friction</text>`;
+  s += `<path class="cv" d="M${pts.join(' L')}"/><circle class="dot" cx="${fr.sx(F)}" cy="${fr.sy(R.f)}" r="5"/>`;
+  $('gA').innerHTML = s;
+  $('cardsA').innerHTML = card('Normal force', num(R.N) + ' N') + card('Greatest static friction', num(R.fmax) + ' N') + card('Friction now', num(R.f) + ' N') +
+    card('Sliding friction', num(kin(mus, muk) * R.N) + ' N') + card('Net force', num(R.net) + ' N') + card('Acceleration', num(R.a) + ' m/s\u00b2');
+  $('n1').innerHTML = R.moves ? `The push of <b>${num(F)} N</b> is more than the limit <b>${num(R.fmax)} N</b>. The block slides. Friction drops to <b>${num(R.f)} N</b> and the block accelerates at <b>${num(R.a)} m/s\u00b2</b>.` :
+    F === 0 ? 'With no push there is no static friction at all. It only appears to oppose a push.' :
+    `The block does not move. Friction is exactly <b>${num(R.f)} N</b>, equal to the push. It could rise to <b>${num(R.fmax)} N</b> before the block gives way.`;
+}
+// ---- panel 2
+function drawB() {
+  const m = +$('mB').value, mus = +$('sB').value; let muk = +$('kB').value;
+  if (muk > mus) { muk = mus; $('kB').value = muk; }
+  const th = +$('aB').value, R = slope(m, mus, muk, th), tmax = slipAngle(mus);
+  $('mBout').textContent = num(m) + ' kg'; $('sBout').textContent = num(mus); $('kBout').textContent = num(muk); $('aBout').textContent = num(th) + '\u00b0';
+  // picture of the plank
+  const x0 = 20, y0 = 150, Ls = 190, c = Math.cos(rad(th)), sn = Math.sin(rad(th));
+  const P = (s, h) => [x0 + s * c - h * sn, y0 - s * sn - h * c];       // s along the plank, h above it
+  const poly = pts => pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  let s = `<line class="ground" x1="${x0}" y1="${y0}" x2="300" y2="${y0}"/><polygon points="${poly([[x0, y0], P(Ls, 0), [P(Ls, 0)[0], y0]])}" fill="none" stroke="var(--text-primary)" stroke-width="2"/>`;
+  s += `<polygon class="blk" points="${poly([P(78, 0), P(112, 0), P(112, 22), P(78, 22)])}"/>`;
+  const c0 = P(95, 11), sc = 0.55, pl = R.pull * sc, fl = R.f * sc;
+  const arrow = (from, len, dir, cls, fill) => { const e = [from[0] + dir[0] * len, from[1] + dir[1] * len]; if (len < 1) return '';
+    const hx = [e[0] - dir[0] * 6, e[1] - dir[1] * 6];
+    return `<line class="${cls}" x1="${from[0].toFixed(1)}" y1="${from[1].toFixed(1)}" x2="${hx[0].toFixed(1)}" y2="${hx[1].toFixed(1)}"/><polygon points="${e[0].toFixed(1)},${e[1].toFixed(1)} ${(hx[0] - 3 * dir[1]).toFixed(1)},${(hx[1] + 3 * dir[0]).toFixed(1)} ${(hx[0] + 3 * dir[1]).toFixed(1)},${(hx[1] - 3 * dir[0]).toFixed(1)}" fill="${fill}"/>`; };
+  s += arrow(c0, pl, [-c, sn], 'a-pull', '#2563eb') + arrow(c0, fl, [c, -sn], 'a-fric', '#c2410c');
+  s += `<text class="ts" x="${x0 + 4}" y="${y0 - 6}">${num(th)}\u00b0</text>`;
+  $('gB').innerHTML = s;
+  // graph of friction against angle
+  const ymax = Math.max(20, Math.ceil(m * G * Math.sin(rad(60)) / 20) * 20);
+  const fr = frame(320, 150, 60, ymax, 10, ymax > 60 ? 20 : 10, 'angle (degrees)');
+  const pts = [];
+  for (let a = 0; a <= 60; a += 0.5) pts.push(fr.sx(a).toFixed(1) + ' ' + fr.sy(slope(m, mus, muk, a).f).toFixed(1));
+  s = fr.s + `<line class="lim" x1="${fr.sx(tmax)}" y1="${fr.sy(0)}" x2="${fr.sx(tmax)}" y2="${fr.sy(ymax)}"/><text class="ts" x="${fr.sx(tmax) + 3}" y="${fr.sy(ymax) + 10}">slips at ${num(tmax)}\u00b0</text>`;
+  s += `<path class="cv" d="M${pts.join(' L')}"/><circle class="dot" cx="${fr.sx(th)}" cy="${fr.sy(R.f)}" r="5"/>`;
+  $('gC').innerHTML = s;
+  $('cardsB').innerHTML = card('Pull along the plank', num(R.pull) + ' N') + card('Normal force', num(R.N) + ' N') + card('Greatest static friction', num(R.fmax) + ' N') +
+    card('Friction now', num(R.f) + ' N') + card('Slipping angle', num(tmax) + '\u00b0') + card('Acceleration', num(R.a) + ' m/s\u00b2');
+  $('n2').innerHTML = R.moves ? `The plank is past <b>${num(tmax)}\u00b0</b>. The block slides down with friction <b>${num(R.f)} N</b> and acceleration <b>${num(R.a)} m/s\u00b2</b>.` :
+    `The block stays. Friction is <b>${num(R.f)} N</b>, equal to the pull of <b>${num(R.pull)} N</b> along the plank. It would slip at <b>${num(tmax)}\u00b0</b>, for any mass.`;
+}
+const PA = [[5, 0.4, 0.3, 8], [5, 0.4, 0.3, 20], [5, 0.4, 0.3, 21]];
+$('presetsA').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; const p = PA[i]; $('mA').value = p[0]; $('sA').value = p[1]; $('kA').value = p[2]; $('FA').value = p[3]; drawA(); };
+const PB = [[5, 0.5, 0.4, 10], [5, 0.5, 0.4, 26], [10, 0.5, 0.4, 26]];
+$('presetsB').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; const p = PB[i]; $('mB').value = p[0]; $('sB').value = p[1]; $('kB').value = p[2]; $('aB').value = p[3]; drawB(); };
+for (const id of ['mA', 'sA', 'kA', 'FA']) $(id).oninput = drawA;
+for (const id of ['mB', 'sB', 'kB', 'aB']) $(id).oninput = drawB;
+
+$('checks').innerHTML = [
+  'The friction, the acceleration and the angle at which the block slips were compared with a step-by-step simulation (forces added as vectors, no formula shared with the model) on hundreds of random cases (tests/incline-friction.test.js).',
+  'The slipping angle was found by tilting the simulated plank in small steps. It equals the arctangent of the static coefficient and does not depend on the mass (also tested).',
+  'Hand cases: a 5 kg block with mu_s = 0.4 holds a 15 N push with friction 15 N and slides at 3 m/s\u00b2 under 30 N with mu_k = 0.3 (this matches the lesson example).',
+].map(t => `<li>${t}</li>`).join('');
+drawA(); drawB();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

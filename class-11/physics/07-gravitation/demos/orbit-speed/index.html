@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launch, orbit and escape: the speeds that matter</title>
+  <meta name="description" content="Fire a rocket straight up and see how high it goes, and when it escapes. Then put a satellite in orbit and see how its speed, period and energy change with the orbit, and what speed boost sets it free.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:44vw}
+.ctl output{min-width:3.6em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+svg.g .earth{fill:#bfdbfe;stroke:#2563eb;stroke-width:1.5}
+svg.g .orb{fill:none;stroke:#7c3aed;stroke-width:1.6}
+svg.g .old{fill:none;stroke:var(--border-strong);stroke-width:1;stroke-dasharray:3 3}
+svg.g .up{stroke:#16a34a;stroke-width:3}
+svg.g .mark{stroke:var(--border-strong);stroke-width:1}
+svg.g .sat{fill:#c2410c}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/07-gravitation/">Chapter 7: Gravitation</a></div>
+  <h1>Launch, orbit and escape</h1>
+  <p class="lede">Two speeds decide what a body does near the earth. A satellite just above the ground needs about 8 km/s to stay in a circle. To leave for ever it needs the square root of 2 times that, about 11.3 km/s. Play with a straight-up launch first, then with orbits.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Straight up</b><span>Below 11.3 km/s the rocket stops and falls back. Above it, it keeps going for ever. Do not trust the formula mgh for these heights.</span></div>
+    <div class="step"><b>2. In orbit</b><span>A higher orbit is slower and takes longer. A boost of the square root of 2 in speed sets any satellite free.</span></div>
+  </div>
+
+  <h2>1. Fire a rocket straight up</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Launch speed <input type="range" id="vL" min="2" max="14" step="0.5" value="6" aria-label="Launch speed in kilometres per second"><output id="vLout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presetsA"><button type="button" id="preA0" data-i="0">6 km/s</button><button type="button" id="preA1" data-i="1">8 km/s</button><button type="button" id="preA2" data-i="2">11 km/s</button><button type="button" id="preA3" data-i="3">12 km/s</button></span></div>
+    <svg class="g" id="gA" viewBox="0 0 320 190" role="img" aria-label="A rocket going up from the earth's surface"></svg>
+    <div class="cards" id="cardsA"></div>
+    <p class="note">Heights are measured above the surface. The "flat g" height is what you would get by using a constant g of 10 m/s&sup2;: it is only right for small speeds.</p>
+  </div>
+
+  <h2>2. A satellite in orbit</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Orbit radius <input type="range" id="oR" min="1" max="6" step="0.5" value="2" aria-label="Radius of the circular orbit as a multiple of the earth's radius"><output id="oRout"></output></label>
+      <label>Speed boost <input type="range" id="bF" min="1" max="1.5" step="0.05" value="1" aria-label="Factor by which the speed is multiplied at the burn point"><output id="bFout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presetsB"><button type="button" id="preB0" data-i="0">Just above the ground</button><button type="button" id="preB1" data-i="1">Radius 4R</button><button type="button" id="preB2" data-i="2">4R, boost 1.2</button><button type="button" id="preB3" data-i="3">4R, boost 1.45</button></span></div>
+    <svg class="g" id="gB" viewBox="0 0 320 190" role="img" aria-label="A satellite orbit round the earth"></svg>
+    <div class="cards" id="cardsB"></div>
+    <p class="note">R is the earth's radius, 6400 km. The boost is applied once, along the direction of motion, at the point shown on the right of the earth. The dashed circle is the original orbit.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: g is taken as 10 m/s&sup2; at the surface, the earth is a uniform sphere of radius 6400 km, no air, no spin, no moon or sun, one short burn. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// Units: km, km/s, minutes. g = 10 m/s^2 and R = 6400 km, so G M / R = g R = 64 km^2/s^2 and the grazing orbit speed is 8 km/s.
+const GR = 64, RKM = 6400, T0 = 2 * Math.PI * Math.sqrt(6.4e6 / 10) / 60;   // T0: period of a grazing orbit, minutes
+// Fire a body straight up from the surface at v (km/s). rmax is the greatest distance from the centre in units of R.
+function launch(v) {
+  const x = v * v / (2 * GR);                       // (v / escape speed) squared
+  const hFlat = v * v * 50;                         // km, with constant g: v^2 / (2 g)
+  if (x >= 1) return { escapes: true, vinf: Math.sqrt(v * v - 2 * GR), rmax: Infinity, h: Infinity, hFlat };
+  const rmax = 1 / (1 - x);
+  return { escapes: false, vinf: 0, rmax, h: (rmax - 1) * RKM, hFlat };
+}
+// A circular orbit of radius r (in units of R). Energies in units of m g R.
+function orbit(r) {
+  return { v: 8 / Math.sqrt(r), T: T0 * Math.pow(r, 1.5), ve: 8 * Math.SQRT2 / Math.sqrt(r), K: 1 / (2 * r), U: -1 / r, E: -1 / (2 * r), alt: (r - 1) * RKM };
+}
+// From the circular orbit of radius r, multiply the speed by f (>= 1) along the motion. The burn point stays the nearest point.
+function burn(r, f) {
+  const eps = f * f / (2 * r) - 1 / r;              // energy per unit mass, in units of g R
+  if (eps >= -1e-12) return { escapes: true, eps, a: Infinity, rmax: Infinity, v: f * 8 / Math.sqrt(r) };
+  const a = -1 / (2 * eps);
+  return { escapes: false, eps, a, rmax: 2 * a - r, v: f * 8 / Math.sqrt(r) };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = x => { const s = (Math.round(x * 100) / 100).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const num3 = x => { const s = (Math.round(x * 1000) / 1000).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const whole = x => Math.round(x).toLocaleString('en-US').replace(/,/g, ' ');
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+function drawA() {
+  const v = +$('vL').value, R = launch(v);
+  $('vLout').textContent = num(v) + ' km/s';
+  const cx = 160, ey = 176, er = 12, top = 20, per = (ey - er - top) / 10;       // 10 R fill the height; the surface is at ey - er
+  const y = r => ey - er * 0 - er - (r - 1) * per;                              // r in units of R from the centre; r = 1 is the surface
+  let s = `<circle class="earth" cx="${cx}" cy="${ey + 8}" r="${er + 8}"/><text class="ts" x="${cx + 26}" y="${ey - 2}">surface</text>`;
+  for (const r of [3, 5, 7, 9]) s += `<line class="mark" x1="${cx - 60}" y1="${y(r).toFixed(1)}" x2="${cx + 60}" y2="${y(r).toFixed(1)}"/><text class="ts" x="${cx + 64}" y="${(y(r) + 3).toFixed(1)}">${r} R from the centre</text>`;
+  const top1 = R.escapes ? top - 6 : Math.max(top - 6, y(Math.min(R.rmax, 10.5)));
+  s += `<line class="up" x1="${cx}" y1="${y(1)}" x2="${cx}" y2="${top1.toFixed(1)}"/>`;
+  s += `<polygon points="${cx - 6},${(top1 + 10).toFixed(1)} ${cx + 6},${(top1 + 10).toFixed(1)} ${cx},${top1.toFixed(1)}" fill="#16a34a"/>`;
+  if (R.escapes) s += `<text class="ts" x="${cx + 12}" y="${top + 4}">keeps going, never returns</text>`;
+  $('gA').innerHTML = s;
+  $('cardsA').innerHTML = card('Launch speed', num(v) + ' km/s') + card('Escape speed', '11.31 km/s') + card('Greatest height', R.escapes ? 'none, it escapes' : whole(R.h) + ' km') +
+    card('Height with flat g', whole(R.hFlat) + ' km') + card('Speed far away', R.escapes ? num(R.vinf) + ' km/s' : '0, it falls back');
+  $('n1').innerHTML = R.escapes ? `Launched at <b>${num(v)} km/s</b>, above the escape speed of 11.31 km/s. It never stops. Far away it still moves at <b>${num(R.vinf)} km/s</b>, because the square of that is ${num(v)}&sup2; minus 11.31&sup2;.` :
+    `Launched at <b>${num(v)} km/s</b>, below the escape speed. It stops <b>${whole(R.h)} km</b> up, that is ${num(R.rmax)} R from the centre, and falls back. A constant g would have said ${whole(R.hFlat)} km.`;
+}
+
+function ellipsePath(r, B, s, cx, cy) {
+  const a = B.a, rmax = B.rmax, e = (rmax - r) / (rmax + r);
+  const ccx = cx + (r - rmax) * s / 2, A = a * s, b = Math.sqrt(r * rmax) * s;
+  return `<ellipse class="orb" cx="${ccx.toFixed(1)}" cy="${cy}" rx="${A.toFixed(1)}" ry="${b.toFixed(1)}"/>`;
+}
+function drawB() {
+  const r = +$('oR').value, f = +$('bF').value, O = orbit(r), B = burn(r, f);
+  $('oRout').textContent = num(r) + ' R'; $('bFout').textContent = '\u00d7' + num(f);
+  const cx = 160, cy = 95;
+  const span = B.escapes ? r : Math.max(r, B.rmax), s = Math.min(14, 130 / span);
+  let g = `<circle class="earth" cx="${cx}" cy="${cy}" r="${(s).toFixed(1)}"/>`;
+  g += `<circle class="old" cx="${cx}" cy="${cy}" r="${(r * s).toFixed(1)}"/>`;
+  if (f === 1) g += `<circle class="orb" cx="${cx}" cy="${cy}" r="${(r * s).toFixed(1)}"/>`;
+  else if (B.escapes) g += `<path class="orb" d="M ${(cx + r * s).toFixed(1)} ${cy} C ${(cx + r * s + 40).toFixed(1)} ${cy - 40}, ${(cx + r * s + 80).toFixed(1)} ${cy - 70}, 310 12"/><text class="ts" x="214" y="30">escapes</text>`;
+  else g += ellipsePath(r, B, s, cx, cy);
+  g += `<circle class="sat" cx="${(cx + r * s).toFixed(1)}" cy="${cy}" r="3.5"/>`;
+  $('gB').innerHTML = g;
+  const T = O.T;
+  $('cardsB').innerHTML = card('Orbit speed', num(O.v) + ' km/s') + card('Period', num(T) + ' min (' + num(T / 60) + ' h)') + card('Escape speed here', num(O.ve) + ' km/s') +
+    card('Kinetic energy', num3(O.K) + ' mgR') + card('Potential energy', num3(O.U) + ' mgR') + card('Total energy', num3(O.E) + ' mgR') +
+    card('After the boost', f === 1 ? 'no boost' : B.escapes ? 'escapes' : 'farthest ' + num(B.rmax) + ' R');
+  $('n2').innerHTML = f === 1 ? `Circular orbit of radius <b>${num(r)} R</b> (${whole(O.alt)} km above the ground). Speed <b>${num(O.v)} km/s</b>, period <b>${num(T)} minutes</b>. Kinetic energy is ${num3(O.K)}, potential ${num3(O.U)}, total ${num3(O.E)}, in units of mgR: the total is minus the kinetic energy.` :
+    B.escapes ? `Boosted to <b>${num(B.v)} km/s</b>, which is at least ${num(O.ve)} km/s, the escape speed from this orbit. The total energy is not negative any more: the satellite is free.` :
+    `Boosted to <b>${num(B.v)} km/s</b>, below the escape speed here of ${num(O.ve)} km/s. The orbit becomes an ellipse: nearest ${num(r)} R, farthest <b>${num(B.rmax)} R</b>.`;
+}
+
+const PA = [6, 8, 11, 12];
+$('presetsA').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('vL').value = PA[i]; drawA(); };
+const PB = [[1, 1], [4, 1], [4, 1.2], [4, 1.45]];
+$('presetsB').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('oR').value = PB[i][0]; $('bF').value = PB[i][1]; drawB(); };
+$('vL').oninput = drawA;
+for (const id of ['oR', 'bF']) $(id).oninput = drawB;
+
+$('checks').innerHTML = [
+  'The greatest height of the launch, the period of the circular orbit and the farthest point after a boost were compared with a step-by-step simulation of the satellite under the inverse-square pull (velocity-Verlet steps, no energy formula shared with the model) on hundreds of random cases (tests/orbit-speed.test.js).',
+  'Hand cases: 8 km/s straight up reaches a height of 6400 km; a circular orbit of radius 4R has a speed of 4 km/s and a period 8 times that near the ground; the escape speed from any orbit is the square root of 2 times its orbit speed.',
+].map(t => `<li>${t}</li>`).join('');
+drawA(); drawB();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

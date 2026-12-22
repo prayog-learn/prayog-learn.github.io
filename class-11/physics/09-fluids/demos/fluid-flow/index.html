@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pipe flow and a water jet: speed, pressure and where the jet lands</title>
+  <meta name="description" content="Push water through a pipe with a narrow throat and see how its speed and pressure change. Then let a tank drain through a hole and find where the jet lands, and why two holes can give the same range.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px;max-width:40vw}
+.ctl output{min-width:3.6em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+svg.g .ax{stroke:var(--border-strong);stroke-width:1}
+svg.g .pipe{fill:#bfdbfe;stroke:#1d4ed8;stroke-width:2}
+svg.g .arr{stroke:#16a34a;stroke-width:3}
+svg.g .bar{fill:#2563eb}
+svg.g .bar.neg{fill:#dc2626}
+svg.g .tank{fill:none;stroke:#374151;stroke-width:2.5}
+svg.g .water{fill:#bfdbfe}
+svg.g .jet{fill:none;stroke:#1d4ed8;stroke-width:2.5}
+svg.g .jet2{fill:none;stroke:#c2410c;stroke-width:1.5;stroke-dasharray:4 3}
+svg.g .ground{stroke:var(--border-strong);stroke-width:3}
+svg.g .hole{fill:#16a34a}
+svg.g .hole2{fill:#c2410c}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/09-fluids/">Chapter 9: Mechanical Properties of Fluids</a></div>
+  <h1>Pipe flow and a water jet</h1>
+  <p class="lede">Water is faster where a pipe is narrow, and where it is faster its pressure is lower. Use that to find the pressure in a narrow throat, and to find where a jet from a hole in a tank lands.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. A pipe with a throat</b><span>The same volume passes every second, so the narrow part is faster. Bernoulli's equation then tells the pressure there. Raise the throat and the pressure falls more.</span></div>
+    <div class="step"><b>2. A jet from a tank</b><span>The jet leaves at the speed of a body that fell from the surface to the hole. Then it falls like a projectile. Two holes can land at the same place.</span></div>
+  </div>
+
+  <h2>1. Water through a narrow throat</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Speed in the wide pipe <input type="range" id="pV" min="1" max="4" step="0.5" value="2" aria-label="Speed of the water in the wide pipe in metres per second"><output id="pVout"></output></label>
+      <label>Throat area <input type="range" id="pA" min="2" max="8" step="2" value="8" aria-label="Area of the narrow throat in square centimetres"><output id="pAout"></output></label>
+      <label>Throat raised by <input type="range" id="pH" min="0" max="2" step="0.5" value="0" aria-label="Height of the throat above the wide pipe in metres"><output id="pHout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presetsP"><button type="button" id="preP0" data-i="0">No narrowing</button><button type="button" id="preP1" data-i="1">Throat of 4 cm&sup2;</button><button type="button" id="preP2" data-i="2">Throat of 2 cm&sup2;</button><button type="button" id="preP3" data-i="3">4 cm&sup2;, raised 2 m</button><button type="button" id="preP4" data-i="4">Fast, narrow throat</button></span></div>
+    <svg class="g" id="gP" viewBox="0 0 320 190" role="img" aria-label="A pipe that narrows to a throat, with a bar for the gauge pressure in the wide part and in the throat"></svg>
+    <div class="cards" id="cardsP"></div>
+    <p class="note">The wide pipe has area 8.0 cm&sup2; and carries water at a gauge pressure of 1.0 &times; 10<sup>5</sup> Pa. Water is taken as having no viscosity, so Bernoulli's equation holds. A negative gauge pressure means the pressure is below the atmosphere, so a side tube there would suck air in.</p>
+  </div>
+
+  <h2>2. A jet from a hole in a tank</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Hole height above the ground <input type="range" id="jY" min="0.1" max="0.9" step="0.1" value="0.2" aria-label="Height of the hole above the ground in metres"><output id="jYout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presetsJ"><button type="button" id="preJ0" data-i="0">Hole at 0.20 m</button><button type="button" id="preJ1" data-i="1">Hole at 0.80 m</button><button type="button" id="preJ2" data-i="2">Hole at 0.50 m</button><button type="button" id="preJ3" data-i="3">Hole at 0.10 m</button></span></div>
+    <svg class="g" id="gJ" viewBox="0 0 320 190" role="img" aria-label="A tank filled to a height of one metre with a hole in its side and the jet that comes out of it"></svg>
+    <div class="cards" id="cardsJ"></div>
+    <p class="note">The tank is wide and open at the top, and the water surface stays 1.0 m above the ground. The orange dotted jet comes from the hole at the mirror height, the same distance from the surface as this hole is from the ground.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: no viscosity, steady flow, a tank much wider than the hole, and g = 10 m/s&sup2;. The drawing is not to scale in the pipe. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// Units: metre, second, pascal. Water: density 1000 kg/m3, g = 10 m/s2.
+const RHO = 1000, G = 10, A_WIDE = 8e-4, P_IN = 1.0e5, H_TANK = 1.0;
+// Pipe: v1 in m/s in the wide pipe (area 8 cm2, gauge pressure 1.0e5 Pa), throat area aT in cm2, throat raised by dh metres.
+function pipe(v1, aT, dh) {
+  const A2 = aT * 1e-4, v2 = v1 * A_WIDE / A2;
+  const p2 = P_IN - 0.5 * RHO * (v2 * v2 - v1 * v1) - RHO * G * dh;
+  return { v2, Q: A_WIDE * v1, p2, drop: P_IN - p2, below: p2 < 0 };
+}
+// Jet: tank surface H_TANK above the ground, a small hole at height y above the ground.
+function jet(y) {
+  const h = H_TANK - y, v = Math.sqrt(2 * G * h), t = Math.sqrt(2 * y / G), R = v * t;
+  return { h, v, t, R, mirror: H_TANK - y };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = x => { const s = (Math.round(x * 100) / 100).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const sci = x => { if (x === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); return (Math.round(m * 100) / 100).toString().replace('-', '\u2212') + ' \u00d7 10<sup>' + e + '</sup>'; };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+function drawP() {
+  const v1 = +$('pV').value, aT = +$('pA').value, dh = +$('pH').value, p = pipe(v1, aT, dh);
+  $('pVout').textContent = num(v1) + ' m/s'; $('pAout').textContent = aT + ' cm\u00b2'; $('pHout').textContent = num(dh) + ' m';
+  const wideH = 40, thH = 40 * Math.sqrt(aT / 8), yW = 120, yT = 120 - dh * 18;      // pipe half-heights (drawn), centre lines
+  let g = `<path class="pipe" d="M20 ${yW - wideH / 2} L100 ${yW - wideH / 2} L140 ${yT - thH / 2} L220 ${yT - thH / 2} L260 ${yW - wideH / 2} L300 ${yW - wideH / 2} L300 ${yW + wideH / 2} L260 ${yW + wideH / 2} L220 ${yT + thH / 2} L140 ${yT + thH / 2} L100 ${yW + wideH / 2} L20 ${yW + wideH / 2} Z"/>`;
+  g += `<line class="arr" x1="40" y1="${yW}" x2="${(40 + 12 * v1).toFixed(1)}" y2="${yW}"/><text class="ts" x="30" y="${yW + 34}">wide: ${num(v1)} m/s</text>`;
+  g += `<line class="arr" x1="150" y1="${yT}" x2="${Math.min(215, 150 + 4 * p.v2).toFixed(1)}" y2="${yT}"/><text class="ts" x="150" y="${(yT + thH / 2 + 12).toFixed(1)}">throat: ${num(p.v2)} m/s</text>`;
+  // pressure bars (gauge), 100 000 Pa = 30 px, drawn above the pipe from a line at 55
+  const base = 55, k = 30 / 1e5;
+  const bar = (x, pg, lab) => { const hpx = Math.max(-18, Math.min(30, pg * k)); return `<rect class="bar${pg < 0 ? ' neg' : ''}" x="${x}" y="${(hpx >= 0 ? base - hpx : base).toFixed(1)}" width="22" height="${Math.abs(hpx).toFixed(1)}"/><text class="ts" x="${x - 6}" y="12">${lab}</text><text class="ts" x="${x - 8}" y="26">${num(pg / 1000)} kPa</text>`; };
+  g += `<line class="ax" x1="30" y1="${base}" x2="290" y2="${base}"/><text class="ts" x="236" y="${base + 10}">atmosphere</text>`;
+  g += bar(60, P_IN, 'wide (gauge)') + bar(170, p.p2, 'throat (gauge)');
+  $('gP').innerHTML = g;
+  $('cardsP').innerHTML = card('Flow rate', num(p.Q * 1000) + ' litre/s') + card('Speed in the throat', num(p.v2) + ' m/s') +
+    card('Pressure in the throat (gauge)', sci(p.p2) + ' Pa') + card('Pressure drop', sci(p.drop) + ' Pa') +
+    card('Throat pressure', p.below ? 'below the atmosphere (suction)' : 'above the atmosphere');
+  $('n1').innerHTML = `Water at <b>${num(v1)} m/s</b> in the wide pipe passes a throat of <b>${aT} cm&sup2;</b>${dh > 0 ? ' raised by <b>' + num(dh) + ' m</b>' : ''}. The same flow of ${num(p.Q * 1000)} litre/s gives a speed of <b>${num(p.v2)} m/s</b> there. The pressure falls from 100 kPa to <b>${num(p.p2 / 1000)} kPa</b> (gauge)${p.below ? ': below the atmosphere, so a side tube would draw air in' : ''}.`;
+}
+
+function drawJ() {
+  const y = +$('jY').value, j = jet(y);
+  $('jYout').textContent = num(y) + ' m';
+  const x0 = 50, gy = 170, s = 140;                                    // 140 px for 1 m; ground at gy; tank wall at x0
+  const hy = gy - y * s, wy = gy - H_TANK * s;
+  let g = `<rect class="water" x="${x0 - 36}" y="${wy}" width="36" height="${(H_TANK * s).toFixed(1)}"/><path class="tank" d="M${x0 - 36} ${wy - 10} L${x0 - 36} ${gy} L${x0} ${gy} L${x0} ${wy - 10}"/>`;
+  g += `<line class="ground" x1="10" y1="${gy}" x2="310" y2="${gy}"/>`;
+  const path = (yy, cls) => { let d = ''; const v = Math.sqrt(2 * G * (H_TANK - yy)), T = Math.sqrt(2 * yy / G); for (let i = 0; i <= 24; i++) { const t = T * i / 24; d += (i ? 'L' : 'M') + (x0 + v * t * s).toFixed(1) + ' ' + (gy - (yy - 0.5 * G * t * t) * s).toFixed(1); } return `<path class="${cls}" d="${d}"/>`; };
+  g += path(j.mirror, 'jet2') + path(y, 'jet');
+  g += `<circle class="hole2" cx="${x0}" cy="${(gy - j.mirror * s).toFixed(1)}" r="3.2"/><circle class="hole" cx="${x0}" cy="${hy.toFixed(1)}" r="4"/>`;
+  g += `<text class="ts" x="${x0 + 6}" y="${(wy + 4).toFixed(1)}">water surface, 1.0 m</text><text class="ts" x="${(x0 + j.R * s - 14).toFixed(1)}" y="${gy + 12}">lands ${num(j.R)} m away</text>`;
+  $('gJ').innerHTML = g;
+  const R2 = jet(j.mirror).R;
+  $('cardsJ').innerHTML = card('Depth of the hole', num(j.h) + ' m') + card('Speed of the jet', num(j.v) + ' m/s') +
+    card('Time to fall to the ground', num(j.t) + ' s') + card('Range', num(j.R) + ' m') +
+    card('Mirror hole at', num(j.mirror) + ' m, range ' + num(R2) + ' m') + card('Greatest range', 'from a hole at 0.50 m: 1.0 m');
+  $('n2').innerHTML = `A hole at <b>${num(y)} m</b> is <b>${num(j.h)} m</b> below the surface, so the water leaves at ${num(j.v)} m/s. It falls ${num(y)} m in ${num(j.t)} s and lands <b>${num(j.R)} m</b> from the tank. A hole at ${num(j.mirror)} m would land at the same place (${num(R2)} m). ${Math.abs(y - 0.5) < 1e-9 ? 'This hole is at the middle, which gives the greatest range, 1.0 m.' : ''}`;
+}
+
+const PP = [[2, 8, 0], [2, 4, 0], [2, 2, 0], [2, 4, 2], [4, 2, 0]];
+$('presetsP').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('pV').value = PP[i][0]; $('pA').value = PP[i][1]; $('pH').value = PP[i][2]; drawP(); };
+const PJ = [0.2, 0.8, 0.5, 0.1];
+$('presetsJ').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('jY').value = PJ[i]; drawJ(); };
+for (const id of ['pV', 'pA', 'pH']) $(id).oninput = drawP;
+$('jY').oninput = drawJ;
+
+$('checks').innerHTML = [
+  'The throat pressure was compared with a step-by-step integration of Euler\u2019s equation along a pipe cut into 20000 short pieces (speed from continuity in each piece, pressure change from the change of speed and height), and the jet was compared with a free fall and a projectile flight in steps of 0.0001 s (tests/fluid-flow.test.js). None of them uses the page\u2019s formulas.',
+  'Hand cases: 2 m/s in 8 cm\u00b2 through a 4 cm\u00b2 throat gives 4 m/s and 94 kPa; a hole 0.20 m above the ground in a 1.0 m tank gives 4.0 m/s and lands 0.80 m away, as does a hole at 0.80 m.',
+].map(t => `<li>${t}</li>`).join('');
+drawP(); drawJ();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>
