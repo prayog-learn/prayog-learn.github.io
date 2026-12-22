@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Events: coins, dice and a Venn diagram</title>
+  <meta name="description" content="Pick two events on two dice or three coins and see them as sets: or, and, but not, not, mutually exclusive, exhaustive. Then see the addition rule and the not-A rule work with counts.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl select{max-width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide{overflow-x:auto}
+.wide svg{display:block;width:100%;height:auto}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--text-secondary);margin:6px 0}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--border-strong)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.yes{color:var(--accent);font-weight:600}.no{color:var(--text-warning);font-weight:600}
+:root{--ca:#4a86e8;--cb:#e8963a;--cab:#8a5bc7;--c0:#e4e2da}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ca:#5b95f0;--cb:#f0a24f;--cab:#a47ad8;--c0:#33332f}}
+svg .cell{stroke:var(--border-strong);stroke-width:1}
+svg .cell.sel{stroke:var(--text-primary);stroke-width:3}
+svg .lab{font-size:24px;fill:var(--text-primary);text-anchor:middle;font-family:inherit;pointer-events:none}
+svg .mk{font-size:19px;font-weight:700;fill:var(--text-primary);text-anchor:middle;pointer-events:none}
+
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/14-probability/">Chapter 14: Probability</a></div>
+  <h1>Events: coins, dice and a Venn diagram</h1>
+  <p class="lede">An event is just a set of outcomes. Pick two events, and watch "or", "and", "but not" and "not" pick out different cells of the sample space. Then count, and the probability rules come out by themselves.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Events are subsets</b><span>Colour the sample space and combine two events.</span></div>
+    <div class="step"><b>2. Exclusive? Exhaustive?</b><span>Two yes-or-no questions about A and B.</span></div>
+    <div class="step"><b>3. Add the probabilities</b><span>P(A or B) and P(not A), by counting.</span></div>
+  </div>
+
+  <h2>1. Colour the sample space</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Experiment <select id="space"></select></label>
+      <button id="rand">Pick two events at random</button>
+    </div>
+    <div class="ctl">
+      <label>Event A <select id="evA"></select></label>
+      <label>Event B <select id="evB"></select></label>
+    </div>
+    <div class="ctl">
+      <label>Show <select id="op"></select></label>
+    </div>
+    <div class="key"><span><i style="background:var(--ca)"></i>A only</span><span><i style="background:var(--cb)"></i>B only</span><span><i style="background:var(--cab)"></i>both A and B</span><span><i style="background:var(--c0)"></i>neither</span><span>Thick outline: the event you chose to show</span></div>
+    <div class="wide"><svg id="s1" class="grid" viewBox="0 0 700 330" role="img" aria-label="All outcomes of the experiment, coloured by whether they are in event A, event B, both or neither"></svg></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Every outcome is equally likely: fair dice and fair coins. "Two dice" lists (first die, second die). In "Three coins" the letters are the first, second and third toss.</p>
+  </div>
+
+  <h2>2. The same two events, as a Venn diagram</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Experiment <select id="space2"></select></label>
+      <label>Event A <select id="evA2"></select></label>
+      <label>Event B <select id="evB2"></select></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 700 300" role="img" aria-label="A Venn diagram of events A and B with the number of outcomes in each region"></svg></div>
+    <div class="sum" id="rule1"></div>
+    <div class="sum" id="rule2"></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">The circles are a sketch and not to scale; the numbers in each region are real counts. When A and B share no outcome the circles are drawn apart. Probability is favourable outcomes over all outcomes, so each count is divided by the total.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: only experiments with equally likely outcomes are shown, so the demo cannot show an unfair coin or the axioms with other weights. Counting is by direct listing of the outcomes.</p>
+</div>
+
+<script>
+/*MODEL*/
+const SPACES = {
+  dice: {
+    name: 'Two dice (36 outcomes)', cols: 6,
+    outcomes: (() => { const o = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) o.push({ id: a + ',' + b, a, b }); return o; })(),
+    events: [
+      { id: 'first-even', name: 'First die is even', test: o => o.a % 2 === 0 },
+      { id: 'sum-7', name: 'Sum is 7', test: o => o.a + o.b === 7 },
+      { id: 'sum-9plus', name: 'Sum is at least 9', test: o => o.a + o.b >= 9 },
+      { id: 'double', name: 'Both dice show the same number', test: o => o.a === o.b },
+      { id: 'first-5plus', name: 'First die is more than 4', test: o => o.a > 4 },
+      { id: 'sum-3x', name: 'Sum is a multiple of 3', test: o => (o.a + o.b) % 3 === 0 },
+      { id: 'has-6', name: 'At least one die shows 6', test: o => o.a === 6 || o.b === 6 },
+      { id: 'sum-lt5', name: 'Sum is less than 5', test: o => o.a + o.b < 5 },
+      { id: 'both-odd', name: 'Both numbers are odd', test: o => o.a % 2 === 1 && o.b % 2 === 1 },
+    ],
+  },
+  coins: {
+    name: 'Three coins (8 outcomes)', cols: 4,
+    outcomes: ['HHH', 'HHT', 'HTH', 'HTT', 'THH', 'THT', 'TTH', 'TTT'].map(s => ({ id: s, s, h: [...s].filter(c => c === 'H').length })),
+    events: [
+      { id: 'one-head', name: 'Exactly one head', test: o => o.h === 1 },
+      { id: 'two-plus-heads', name: 'At least two heads', test: o => o.h >= 2 },
+      { id: 'first-tail', name: 'First toss is a tail', test: o => o.s[0] === 'T' },
+      { id: 'no-head', name: 'No head', test: o => o.h === 0 },
+      { id: 'last-two-same', name: 'Last two tosses are the same', test: o => o.s[1] === o.s[2] },
+      { id: 'last-head', name: 'Last toss is a head', test: o => o.s[2] === 'H' },
+      { id: 'first-head', name: 'First toss is a head', test: o => o.s[0] === 'H' },
+    ],
+  },
+};
+// What to show. Each takes (inA, inB) for one outcome.
+const OPS = [
+  { id: 'or', name: 'A or B', f: (a, b) => a || b },
+  { id: 'and', name: 'A and B', f: (a, b) => a && b },
+  { id: 'a-not-b', name: 'A but not B', f: (a, b) => a && !b },
+  { id: 'b-not-a', name: 'B but not A', f: (a, b) => b && !a },
+  { id: 'not-a', name: 'not A', f: (a, b) => !a },
+  { id: 'not-b', name: 'not B', f: (a, b) => !b },
+  { id: 'neither', name: 'neither A nor B', f: (a, b) => !a && !b },
+];
+function gcd(a, b) { return b ? gcd(b, a % b) : Math.abs(a); }
+function frac(n, d) { if (n === 0) return '0'; const g = gcd(n, d); return n / g === d / g ? '1' : (n / g) + '/' + (d / g); }
+// Count everything about two events by listing the outcomes one by one.
+function analyse(spaceId, ia, ib, opId) {
+  const sp = SPACES[spaceId], A = sp.events[ia], B = sp.events[ib], op = OPS.find(x => x.id === opId);
+  const rows = sp.outcomes.map(o => { const a = !!A.test(o), b = !!B.test(o); return { o, a, b, show: op.f(a, b) }; });
+  const n = rows.length, count = f => rows.filter(f).length;
+  const r = {
+    n, nA: count(x => x.a), nB: count(x => x.b), nAB: count(x => x.a && x.b), nOr: count(x => x.a || x.b),
+    nAonly: count(x => x.a && !x.b), nBonly: count(x => x.b && !x.a), nNeither: count(x => !x.a && !x.b), nShow: count(x => x.show), rows,
+  };
+  r.exclusive = r.nAB === 0;
+  r.exhaustive = r.nOr === r.n;
+  return r;
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const st = { space: 'dice', a: 0, b: 1, op: 'or' };
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+
+function fillSelect(sel, items, cur) { sel.innerHTML = items.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); sel.value = cur; }
+function syncControls() {
+  const sp = SPACES[st.space];
+  for (const id of ['space', 'space2']) fillSelect($(id), Object.keys(SPACES).map(k => [k, SPACES[k].name]), st.space);
+  const evs = sp.events.map((e, i) => [i, e.name]);
+  for (const id of ['evA', 'evA2']) fillSelect($(id), evs, st.a);
+  for (const id of ['evB', 'evB2']) fillSelect($(id), evs, st.b);
+  fillSelect($('op'), OPS.map(o => [o.id, o.name]), st.op);
+}
+function onSpace(v) { st.space = v; st.a = 0; st.b = 1; syncControls(); draw(); }
+$('space').onchange = e => onSpace(e.target.value);
+$('space2').onchange = e => onSpace(e.target.value);
+for (const id of ['evA', 'evA2']) $(id).onchange = e => { st.a = +e.target.value; syncControls(); draw(); };
+for (const id of ['evB', 'evB2']) $(id).onchange = e => { st.b = +e.target.value; syncControls(); draw(); };
+$('op').onchange = e => { st.op = e.target.value; draw(); };
+$('rand').onclick = () => {
+  const n = SPACES[st.space].events.length; st.a = Math.floor(Math.random() * n);
+  do { st.b = Math.floor(Math.random() * n); } while (st.b === st.a);
+  syncControls(); draw();
+};
+
+const cls = x => (x.a && x.b ? 'var(--cab)' : x.a ? 'var(--ca)' : x.b ? 'var(--cb)' : 'var(--c0)');
+function draw() {
+  const sp = SPACES[st.space], r = analyse(st.space, st.a, st.b, st.op), A = sp.events[st.a], B = sp.events[st.b], op = OPS.find(o => o.id === st.op);
+  // panel 1: the grid
+  const s = $('s1'); s.innerHTML = '';
+  const cols = sp.cols, rowsN = Math.ceil(r.n / cols), cw = 700 / cols, ch = Math.min(330 / rowsN, 100), W = cw - 6, H = ch - 6;
+  s.setAttribute('viewBox', `0 0 700 ${rowsN * ch}`);
+  r.rows.forEach((x, i) => {
+    const cx = (i % cols) * cw + 3, cy = Math.floor(i / cols) * ch + 3;
+    const g = el('g', {});
+    g.appendChild(el('rect', { x: cx, y: cy, width: W, height: H, rx: 6, fill: cls(x), class: 'cell' + (x.show ? ' sel' : ''), 'data-id': x.o.id }));
+    g.appendChild(el('text', { x: cx + W / 2, y: cy + H / 2 + (H > 40 ? 2 : 4), class: 'lab' }, st.space === 'dice' ? `${x.o.a},${x.o.b}` : x.o.s));
+    const mk = (x.a ? 'A' : '') + (x.b ? 'B' : '');
+    if (mk) g.appendChild(el('text', { x: cx + W / 2, y: cy + H - 6, class: 'mk' }, mk));
+    s.appendChild(g);
+  });
+  $('n1').innerHTML = `<b>A</b>: ${A.name}. <b>B</b>: ${B.name}. Showing <b>${op.name}</b>: ${r.nShow} of ${r.n} outcomes.`;
+  const yn = v => v ? '<span class="yes">Yes</span>' : '<span class="no">No</span>';
+  $('c1').innerHTML = [
+    ['n(A)', r.nA], ['n(B)', r.nB], ['A and B', r.nAB], ['A or B', r.nOr], [op.name, r.nShow],
+    ['Mutually exclusive?', yn(r.exclusive)], ['Exhaustive?', yn(r.exhaustive)],
+  ].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+  // panel 2: the Venn diagram
+  const v = $('s2'); v.innerHTML = '';
+  v.appendChild(el('rect', { x: 10, y: 10, width: 680, height: 280, rx: 10, fill: 'none', stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  v.appendChild(el('text', { x: 24, y: 32, class: 'ts' }, `S: all ${r.n} outcomes`));
+  const gap = r.exclusive ? 130 : 0, ax = 260 - gap, bx = 440 + gap, rad = 105, cy = 160;
+  v.appendChild(el('circle', { cx: ax, cy, r: rad, fill: 'var(--ca)', 'fill-opacity': .45, stroke: 'var(--ca)', 'stroke-width': 2 }));
+  v.appendChild(el('circle', { cx: bx, cy, r: rad, fill: 'var(--cb)', 'fill-opacity': .45, stroke: 'var(--cb)', 'stroke-width': 2 }));
+  const t = (x, y, s, size = 22) => v.appendChild(el('text', { x, y, 'text-anchor': 'middle', style: `font-size:${size}px;fill:var(--text-primary);font-weight:600` }, s));
+  t(ax - (r.exclusive ? 0 : 55), cy + 8, r.nAonly); t(bx + (r.exclusive ? 0 : 55), cy + 8, r.nBonly);
+  if (!r.exclusive) t(350, cy + 8, r.nAB);
+  t(ax - (r.exclusive ? 0 : 55), cy + 36, 'A only', 12); t(bx + (r.exclusive ? 0 : 55), cy + 36, 'B only', 12);
+  if (!r.exclusive) t(350, cy + 36, 'both', 12);
+  t(ax, 45, 'A', 16); t(bx, 45, 'B', 16);
+  t(350, 278, `outside both: ${r.nNeither}`, 15);
+  $('n2').innerHTML = `<b>A</b>: ${A.name}. <b>B</b>: ${B.name}.`;
+  const n = r.n, f = x => frac(x, n);
+  $('rule1').innerHTML = `P(A or B) = P(A) + P(B) − P(A and B) = ${f(r.nA)} + ${f(r.nB)} − ${f(r.nAB)} = ${r.nA + r.nB - r.nAB}/${n}${f(r.nOr) === `${r.nOr}/${n}` ? '' : ' = <b>' + f(r.nOr) + '</b>'}` + (r.exclusive ? ' &nbsp;(A and B share nothing, so the last term is 0)' : '');
+  $('rule2').innerHTML = `P(not A) = 1 − P(A) = 1 − ${f(r.nA)} = <b>${f(n - r.nA)}</b> &nbsp;·&nbsp; P(neither) = 1 − P(A or B) = <b>${f(r.nNeither)}</b>`;
+  $('c2').innerHTML = [
+    ['P(A)', f(r.nA)], ['P(B)', f(r.nB)], ['P(A and B)', f(r.nAB)], ['P(A or B)', f(r.nOr)],
+    ['P(A only)', f(r.nAonly)], ['P(exactly one)', f(r.nAonly + r.nBonly)], ['P(neither)', f(r.nNeither)],
+  ].map(([k, x]) => `<div class="card"><div class="k">${k}</div><div class="v">${x}</div></div>`).join('');
+}
+
+$('checks').innerHTML = [
+  'For every pair of events in both experiments and every "show" choice (see demos/METHODS.md), the number of outcomes found by listing agreed with the formula count, probability rules and De Morgan checks.',
+  'n(A or B) = n(A) + n(B) − n(A and B), n(not A) = n − n(A) and "neither" = n − n(A or B) held in all of the cases.',
+  'The same model is run by a test in the repository (tests/events-venn.test.js).',
+].map(t => `<li>${t}</li>`).join('');
+
+syncControls(); draw();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>
