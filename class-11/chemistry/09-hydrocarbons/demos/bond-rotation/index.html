@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turning a single bond</title>
+  <meta name="description" content="Turn one end of a molecule about a single bond and watch the Newman projection and the energy change.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);overflow-wrap:anywhere}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/09-hydrocarbons/">Unit 9: Hydrocarbons</a></div>
+  <h1>Turning a single bond</h1>
+  <p class="lede">The two ends of a single bond can turn. Turn the back carbon and watch the energy rise and fall.</p>
+
+  <h2>1. Ethane</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Turn angle <input type="range" id="ang" min="0" max="360" step="5" value="60"> <b id="angv"></b></label>
+      <label>Drawing <select id="view"><option value="newman" selected>Newman</option><option value="saw">sawhorse</option></select></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 230" role="img" aria-label="Ethane seen along the carbon to carbon bond"></svg>
+    <svg id="g1" class="pic" viewBox="0 0 400 150" role="img" aria-label="Energy of ethane against turn angle"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">The angle is between a front C-H and a back C-H. The energy curve is a smooth model with the barrier of 12.5 kJ/mol.</p>
+  </div>
+
+  <h2>2. Butane (beyond your textbook, asked in the exam)</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Angle between the two CH3 groups <input type="range" id="bang" min="0" max="360" step="5" value="180"> <b id="bangv"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 230" role="img" aria-label="Butane seen along the middle carbon to carbon bond"></svg>
+    <svg id="g2" class="pic" viewBox="0 0 400 150" role="img" aria-label="Energy of butane against turn angle"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">Rounded values: anti 0, gauche 3.8, eclipsed with CH3 over H 16, CH3 over CH3 19 kJ/mol.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+</div>
+
+<script>
+/*MODEL*/
+const BARRIER = 12.5;
+// angle: between a front C-H and a back C-H, degrees. 0 is eclipsed, 60 is staggered.
+const ethaneEnergy = (angle) => BARRIER * (1 + Math.cos(3 * angle * Math.PI / 180)) / 2;
+function ethaneForm(angle) {
+  const a = ((angle % 120) + 120) % 120;
+  if (a === 0) return 'eclipsed';
+  if (a === 60) return 'staggered';
+  return 'skew';
+}
+// angle between the two CH3 groups of butane. Smooth half-cosine steps between the known points.
+const BUTANE = [[0, 19], [60, 3.8], [120, 16], [180, 0], [240, 16], [300, 3.8], [360, 19]];
+function butaneEnergy(angle) {
+  const a = ((angle % 360) + 360) % 360;
+  for (let i = 1; i < BUTANE.length; i++) {
+    const [x0, y0] = BUTANE[i - 1], [x1, y1] = BUTANE[i];
+    if (a <= x1) return y0 + (y1 - y0) * (1 - Math.cos(Math.PI * (a - x0) / (x1 - x0))) / 2;
+  }
+}
+function butaneForm(angle) {
+  const a = ((angle % 360) + 360) % 360;
+  if (a === 180) return 'anti';
+  if (a === 60 || a === 300) return 'gauche';
+  if (a === 0) return 'fully eclipsed';
+  if (a === 120 || a === 240) return 'eclipsed';
+  return 'in between';
+}
+/*END MODEL*/
+
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (s, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; s.appendChild(e); return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const line = (s, a, b, col, w, dash) => el(s, 'line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col || 'var(--text-primary)', 'stroke-width': w || 2.5, 'stroke-linecap': 'round', ...(dash ? { 'stroke-dasharray': dash } : {}) });
+const txt = (s, x, y, t, size, fill, anchor) => el(s, 'text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-primary)'}` }, t);
+const dot = (s, x, y, r, fill, stroke) => el(s, 'circle', { cx: x, cy: y, r, fill: fill || 'none', stroke: stroke || 'var(--text-primary)', 'stroke-width': 2 });
+const polar = (cx, cy, r, deg) => [cx + r * Math.sin(deg * Math.PI / 180), cy - r * Math.cos(deg * Math.PI / 180)];
+const BLUE = '#2f7fd0', RED = '#c0504d', GREY = '#8a897f';
+function newman(s, angle, frontLabels, backLabels) {
+  const cx = 200, cy = 115;
+  for (let k = 0; k < 3; k++) {
+    const a = k * 120 + angle, p = polar(cx, cy, 46, a), q = polar(cx, cy, 82, a), l = polar(cx, cy, 98, a);
+    line(s, p, q, GREY);
+    txt(s, l[0], l[1] + 5, backLabels[k], 14, backLabels[k] === 'H' ? GREY : RED);
+  }
+  dot(s, cx, cy, 46);
+  for (let k = 0; k < 3; k++) {
+    const q = polar(cx, cy, 68, k * 120), l = polar(cx, cy, 82, k * 120);
+    line(s, [cx, cy], q, 'var(--text-primary)', 3);
+    txt(s, l[0] + (k === 0 ? -16 : 0), l[1] + 5, frontLabels[k], 14, frontLabels[k] === 'H' ? 'var(--text-primary)' : BLUE);
+  }
+  dot(s, cx, cy, 4, 'var(--text-primary)');
+}
+function sawhorse(s, angle) {
+  const F = [130, 160], B = [250, 80];
+  line(s, F, B, 'var(--text-primary)', 3);
+  for (let k = 0; k < 3; k++) {
+    const b = polar(B[0], B[1], 45, 150 + k * 120 + angle), bl = polar(B[0], B[1], 60, 150 + k * 120 + angle);
+    line(s, B, b, GREY); txt(s, bl[0], bl[1] + 5, 'H', 14, GREY);
+    const f = polar(F[0], F[1], 45, 150 + k * 120), fl = polar(F[0], F[1], 60, 150 + k * 120);
+    line(s, F, f); txt(s, fl[0], fl[1] + 5, 'H');
+  }
+}
+function graph(s, f, angle, top, label) {
+  s.innerHTML = '';
+  const X = (a) => 40 + a * 340 / 360, Y = (e) => 120 - e * 100 / top;
+  line(s, [40, 120], [380, 120], GREY, 1.5); line(s, [40, 20], [40, 120], GREY, 1.5);
+  let d = '';
+  for (let a = 0; a <= 360; a += 3) d += (a ? 'L' : 'M') + X(a).toFixed(1) + ' ' + Y(f(a)).toFixed(1);
+  el(s, 'path', { d, fill: 'none', stroke: BLUE, 'stroke-width': 2.5 });
+  dot(s, X(angle), Y(f(angle)), 6, RED, RED);
+  [0, 60, 120, 180, 240, 300, 360].forEach((a) => txt(s, X(a), 136, a + '°', 11, GREY));
+  txt(s, 46, 14, label, 11, GREY, 'start');
+  txt(s, 34, 124, '0', 11, GREY, 'end'); txt(s, 34, Y(top) + 4, top, 11, GREY, 'end');
+}
+function draw1() {
+  const a = +$('ang').value, s = $('s1');
+  $('angv').textContent = a + '°';
+  s.innerHTML = '';
+  if ($('view').value === 'newman') newman(s, a, ['H', 'H', 'H'], ['H', 'H', 'H']); else sawhorse(s, a);
+  graph($('g1'), ethaneEnergy, a, BARRIER, 'energy above staggered, kJ/mol');
+  const form = ethaneForm(a);
+  $('c1').innerHTML = [['Conformation', form], ['Energy above staggered', ethaneEnergy(a).toFixed(1) + ' kJ/mol']].map(card).join('');
+  $('why1').textContent = form === 'staggered' ? 'Front and back C-H bonds are as far apart as they can be: the lowest energy.'
+    : form === 'eclipsed' ? 'Each front C-H lines up with a back C-H: the electron pairs push on each other.'
+    : 'In between: a skew form.';
+}
+function draw2() {
+  const a = +$('bang').value, s = $('s2');
+  $('bangv').textContent = a + '°';
+  s.innerHTML = '';
+  newman(s, a, ['CH3', 'H', 'H'], ['CH3', 'H', 'H']);
+  graph($('g2'), butaneEnergy, a, 20, 'energy above anti, kJ/mol');
+  const form = butaneForm(a);
+  $('c2').innerHTML = [['Conformation', form], ['Energy above anti', butaneEnergy(a).toFixed(1) + ' kJ/mol']].map(card).join('');
+  $('why2').textContent = form === 'anti' ? 'The two CH3 groups are on opposite sides: the most stable form.'
+    : form === 'gauche' ? 'The CH3 groups are 60 degrees apart and crowd each other a little.'
+    : form === 'fully eclipsed' ? 'CH3 sits right over CH3: the highest energy.'
+    : form === 'eclipsed' ? 'Bonds line up, with each CH3 over an H.' : 'On the way from one form to another.';
+}
+$('ang').oninput = draw1; $('view').onchange = draw1; $('bang').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/bond-rotation.test.js) places the H atoms in space and finds that the energy falls as the closest H to H distance grows.',
+  'The butane curve is checked against its listed values at every 60 degrees.',
+].map((t) => '<li>' + t + '</li>').join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The bond that will not turn</title>
+  <meta name="description" content="Choose the four groups on a double bond and see when cis and trans forms exist. Twist the bond and watch the pi overlap vanish.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);overflow-wrap:anywhere}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/09-hydrocarbons/">Unit 9: Hydrocarbons</a></div>
+  <h1>The bond that will not turn</h1>
+  <p class="lede">Two different groups on each carbon give two different compounds, because C=C cannot turn.</p>
+
+  <h2>1. Are there two compounds?</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Left carbon <select id="g1"><option value="H">H</option><option value="CH3" selected>CH3</option><option value="C2H5">C2H5</option><option value="Cl">Cl</option><option value="Br">Br</option></select> <select id="g2"><option value="H" selected>H</option><option value="CH3">CH3</option><option value="C2H5">C2H5</option><option value="Cl">Cl</option><option value="Br">Br</option></select></label>
+      <label>Right carbon <select id="g3"><option value="H">H</option><option value="CH3" selected>CH3</option><option value="C2H5">C2H5</option><option value="Cl">Cl</option><option value="Br">Br</option></select> <select id="g4"><option value="H" selected>H</option><option value="CH3">CH3</option><option value="C2H5">C2H5</option><option value="Cl">Cl</option><option value="Br">Br</option></select></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 170" role="img" aria-label="The two arrangements of four groups on a double bond"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">Each pair of menus gives the upper and the lower group on a carbon. The dipole note uses rough bond dipoles.</p>
+  </div>
+
+  <h2>2. Twist the double bond</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Twist of the right carbon <input type="range" id="tw" min="0" max="180" step="5" value="0"> <b id="twv"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 210" role="img" aria-label="The two p orbitals seen as the right carbon is twisted"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">The pi bond needs the two p orbitals to be parallel. The overlap falls as the cosine of the twist angle. A slanting orbital or group is pointing out of or into the page.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+</div>
+
+<script>
+/*MODEL*/
+// Groups: left carbon upper and lower (a, b), right carbon upper and lower (c, d).
+const hasIsomers = (a, b, c, d) => a !== b && c !== d;
+// 'cis', 'trans', or '' when no group is shared by the two carbons.
+function geometry(a, b, c, d) {
+  if (!hasIsomers(a, b, c, d)) return '';
+  if (a === c || b === d) return 'cis';
+  if (a === d || b === c) return 'trans';
+  return '';
+}
+// Rough bond dipole, positive when it points away from the carbon (towards the group).
+const DIPOLE = { H: 0, CH3: -0.4, C2H5: -0.4, Cl: 1.5, Br: 1.4 };
+function dipole(a, b, c, d) {
+  // bond directions from the C=C axis: left carbon 150 up-left and 210 down-left, right carbon up-right and down-right
+  const dirs = [120, 240, 60, 300];
+  let x = 0, y = 0;
+  [a, b, c, d].forEach((g, i) => { x += DIPOLE[g] * Math.cos(dirs[i] * Math.PI / 180); y += DIPOLE[g] * Math.sin(dirs[i] * Math.PI / 180); });
+  return Math.hypot(x, y);
+}
+const overlap = (twist) => Math.abs(Math.cos(twist * Math.PI / 180));
+/*END MODEL*/
+
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (s, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; s.appendChild(e); return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const line = (s, a, b, col, w, dash) => el(s, 'line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col || 'var(--text-primary)', 'stroke-width': w || 2.5, 'stroke-linecap': 'round', ...(dash ? { 'stroke-dasharray': dash } : {}) });
+const txt = (s, x, y, t, size, fill, anchor) => el(s, 'text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-primary)'}` }, t);
+const dot = (s, x, y, r, fill, stroke) => el(s, 'circle', { cx: x, cy: y, r, fill: fill || 'none', stroke: stroke || 'var(--text-primary)', 'stroke-width': 2 });
+const polar = (cx, cy, r, deg) => [cx + r * Math.sin(deg * Math.PI / 180), cy - r * Math.cos(deg * Math.PI / 180)];
+const BLUE = '#2f7fd0', RED = '#c0504d', GREY = '#8a897f';
+function alkene(s, x, g) {
+  const y = 75, L = [x - 28, y], R = [x + 28, y];
+  line(s, [L[0] + 10, y - 4], [R[0] - 10, y - 4]); line(s, [L[0] + 10, y + 4], [R[0] - 10, y + 4]);
+  txt(s, L[0], y + 5, 'C'); txt(s, R[0], y + 5, 'C');
+  const ends = [[L, -1, -1], [L, -1, 1], [R, 1, -1], [R, 1, 1]];
+  ends.forEach(([c, sx, sy], i) => {
+    line(s, [c[0] + sx * 7, y + sy * 8], [c[0] + sx * 24, y + sy * 32]);
+    txt(s, c[0] + sx * 34, y + sy * 45 + 5, g[i], 14, g[i] === 'H' ? 'var(--text-secondary)' : BLUE);
+  });
+}
+function draw1() {
+  const g = ['g1', 'g2', 'g3', 'g4'].map((i) => $(i).value), s = $('s1');
+  s.innerHTML = '';
+  const two = hasIsomers(...g), swapped = [g[0], g[1], g[3], g[2]];
+  if (two) {
+    alkene(s, 105, g); alkene(s, 295, swapped);
+    txt(s, 105, 160, geometry(...g) || 'form 1', 14, BLUE); txt(s, 295, 160, geometry(...swapped) || 'form 2', 14, BLUE);
+  } else { alkene(s, 200, g); txt(s, 200, 160, 'only one compound', 14, GREY); }
+  const word = (v) => (v < 0.05 ? 'none' : v < 1 ? 'small' : 'large');
+  $('c1').innerHTML = [['Different compounds', two ? '2' : '1'], [two ? 'Net dipole, left drawing' : 'Net dipole', word(dipole(...g))]]
+    .concat(two ? [['Net dipole, right drawing', word(dipole(...swapped))]] : []).map(card).join('');
+  const alike = g[0] === g[1] ? 'left' : g[2] === g[3] ? 'right' : '';
+  $('why1').textContent = !two ? 'The ' + alike + ' carbon has two identical groups. Swapping them changes nothing.'
+    : geometry(...g) ? 'A group shared by both carbons is on the same side (cis) or on opposite sides (trans).'
+    : 'Each carbon has two different groups, so two compounds exist. With no shared group, cis and trans do not apply.';
+}
+function lobe(s, x, y, deg, col) {
+  const k = Math.cos(deg * Math.PI / 180), h = 52;
+  // As it twists the orbital turns out of the page, drawn slanting and shorter.
+  const out = Math.sin(deg * Math.PI / 180), top = [x + 0.5 * h * out, y - h * (k + 0.45 * out)], bot = [x - 0.5 * h * out, y + h * (k + 0.45 * out)];
+  [top, bot].forEach((p) => el(s, 'ellipse', { cx: (x + p[0]) / 2, cy: (y + p[1]) / 2, rx: 14, ry: Math.max(8, Math.hypot(p[0] - x, p[1] - y) / 2), transform: 'rotate(' + (Math.atan2(p[0] - x, y - p[1]) * 180 / Math.PI) + ' ' + (x + p[0]) / 2 + ' ' + (y + p[1]) / 2 + ')', fill: col, 'fill-opacity': 0.35, stroke: col }));
+}
+function draw2() {
+  const t = +$('tw').value, s = $('s2'), o = overlap(t);
+  $('twv').textContent = t + '°';
+  s.innerHTML = '';
+  lobe(s, 150, 105, 0, BLUE); lobe(s, 250, 105, t, BLUE);
+  line(s, [150, 105], [250, 105], 'var(--text-primary)', 3);
+  txt(s, 150, 110, 'C', 16); txt(s, 250, 110, 'C', 16);
+  // One group on each side of each carbon, in the plane at right angles to its p orbital.
+  const c = Math.cos(t * Math.PI / 180), q = Math.sin(t * Math.PI / 180);
+  [[150, -1, 1, 0], [250, 1, c, q]].forEach(([x0, way, cz, up]) => {
+    [[1, 'CH3', BLUE], [-1, 'H', GREY]].forEach(([side, name, col]) => {
+      const x = x0 + way * 72 - side * 24 * cz, y = 105 + side * (24 * cz + 54 * up);
+      line(s, [x0 + way * 12, 105], [x0 + (x - x0) * 0.78, 105 + (y - 105) * 0.78], col, 1.5);
+      txt(s, x, y + 5, name, 14, col);
+    });
+  });
+  if (o > 0.02) [-42, 42].forEach((dy) => line(s, [165, 105 + dy], [235, 105 + dy], RED, 1 + 7 * o, '6 5'));
+  $('c2').innerHTML = [['p orbital overlap', Math.round(100 * o) + '%'], ['Pi bond', o < 0.05 ? 'broken' : o > 0.99 ? 'full' : 'weakened'], ['Side of the right groups', t < 90 ? 'as at start' : t > 90 ? 'swapped' : 'neither']].map(card).join('');
+  $('why2').textContent = t === 90 ? 'At 90 degrees the orbitals cross and do not overlap: the pi bond is broken. That costs far more than the energy available at room temperature.'
+    : t > 90 ? 'The overlap is returning, but the groups on the right carbon have changed sides: the other isomer.'
+    : 'To get to the other isomer the bond must pass 90 degrees.';
+}
+['g1', 'g2', 'g3', 'g4'].forEach((i) => { $(i).onchange = draw1; });
+$('tw').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/cis-trans.test.js) counts the compounds again by turning each drawing over, for every choice of four groups.',
+  'The overlap is checked against the dot product of the two orbital directions.',
+].map((t) => '<li>' + t + '</li>').join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

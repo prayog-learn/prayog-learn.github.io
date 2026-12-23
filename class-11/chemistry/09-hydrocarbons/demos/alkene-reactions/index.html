@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where the atoms add, where the chain is cut</title>
+  <meta name="description" content="Add HBr and other reagents to an alkene, switch peroxide on, and split alkenes with ozone.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);overflow-wrap:anywhere}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/09-hydrocarbons/">Unit 9: Hydrocarbons</a></div>
+  <h1>Where the atoms add, where the chain is cut</h1>
+  <p class="lede">Pick the alkene and the reagent. The more stable intermediate decides where each part goes.</p>
+
+  <h2>1. Adding across the double bond</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Alkene <select id="alk"><option value="butene" selected>but-1-ene</option><option value="isobutene">2-methylpropene</option><option value="methylbutene">2-methylbut-2-ene</option><option value="pentene">pent-2-ene</option></select></label>
+      <label>Reagent <select id="rg"><option value="HBr" selected>HBr</option><option value="HCl">HCl</option><option value="HI">HI</option><option value="water">water with acid</option><option value="Br2">Br2</option></select></label>
+      <label>Peroxide <select id="per"><option value="no" selected>no</option><option value="yes">yes</option></select></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 210" role="img" aria-label="Two possible intermediates and the one that leads to the product"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">Only major products are named. Rearrangements of the cation are not shown.</p>
+  </div>
+
+  <h2>2. Ozonolysis: cut and cap</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Left carbon <select id="r1"><option value="H">H</option><option value="CH3" selected>methyl</option><option value="C2H5">ethyl</option><option value="C3H7">propyl</option></select> <select id="r2"><option value="H">H</option><option value="CH3" selected>methyl</option><option value="C2H5">ethyl</option><option value="C3H7">propyl</option></select></label>
+      <label>Right carbon <select id="r3"><option value="H">H</option><option value="CH3">methyl</option><option value="C2H5" selected>ethyl</option><option value="C3H7">propyl</option></select> <select id="r4"><option value="H" selected>H</option><option value="CH3">methyl</option><option value="C2H5">ethyl</option><option value="C3H7">propyl</option></select></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 200" role="img" aria-label="An alkene cut at its double bond into two carbonyl compounds"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">Ozone, then zinc and water. Each double bonded carbon keeps its two groups and gains =O.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+</div>
+
+<script>
+/*MODEL*/
+// Each alkene: two double bonded carbons with a count of alkyl groups, and the product names by where X goes.
+const ALKENES = {
+  butene: { a: 0, b: 1, halo: { a: '1-{x}butane', b: '2-{x}butane' }, ol: { a: 'butan-1-ol', b: 'butan-2-ol' }, di: '1,2-dibromobutane' },
+  isobutene: { a: 0, b: 2, halo: { a: '1-{x}-2-methylpropane', b: '2-{x}-2-methylpropane' }, ol: { a: '2-methylpropan-1-ol', b: '2-methylpropan-2-ol' }, di: '1,2-dibromo-2-methylpropane' },
+  methylbutene: { a: 1, b: 2, halo: { a: '2-{x}-3-methylbutane', b: '2-{x}-2-methylbutane' }, ol: { a: '3-methylbutan-2-ol', b: '2-methylbutan-2-ol' }, di: '2,3-dibromo-2-methylbutane' },
+  pentene: { a: 1, b: 1, halo: { a: '2-{x}pentane', b: '3-{x}pentane' }, ol: { a: 'pentan-2-ol', b: 'pentan-3-ol' }, di: '2,3-dibromopentane' },
+};
+const HALO = { HBr: 'bromo', HCl: 'chloro', HI: 'iodo' };
+const KIND = ['primary', 'secondary', 'tertiary'];
+function addition(alk, rg, peroxide) {
+  const m = ALKENES[alk];
+  if (rg === 'Br2') return { products: [m.di], path: 'bromine' };
+  const radical = rg === 'HBr' && peroxide;
+  // The first particle (H+ , or Br radical) joins one carbon; the intermediate sits on the other one.
+  const at = (end) => ({ end, degree: (end === 'a' ? m.a : m.b) });
+  const best = m.a === m.b ? ['a', 'b'] : [m.a > m.b ? 'a' : 'b'];
+  // Ionic: the second particle (X) joins the carbon that held the cation. Radical: Br joins first, on the other carbon.
+  const xEnds = radical ? best.map((e) => (e === 'a' ? 'b' : 'a')) : best;
+  const table = rg === 'water' ? m.ol : m.halo;
+  const products = xEnds.map((e) => table[e].replace('{x}', HALO[rg] || '')).sort();
+  return { products, path: radical ? 'radical' : 'ionic', intermediates: [at('a'), at('b')], best, products_by_end: table };
+}
+const SIZE = { H: 0, CH3: 1, C2H5: 2, C3H7: 3 };
+const ALD = ['methanal', 'ethanal', 'propanal', 'butanal'];
+const KETONE = { '1,1': 'propanone', '1,2': 'butan-2-one', '1,3': 'pentan-2-one', '2,2': 'pentan-3-one', '2,3': 'hexan-3-one', '3,3': 'heptan-4-one' };
+function carbonyl(x, y) {
+  const [p, q] = [SIZE[x], SIZE[y]].sort((u, v) => u - v);
+  return p === 0 ? ALD[q] : KETONE[p + ',' + q];
+}
+function ozonolysis(r1, r2, r3, r4) {
+  return { left: carbonyl(r1, r2), right: carbonyl(r3, r4), carbons: 2 + SIZE[r1] + SIZE[r2] + SIZE[r3] + SIZE[r4] };
+}
+/*END MODEL*/
+
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (s, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; s.appendChild(e); return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const line = (s, a, b, col, w, dash) => el(s, 'line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col || 'var(--text-primary)', 'stroke-width': w || 2.5, 'stroke-linecap': 'round', ...(dash ? { 'stroke-dasharray': dash } : {}) });
+const txt = (s, x, y, t, size, fill, anchor) => el(s, 'text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-primary)'}` }, t);
+const dot = (s, x, y, r, fill, stroke) => el(s, 'circle', { cx: x, cy: y, r, fill: fill || 'none', stroke: stroke || 'var(--text-primary)', 'stroke-width': 2 });
+const polar = (cx, cy, r, deg) => [cx + r * Math.sin(deg * Math.PI / 180), cy - r * Math.cos(deg * Math.PI / 180)];
+const BLUE = '#2f7fd0', RED = '#c0504d', GREY = '#8a897f';
+function draw1() {
+  const alk = $('alk').value, rg = $('rg').value, per = $('per').value === 'yes', r = addition(alk, rg, per), s = $('s1');
+  s.innerHTML = '';
+  if (r.path === 'bromine') {
+    txt(s, 200, 70, 'Bromine joins both carbons', 16);
+    txt(s, 200, 110, 'the red-brown colour goes', 14, GREY);
+  } else {
+    const kindName = r.path === 'radical' ? 'radical' : 'cation';
+    const first = r.path === 'radical' ? 'Br' : 'H';
+    r.intermediates.forEach((it, i) => {
+      const x = i ? 300 : 100, win = r.best.includes(it.end);
+      el(s, 'rect', { x: x - 85, y: 45, width: 170, height: 100, rx: 8, fill: 'none', stroke: win ? BLUE : GREY, 'stroke-width': win ? 3 : 1.5 });
+      txt(s, x, 80, KIND[it.degree] + ' ' + kindName, 15, win ? BLUE : GREY);
+      txt(s, x, 105, first + ' on the other carbon', 12, GREY);
+      txt(s, x, 130, win ? 'forms faster' : 'forms slowly', 13, win ? BLUE : GREY);
+    });
+    txt(s, 200, 24, first + ' joins first', 14);
+    txt(s, 200, 185, r.path === 'radical' ? 'then the radical takes H from HBr' : 'then ' + (rg === 'water' ? 'water' : HALO[rg] === 'iodo' ? 'I⁻' : HALO[rg] === 'chloro' ? 'Cl⁻' : 'Br⁻') + ' joins the cation', 13, GREY);
+  }
+  $('c1').innerHTML = [['Mechanism', r.path === 'bromine' ? 'addition of Br2' : r.path], [r.products.length > 1 ? 'Products (mixture)' : 'Main product', r.products.join(' and ')]].map(card).join('');
+  $('why1').textContent = r.path === 'bromine' ? 'Both new atoms are Br, so there is nothing to choose.'
+    : per && rg !== 'HBr' ? 'Peroxide changes nothing here: only HBr adds by the radical route.'
+    : r.products.length > 1 ? 'Both carbons give an intermediate of the same kind, so both products form.'
+    : r.path === 'radical' ? 'Br joins first and leaves the more stable radical, so Br lands on the carbon with more hydrogens.'
+    : 'H joins first and leaves the more stable cation, so the other part goes to the carbon with fewer hydrogens.';
+}
+const SHOW = { H: 'H', CH3: 'CH3', C2H5: 'C2H5', C3H7: 'C3H7' };
+function draw2() {
+  const g = ['r1', 'r2', 'r3', 'r4'].map((i) => $(i).value), o = ozonolysis(...g), s = $('s2'), y = 70;
+  s.innerHTML = '';
+  const L = [160, y], R = [240, y];
+  line(s, [L[0] + 10, y - 4], [R[0] - 10, y - 4]); line(s, [L[0] + 10, y + 4], [R[0] - 10, y + 4]);
+  txt(s, L[0], y + 5, 'C'); txt(s, R[0], y + 5, 'C');
+  [[L, -1, -1, 0], [L, -1, 1, 1], [R, 1, -1, 2], [R, 1, 1, 3]].forEach(([c, sx, sy, i]) => {
+    line(s, [c[0] + sx * 7, y + sy * 8], [c[0] + sx * 28, y + sy * 34]);
+    txt(s, c[0] + sx * 45, y + sy * 46 + 5, SHOW[g[i]]);
+  });
+  line(s, [200, 30], [200, 112], RED, 2, '6 5');
+  txt(s, 100, 160, o.left, 16, BLUE); txt(s, 300, 160, o.right, 16, BLUE);
+  txt(s, 200, 190, 'cut here, then put =O on both carbons', 12, GREY);
+  const ketone = (n) => !/al$/.test(n);
+  $('c2').innerHTML = [['Carbons in the alkene', o.carbons], ['From the left', o.left + (ketone(o.left) ? ' (ketone)' : ' (aldehyde)')], ['From the right', o.right + (ketone(o.right) ? ' (ketone)' : ' (aldehyde)')]].map(card).join('');
+  $('why2').textContent = 'Backwards: remove both oxygens and join the two carbons by a double bond to get the alkene again.';
+}
+['alk', 'rg', 'per'].forEach((i) => { $(i).onchange = draw1; });
+['r1', 'r2', 'r3', 'r4'].forEach((i) => { $(i).onchange = draw2; });
+$('checks').innerHTML = [
+  'A test in the repository (tests/alkene-reactions.test.js) checks every product against a list worked out by hand.',
+  'For every choice of groups it checks that the two carbonyl compounds together hold all the carbons of the alkene.',
+].map((t) => '<li>' + t + '</li>').join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

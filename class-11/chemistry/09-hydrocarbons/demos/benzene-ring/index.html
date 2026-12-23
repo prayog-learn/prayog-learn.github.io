@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which ring is aromatic, which seat is next</title>
+  <meta name="description" content="Count pi electrons round a ring to test for aromaticity, and see where a second group goes on a benzene ring.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);overflow-wrap:anywhere}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/09-hydrocarbons/">Unit 9: Hydrocarbons</a></div>
+  <h1>Which ring is aromatic, which seat is next</h1>
+  <p class="lede">A ring is aromatic when an unbroken loop of p orbitals, in a flat ring, holds 4n+2 electrons. A group on benzene steers the next one.</p>
+
+  <h2>1. Is it aromatic?</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Ring <select id="ring"><option value="benzene" selected>benzene</option><option value="cyclobutadiene">cyclobutadiene</option><option value="cpd">cyclopentadiene</option><option value="cpanion">cyclopentadienyl anion</option><option value="cpcation">cyclopentadienyl cation</option><option value="cpropenyl">cyclopropenyl cation</option><option value="cht">cycloheptatriene</option><option value="tropylium">cycloheptatrienyl cation</option><option value="cot">cyclooctatetraene</option></select></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 230" role="img" aria-label="A ring with the electrons each carbon gives to the pi system"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">The number beside each carbon is what it gives to the ring of p orbitals. A dashed circle marks an sp3 carbon, which has no free p orbital.</p>
+  </div>
+
+  <h2>2. Where does the next group go?</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Group on the ring <select id="grp"><option value="OH">OH</option><option value="OCH3">OCH3</option><option value="CH3" selected>CH3</option><option value="Cl">Cl</option><option value="NO2">NO2</option><option value="CN">CN</option><option value="COCH3">COCH3</option></select></label>
+      <label>Attack at <select id="seat"><option value="1" selected>ortho</option><option value="2">meta</option><option value="3">para</option></select></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 230" role="img" aria-label="The ion formed by attack, with the places that carry positive charge"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">The picture shows where the positive charge of the arenium ion is spread. The three δ+ marks share one positive charge. It is a rule of thumb for the main products, not a calculation of yields.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+</div>
+
+<script>
+/*MODEL*/
+// What each ring atom gives: 1 (a double bond carbon), 0 (empty p orbital), 2 (lone pair), 's' (sp3, no p orbital).
+const RINGS = {
+  benzene: { atoms: [1, 1, 1, 1, 1, 1], flat: true },
+  cyclobutadiene: { atoms: [1, 1, 1, 1], flat: true },
+  cpd: { atoms: [1, 1, 1, 1, 's'], flat: true },
+  cpanion: { atoms: [1, 1, 1, 1, 2], flat: true },
+  cpcation: { atoms: [1, 1, 1, 1, 0], flat: true },
+  cpropenyl: { atoms: [1, 1, 0], flat: true },
+  cht: { atoms: [1, 1, 1, 1, 1, 1, 's'], flat: false },
+  tropylium: { atoms: [1, 1, 1, 1, 1, 1, 0], flat: true },
+  cot: { atoms: [1, 1, 1, 1, 1, 1, 1, 1], flat: false },
+};
+function huckel(name) {
+  const r = RINGS[name];
+  const electrons = r.atoms.reduce((s, x) => s + (x === 's' ? 0 : x), 0);
+  const loop = !r.atoms.includes('s');
+  const fits = electrons >= 2 && (electrons - 2) % 4 === 0;
+  return { electrons, loop, flat: r.flat, fits, aromatic: loop && r.flat && fits };
+}
+// Ring carbon 0 holds the group. An electrophile attacking carbon k leaves + charge on the carbons next to
+// and opposite k (positions k+1, k+3, k+5), which follows from moving the two remaining double bonds.
+const chargeSites = (seat) => [(seat + 1) % 6, (seat + 3) % 6, (seat + 5) % 6];
+const GROUPS = {
+  OH: { gives: true, speed: 'faster' }, OCH3: { gives: true, speed: 'faster' }, CH3: { gives: true, speed: 'faster' },
+  Cl: { gives: true, speed: 'slower' }, NO2: { gives: false, speed: 'slower' }, CN: { gives: false, speed: 'slower' }, COCH3: { gives: false, speed: 'slower' },
+};
+function directing(group) {
+  const g = GROUPS[group];
+  // A group that gives electrons is favoured when the charge reaches its own carbon; one that takes them is not.
+  const seats = [1, 2, 3].filter((k) => chargeSites(k).includes(0) === g.gives);
+  return { seats, speed: g.speed, where: g.gives ? 'ortho and para' : 'meta' };
+}
+/*END MODEL*/
+
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (s, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; s.appendChild(e); return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const line = (s, a, b, col, w, dash) => el(s, 'line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col || 'var(--text-primary)', 'stroke-width': w || 2.5, 'stroke-linecap': 'round', ...(dash ? { 'stroke-dasharray': dash } : {}) });
+const txt = (s, x, y, t, size, fill, anchor) => el(s, 'text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-primary)'}` }, t);
+const dot = (s, x, y, r, fill, stroke) => el(s, 'circle', { cx: x, cy: y, r, fill: fill || 'none', stroke: stroke || 'var(--text-primary)', 'stroke-width': 2 });
+const polar = (cx, cy, r, deg) => [cx + r * Math.sin(deg * Math.PI / 180), cy - r * Math.cos(deg * Math.PI / 180)];
+const BLUE = '#2f7fd0', RED = '#c0504d', GREY = '#8a897f';
+const SEAT = { 1: 'ortho', 2: 'meta', 3: 'para' };
+function draw1() {
+  const name = $('ring').value, r = RINGS[name], h = huckel(name), s = $('s1'), n = r.atoms.length;
+  s.innerHTML = '';
+  const v = r.atoms.map((x, i) => polar(200, 118, 70, i * 360 / n));
+  v.forEach((p, i) => line(s, p, v[(i + 1) % n]));
+  if (h.aromatic) dot(s, 200, 118, n > 3 ? 40 : 18, 'none', BLUE);
+  v.forEach((p, i) => {
+    const x = r.atoms[i], sp3 = x === 's';
+    el(s, 'circle', { cx: p[0], cy: p[1], r: 13, fill: sp3 ? 'none' : 'var(--bg-neutral)', stroke: sp3 ? GREY : BLUE, 'stroke-width': 2, ...(sp3 ? { 'stroke-dasharray': '4 3' } : {}) });
+    txt(s, p[0], p[1] + 5, sp3 ? 'sp3' : x === 0 ? '+' : x === 2 ? '−' : 'C', sp3 ? 10 : 13);
+    const q = polar(200, 118, 100, i * 360 / n);
+    if (!sp3) txt(s, q[0], q[1] + 5, x, 14, x === 0 ? GREY : BLUE);
+  });
+  $('c1').innerHTML = [['Pi electrons', h.electrons], ['Unbroken ring of p orbitals', h.loop ? 'yes' : 'no'], ['Flat', h.flat ? 'yes' : 'no'], ['4n+2', h.fits ? 'yes' : 'no'], ['Aromatic', h.aromatic ? 'yes' : 'no']].map(card).join('');
+  $('why1').textContent = h.aromatic ? 'All three conditions hold: the electrons spread round the ring and the molecule is extra stable.'
+    : !h.loop ? 'The sp3 carbon breaks the loop of p orbitals.'
+    : !h.fits ? h.electrons + ' is not of the form 4n+2' + (h.flat ? '.' : ', and the ring is not flat.')
+    : 'The ring is not flat.';
+}
+function draw2() {
+  const g = $('grp').value, seat = +$('seat').value, d = directing(g), sites = chargeSites(seat), s = $('s2');
+  s.innerHTML = '';
+  const v = [0, 1, 2, 3, 4, 5].map((i) => polar(200, 125, 70, i * 60));
+  v.forEach((p, i) => line(s, p, v[(i + 1) % 6]));
+  const out = polar(200, 125, 108, 0);
+  line(s, v[0], polar(200, 125, 94, 0)); txt(s, out[0], out[1] + 5, g, 15, RED);
+  const E = polar(200, 125, 104, seat * 60);
+  line(s, v[seat], polar(200, 125, 90, seat * 60)); txt(s, E[0], E[1] + 5, 'E, H', 14, BLUE);
+  sites.forEach((i) => { el(s, 'circle', { cx: v[i][0], cy: v[i][1], r: 12, fill: 'var(--bg-neutral)', stroke: i === 0 ? RED : GREY, 'stroke-width': i === 0 ? 3 : 1.5 }); txt(s, v[i][0], v[i][1] + 5, 'δ+', 13); });
+  const reaches = sites.includes(0), favoured = d.seats.includes(seat);
+  $('c2').innerHTML = [['Charge reaches the group carbon', reaches ? 'yes' : 'no'], ['This attack', favoured ? 'favoured' : 'not favoured'], ['Main products', d.where], ['Speed against benzene', d.speed]].map(card).join('');
+  const gives = GROUPS[g].gives;
+  $('why2').textContent = gives
+    ? (reaches ? 'The + lands next to ' + g + ', which can push electrons there and share the load.' : 'The + never reaches the carbon holding ' + g + ', so the group helps less.')
+      + (g === 'Cl' ? ' Cl also pulls electrons through the sigma bond, so every attack is slower than on benzene.' : '')
+    : (reaches ? 'The + lands next to ' + g + ', which pulls electrons: a badly placed charge.' : 'The + stays away from the carbon holding ' + g + ', so this is the least bad choice.');
+}
+$('ring').onchange = draw1;
+['grp', 'seat'].forEach((i) => { $(i).onchange = draw2; });
+$('checks').innerHTML = [
+  'A test in the repository (tests/benzene-ring.test.js) finds the charged carbons again by moving double bonds round the ring.',
+  'Each ring verdict is checked against a list worked out by hand.',
+].map((t) => '<li>' + t + '</li>').join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>
