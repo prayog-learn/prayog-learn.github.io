@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Degrees of freedom and the heat a gas needs</title>
+  <meta name="description" content="Count the degrees of freedom of a molecule, then see the molar heat capacities, the heat needed to warm a gas at constant volume or constant pressure, and how a mixture of two gases behaves.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px;max-width:40vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/12-kinetic-theory/">Chapter 12: Kinetic Theory</a></div>
+  <h1>Degrees of freedom and the heat a gas needs</h1>
+  <p class="lede">A molecule stores energy in its motion, its rotation and sometimes its vibration. Each way is a degree of freedom, and each holds half of k T on average. The more degrees of freedom, the more heat a gas needs for a rise of one kelvin.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. One gas</b><span>Pick a molecule, the moles and the rise of temperature. Warm it at constant volume or at constant pressure.</span></div>
+    <div class="step"><b>2. A mixture</b><span>Mix helium with hydrogen. Heat capacities add, but the ratio &gamma; does not simply average.</span></div>
+  </div>
+
+  <h2>1. Counting degrees of freedom</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl sel">Molecule: <span id="types"><button type="button" id="tMono" data-t="mono" aria-pressed="true">Single atom</button><button type="button" id="tDi" data-t="di" aria-pressed="false">Two atoms, rigid</button><button type="button" id="tDiV" data-t="divib" aria-pressed="false">Two atoms, vibrating</button><button type="button" id="tTri" data-t="tri" aria-pressed="false">Bent, rigid</button></span></div>
+    <div class="ctl sel">Heated at: <span id="hows"><button type="button" id="hV" data-h="V" aria-pressed="true">Constant volume</button><button type="button" id="hP" data-h="P" aria-pressed="false">Constant pressure</button></span></div>
+    <div class="ctl">
+      <label><span>Moles</span> <input type="range" id="mu" min="1" max="4" step="1" value="2" aria-label="Number of moles"><output id="muout"></output></label>
+      <label><span>Rise of temperature</span> <input type="range" id="dT" min="10" max="100" step="10" value="50" aria-label="Rise of temperature in kelvin"><output id="dTout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Single atom, constant volume</button><button type="button" id="pr1b" data-i="1">Two atoms, constant pressure</button><button type="button" id="pr1c" data-i="2">Add the vibration</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 120" role="img" aria-label="Bars showing the heat split into rise of internal energy and work"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">R = 8 J per mol per K. f counts three motions, the rotations that store energy, and two for each vibration. C<sub>v</sub> = f R / 2 and C<sub>p</sub> = C<sub>v</sub> + R. The vibrating molecule is the case at high temperature; at room temperature small molecules do not vibrate.</p>
+  </div>
+
+  <h2>2. A mixture of helium and hydrogen</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Helium (mol)</span> <input type="range" id="nHe" min="1" max="4" step="1" value="2" aria-label="Moles of helium"><output id="nHeout"></output></label>
+      <label><span>Hydrogen (mol)</span> <input type="range" id="nH2" min="1" max="4" step="1" value="1" aria-label="Moles of hydrogen"><output id="nH2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">2 helium, 1 hydrogen</button><button type="button" id="pr2b" data-i="1">Equal moles</button><button type="button" id="pr2c" data-i="2">Mostly hydrogen</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 120" role="img" aria-label="Bars of the heat capacities C v and C p of the mixture"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">Helium is a single atom (f = 3). Hydrogen is a rigid two-atom molecule (f = 5). The mixture is beyond the book.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: an ideal gas; the energy of each degree of freedom is taken as exactly k T / 2. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const R = 8;
+const MOL = { mono: { name: 'Single atom', t: 3, r: 0, v: 0 }, di: { name: 'Two atoms, rigid', t: 3, r: 2, v: 0 }, divib: { name: 'Two atoms, vibrating', t: 3, r: 2, v: 1 }, tri: { name: 'Bent, rigid', t: 3, r: 3, v: 0 } };
+const fOf = m => m.t + m.r + 2 * m.v;
+function heat(type, mu, dT, how) {
+  const f = fOf(MOL[type]), Cv = f / 2 * R, Cp = Cv + R, dU = mu * Cv * dT, W = how === 'P' ? mu * R * dT : 0;
+  return { f, Cv, Cp, gamma: Cp / Cv, Q: dU + W, dU, W };
+}
+function mixture(nHe, nH2) {
+  const Cv = nHe * 1.5 * R + nH2 * 2.5 * R, Cp = Cv + (nHe + nH2) * R;
+  return { Cv, Cp, gamma: Cp / Cv, f: 2 * Cv / ((nHe + nH2) * R) };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+let type = 'mono', how = 'V';
+const bar = (y, w, lab, col, max) => `<text class="ts" x="14" y="${y - 3}">${lab}</text><rect x="14" y="${y}" width="${Math.max(1, w / max * 290).toFixed(1)}" height="14" fill="${col}"/>`;
+function draw1() {
+  const mu = +$('mu').value, dT = +$('dT').value, h = heat(type, mu, dT, how), m = MOL[type];
+  $('muout').textContent = mu + ' mol'; $('dTout').textContent = dT + ' K';
+  for (const b of document.querySelectorAll('#types button')) b.setAttribute('aria-pressed', String(b.dataset.t === type));
+  for (const b of document.querySelectorAll('#hows button')) b.setAttribute('aria-pressed', String(b.dataset.h === how));
+  const max = heat('tri', 4, 100, 'P').Q;
+  $('g1').innerHTML = bar(22, h.Q, 'Heat supplied Q: ' + num(h.Q, 0) + ' J', '#9ca3af', max) + bar(60, h.dU, 'Rise of internal energy: ' + num(h.dU, 0) + ' J', '#2563eb', max) + bar(98, h.W, 'Work done by the gas: ' + num(h.W, 0) + ' J', '#dc2626', max);
+  $('cards1').innerHTML = card('Degrees of freedom f', `${m.t} + ${m.r} + 2&times;${m.v} = ${h.f}`) + card('C<sub>v</sub>', num(h.Cv / R, 1) + ' R = ' + num(h.Cv, 0)) + card('C<sub>p</sub>', num(h.Cp / R, 1) + ' R = ' + num(h.Cp, 0)) + card('&gamma; = C<sub>p</sub> / C<sub>v</sub>', num(h.gamma, 3)) + card('Heat Q', num(h.Q, 0) + ' J') + card('Rise of internal energy', num(h.dU, 0) + ' J') + card('Work by the gas', num(h.W, 0) + ' J');
+  $('n1').innerHTML = `${m.name}: <b>f = ${h.f}</b>, so C<sub>v</sub> = ${num(h.Cv / R, 1)} R. Warming <b>${mu} mol</b> by <b>${dT} K</b> at constant ${how === 'V' ? 'volume' : 'pressure'} needs <b>${num(h.Q, 0)} J</b>, of which <b>${num(h.dU, 0)} J</b> raises the internal energy and <b>${num(h.W, 0)} J</b> is work.`;
+}
+function draw2() {
+  const a = +$('nHe').value, b = +$('nH2').value, m = mixture(a, b);
+  $('nHeout').textContent = a + ' mol'; $('nH2out').textContent = b + ' mol';
+  const mx = mixture(4, 4).Cp;
+  $('g2').innerHTML = bar(22, m.Cv, 'C_v of the mixture: ' + num(m.Cv, 1) + ' J per K', '#2563eb', mx) + bar(66, m.Cp, 'C_p of the mixture: ' + num(m.Cp, 1) + ' J per K', '#dc2626', mx);
+  const g1 = 5 / 3, g2 = 7 / 5;
+  $('cards2').innerHTML = card('C<sub>v</sub> of the mixture', num(m.Cv / R, 2) + ' R') + card('C<sub>p</sub> of the mixture', num(m.Cp / R, 2) + ' R') + card('&gamma; of the mixture', num(m.gamma, 3)) + card('Mean f of the molecules', num(m.f, 2)) + card('Plain average of 5/3 and 7/5', num((g1 + g2) / 2, 3));
+  $('n2').innerHTML = `<b>${a} mol</b> of helium with <b>${b} mol</b> of hydrogen: C<sub>v</sub> = <b>${num(m.Cv / R, 2)} R</b>, C<sub>p</sub> = <b>${num(m.Cp / R, 2)} R</b>, so &gamma; = <b>${num(m.gamma, 3)}</b>. It is not the average of 5/3 and 7/5.`;
+}
+$('types').onclick = e => { const t = e.target.dataset && e.target.dataset.t; if (t) { type = t; draw1(); } };
+$('hows').onclick = e => { const t = e.target.dataset && e.target.dataset.h; if (t) { how = t; draw1(); } };
+const P1 = [['mono', 'V'], ['di', 'P'], ['divib', 'P']];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; type = P1[+i][0]; how = P1[+i][1]; draw1(); };
+const P2 = [[2, 1], [2, 2], [1, 4]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('nHe').value = P2[+i][0]; $('nH2').value = P2[+i][1]; draw2(); };
+for (const id of ['mu', 'dT']) $(id).oninput = draw1;
+for (const id of ['nHe', 'nH2']) $(id).oninput = draw2;
+$('checks').innerHTML = [
+  'The heat capacities were compared with a step-by-step run (tests/freedom-heat.test.js): the internal energy was built up by giving each degree of freedom k T / 2 per molecule and warming in 1 K steps; the heat at constant pressure was found by adding the work P dV of each step from the gas law. The values of C<sub>v</sub>, C<sub>p</sub>, &gamma; and the mixture agree within 0.1 %.',
+  'Hand case: 2 mol of a rigid two-atom gas warmed by 50 K at constant pressure take 2800 J, of which 2000 J raises the internal energy and 800 J is work. 2 mol of helium with 1 mol of hydrogen have C<sub>v</sub> = 5.5 R, C<sub>p</sub> = 8.5 R and &gamma; = 17/11.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

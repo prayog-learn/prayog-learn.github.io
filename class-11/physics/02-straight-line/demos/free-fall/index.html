@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free fall: up, down and the landing</title>
+  <meta name="description" content="Throw a ball straight up, or drop it from a roof, and see its height, speed, time of flight and landing speed with g = 10 m/s squared.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/02-straight-line/">Chapter 2: Motion in a Straight Line</a></div>
+  <h1>Free fall: up, down and the landing</h1>
+  <p class="lede">A body moving only under gravity has the constant acceleration g downward, about 10 m/s². Going up it slows down, at the top it stops for a moment, and coming down it speeds up. The equations of constant acceleration describe the whole flight.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Thrown up from the ground</b><span>Pick the speed and the time. See the height, the speed and the top of the flight.</span></div>
+    <div class="step"><b>2. Thrown from a roof</b><span>The ball lands lower than it started. See the time of flight and the landing speed.</span></div>
+  </div>
+
+  <h2>1. A ball thrown straight up from the ground</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Speed thrown up</span> <input type="range" id="fu" min="5" max="40" step="5" value="20" aria-label="Speed thrown up"><output id="fuout"></output></label>
+      <label><span>Time</span> <input type="range" id="ft" min="0" max="32" step="1" value="0" aria-label="Time"><output id="ftout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (20 m/s, t = 0)</button><button type="button" id="pr1b" data-i="1">At the top</button><button type="button" id="pr1c" data-i="2">Back at the ground</button><button type="button" id="pr1d" data-i="3">Thrown at 30 m/s, t = 1 s</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 140" role="img" aria-label="Height of the ball against time, with the ball marked at the chosen time"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">g = 10 m/s² and air is ignored. Going up and coming down take the same time, and the ball comes back to the ground at the speed it left.</p>
+  </div>
+
+  <h2>2. A ball thrown from a roof</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Roof height</span> <input type="range" id="rh" min="0" max="60" step="5" value="20" aria-label="Roof height"><output id="rhout"></output></label>
+      <label><span>Speed thrown up</span> <input type="range" id="ru" min="0" max="30" step="5" value="10" aria-label="Speed thrown up"><output id="ruout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (20 m, 10 m/s up)</button><button type="button" id="pr2b" data-i="1">Dropped from the roof</button><button type="button" id="pr2c" data-i="2">Thrown up faster</button><button type="button" id="pr2d" data-i="3">Higher roof</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 140" role="img" aria-label="Height above the ground against time for a ball thrown from a roof"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The landing speed is √(u² + 2gH). It does not depend on whether the ball was thrown up or down at the same speed.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">g = 10 m/s², no air resistance, a ball treated as a point. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const G = 10;
+const height = (h0, u, t) => h0 + u * t - 0.5 * G * t * t;
+const speed = (u, t) => u - G * t;                 // positive = upward
+const maxHeight = (h0, u) => h0 + u * u / (2 * G);
+const landTime = (h0, u) => (u + Math.sqrt(u * u + 2 * G * h0)) / G;
+const landSpeed = (h0, u) => Math.sqrt(u * u + 2 * G * h0);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const curve = (f, tmax, hmax, w, h) => { let pts = ''; for (let i = 0; i <= 120; i++) { const t = tmax * i / 120, y = f(t); pts += (i ? ' ' : '') + (20 + t / tmax * w).toFixed(1) + ',' + (h - 14 - Math.max(0, y) / hmax * (h - 34)).toFixed(1); } return pts; };
+
+const CT1 = ["fu","ft"];
+const PR1 = [[20,0],[20,8],[20,16],[30,4]];
+const FM1 = [v => v + ' m/s', v => num(v * 0.25, 2) + ' s'];
+const calc1 = v => { const u = v.fu, t = v.ft * 0.25; return { u, t, y: height(0, u, t), w: speed(u, t), top: maxHeight(0, u), tup: u / G, ttot: 2 * u / G }; };
+const cards1 = (r) => [['Height', r.t > r.ttot ? 'on the ground' : num(r.y, 1) + ' m'], ['Velocity (up is +)', r.t > r.ttot ? '\u2014' : num(r.w, 1) + ' m/s'], ['Highest point', num(r.top, 1) + ' m'], ['Time to the top', num(r.tup, 1) + ' s'], ['Time in the air', num(r.ttot, 1) + ' s'], ['Speed on landing', num(r.u, 0) + ' m/s']];
+const narr1 = (r) => r.t > r.ttot ? `The ball is back on the ground after <b>${num(r.ttot, 1)} s</b>. It lands with the same speed <b>${num(r.u, 0)} m/s</b> that it left with.` : `Thrown up at <b>${num(r.u, 0)} m/s</b>, after <b>${num(r.t, 2)} s</b> the ball is <b>${num(r.y, 1)} m</b> high, moving <b>${num(Math.abs(r.w), 1)} m/s ${r.w > 0 ? 'upward' : r.w < 0 ? 'downward' : '(for a moment at rest)'}</b>. The top is <b>${num(r.top, 1)} m</b>, after ${num(r.tup, 1)} s.`;
+const draw1svg = (r) => { const tmax = 8.2, hm = 80; const pts = curve(t => height(0, r.u, t), r.ttot, hm, 280, 140); const x = 20 + Math.min(r.t, r.ttot) / r.ttot * 280, y = 126 - Math.max(0, r.y) / hm * 106; return `<line x1="20" y1="126" x2="300" y2="126" stroke="#d1d5db"/><polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#f97316"/><text class="ts" x="20" y="12">height (up to 80 m); time from 0 to the landing</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["rh","ru"];
+const PR2 = [[20,10],[20,0],[20,20],[60,10]];
+const FM2 = [v => v + ' m', v => v + ' m/s'];
+const calc2 = v => { const h0 = v.rh, u = v.ru; return { h0, u, tl: landTime(h0, u), vl: landSpeed(h0, u), top: maxHeight(h0, u) }; };
+const cards2 = (r) => [['Time to land', num(r.tl, 2) + ' s'], ['Speed on landing', num(r.vl, 1) + ' m/s'], ['Highest point above the ground', num(r.top, 1) + ' m'], ['Compared with the throw speed', num(r.vl - r.u, 1) + ' m/s faster']];
+const narr2 = (r) => r.u === 0 ? `Dropped from a roof <b>${num(r.h0, 0)} m</b> high, the ball lands after <b>${num(r.tl, 2)} s</b> at <b>${num(r.vl, 1)} m/s</b>. It started from rest, so its speed grows by 10 m/s every second.` : `From a roof <b>${num(r.h0, 0)} m</b> high, thrown up at <b>${num(r.u, 0)} m/s</b>, the ball reaches <b>${num(r.top, 1)} m</b>, and lands after <b>${num(r.tl, 2)} s</b> at <b>${num(r.vl, 1)} m/s</b>. It passes the roof again, going down, at the speed it was thrown, then gains speed over the last ${num(r.h0, 0)} m.`;
+const draw2svg = (r) => { const hm = Math.max(40, r.top * 1.1); const pts = curve(t => height(r.h0, r.u, t), r.tl, hm, 280, 140); return `<line x1="20" y1="126" x2="300" y2="126" stroke="#d1d5db"/><polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2"/><text class="ts" x="20" y="12">height above the ground, time from the throw to the landing (${num(r.tl, 2)} s)</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The flight was compared with a small-step run (tests/free-fall.test.js): velocity and height were stepped forward with a step of 0.1 ms until the ball reached the ground. The time of flight, the top and the landing speed agree with the model within 0.2 % for 60 random throws.","Hand case: 20 m/s from the ground reaches 20 m after 2 s and is back after 4 s."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

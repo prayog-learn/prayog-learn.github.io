@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pressure in a liquid and buoyancy</title>
+  <meta name="description" content="See how pressure grows with depth in different liquids, and how a block floats or sinks.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/09-fluids/">Chapter 9: Mechanical Properties of Fluids</a></div>
+  <h1>Pressure in a liquid and buoyancy</h1>
+  <p class="lede">The pressure in a liquid grows with depth: P = P₀ + ρ g h. A block in a liquid feels more pressure on its bottom than on its top, so there is an upward force, the buoyant force, equal to the weight of the liquid pushed aside. A block floats if it is less dense than the liquid.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Pressure and depth</b><span>Pick the liquid and the depth. Read the pressure.</span></div>
+    <div class="step"><b>2. Float or sink</b><span>Pick the density of a block. See how much of it is under the surface and the force you need to hold it.</span></div>
+  </div>
+
+  <h2>1. Pressure against depth</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Liquid</span> <input type="range" id="pl" min="0" max="3" step="1" value="1" aria-label="Liquid"><output id="plout"></output></label>
+      <label><span>Depth</span> <input type="range" id="pd" min="0" max="20" step="1" value="10" aria-label="Depth"><output id="pdout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (water, 10 m)</button><button type="button" id="pr1b" data-i="1">Oil at 10 m</button><button type="button" id="pr1c" data-i="2">Mercury at 10 m</button><button type="button" id="pr1d" data-i="3">Water at 20 m</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 130" role="img" aria-label="Pressure against depth as a straight line, with the chosen depth marked"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">g = 10 m/s² and P₀ = 101 kPa. Each 10 m of water adds about one atmosphere. Mercury is 13.6 times as dense, so 0.76 m of mercury is one atmosphere.</p>
+  </div>
+
+  <h2>2. Floating and sinking</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Liquid</span> <input type="range" id="bl" min="0" max="3" step="1" value="1" aria-label="Liquid"><output id="blout"></output></label>
+      <label><span>Density of the block</span> <input type="range" id="bd" min="1" max="20" step="1" value="6" aria-label="Density of the block"><output id="bdout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (block 600 in water)</button><button type="button" id="pr2b" data-i="1">Same density as water</button><button type="button" id="pr2c" data-i="2">Heavier block</button><button type="button" id="pr2d" data-i="3">Same block in mercury</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 130" role="img" aria-label="A cube floating or sunk in a liquid"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The block is a 10 cm cube (1 litre). The buoyant force is ρ g V of the part under the surface. A floating body displaces its own weight of liquid.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">A cube, g = 10 m/s², liquids that do not mix with the block, no air pressure change with height. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const G = 10, P0 = 101000;                             // pascal
+const LIQ = [800, 1000, 1260, 13600];                   // oil, water, glycerine, mercury
+const LIQ_NAMES = ['oil', 'water', 'glycerine', 'mercury'];
+const pressure = (rho, h) => P0 + rho * G * h;
+// a cube of side 0.1 m (volume 1 litre)
+const floatDepth = (rhoB, rhoL) => 0.1 * Math.min(1, rhoB / rhoL);          // depth of the bottom face below the surface when floating, or the whole side
+const buoyant = (rhoL, sub) => rhoL * G * 0.01 * sub;                        // sub is the submerged depth in metres: volume = 0.01 m^2 * sub
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["pl","pd"];
+const PR1 = [[1,10],[0,10],[3,10],[1,20]];
+const FM1 = [v => LIQ_NAMES[v], v => v + ' m'];
+const calc1 = v => { const rho = LIQ[v.pl], d = v.pd; return { name: LIQ_NAMES[v.pl], rho, d, P: pressure(rho, d), gauge: rho * G * d }; };
+const cards1 = (r) => [['Total pressure P\u2080 + \u03c1 g h', num(r.P / 1000, 1) + ' kPa'], ['Gauge pressure \u03c1 g h', num(r.gauge / 1000, 1) + ' kPa'], ['In atmospheres', num(r.P / 101000, 2)], ['Density', r.rho + ' kg/m\u00b3']];
+const narr1 = (r) => `At <b>${r.d} m</b> in ${r.name} (<b>${r.rho} kg/m\u00b3</b>) the liquid adds <b>${num(r.gauge / 1000, 1)} kPa</b> to the air pressure of 101 kPa: the total is <b>${num(r.P / 1000, 1)} kPa</b>, ${num(r.P / 101000, 2)} atmospheres. The pressure depends on the depth and the density, not on the shape of the container.`;
+const draw1svg = (r) => { const X = P => 30 + (P - 101000) / (13600 * 10 * 20 * 1) * 260, W = 270; const xs = P => 30 + Math.min(1, (P - 101000) / 400000) * W; const pts = [0, 20].map(d => `${xs(pressure(r.rho, d)).toFixed(1)},${(20 + d / 20 * 90).toFixed(1)}`).join(' '); return `<line x1="30" y1="20" x2="30" y2="110" stroke="#d1d5db"/><polyline points="${xs(101000).toFixed(1)},20 ${pts.split(' ')[1]}" fill="none" stroke="#2563eb" stroke-width="2.5"/><circle cx="${xs(r.P).toFixed(1)}" cy="${(20 + r.d / 20 * 90).toFixed(1)}" r="5" fill="#f97316"/><text class="ts" x="30" y="10">depth 0 to 20 m (down); pressure to the right</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["bl","bd"];
+const PR2 = [[1,6],[1,10],[1,16],[3,16]];
+const FM2 = [v => LIQ_NAMES[v], v => v * 100 + ' kg/m\u00b3'];
+const calc2 = v => { const rl = LIQ[v.bl], rb = v.bd * 100, sub = floatDepth(rb, rl), W = rb * G * 0.001, B = buoyant(rl, sub); return { name: LIQ_NAMES[v.bl], rl, rb, floats: rb <= rl, frac: sub / 0.1, W, B, hold: (rb > rl ? (rb - rl) * G * 0.001 : 0) }; };
+const cards2 = (r) => [['Weight of the block', num(r.W, 1) + ' N'], ['Buoyant force when in', num(r.B, 1) + ' N'], ['Part under the surface', num(r.frac * 100, 0) + ' %'], ['Force to hold it just under', r.floats ? num(r.rl * G * 0.001 - r.W, 1) + ' N downward' : num(r.hold, 1) + ' N upward (it is heavier)'], ['Density ratio block / liquid', num(r.rb / r.rl, 2)]];
+const narr2 = (r) => r.rb === r.rl ? `The block has the <b>same density</b> as ${r.name} (<b>${r.rl} kg/m\u00b3</b>). It floats at any depth, just under the surface: the buoyant force, <b>${num(r.B, 1)} N</b>, equals its weight.` : r.floats ? `The block (<b>${r.rb} kg/m\u00b3</b>) is lighter than ${r.name} (<b>${r.rl}</b>), so it floats with <b>${num(r.frac * 100, 0)} %</b> under the surface. The buoyant force equals its weight, <b>${num(r.W, 1)} N</b>.` : `The block (<b>${r.rb} kg/m\u00b3</b>) is denser than ${r.name} (<b>${r.rl}</b>), so it <b>sinks</b>. The buoyant force, <b>${num(r.B, 1)} N</b>, is less than its weight, <b>${num(r.W, 1)} N</b>, so it feels <b>${num(r.hold, 1)} N</b> less when hung in the liquid.`;
+const draw2svg = (r) => { const top = 60 - r.frac * 0 ; const y0 = 56; const sub = r.frac * 40; const by = y0 - (40 - sub) + (r.floats ? 0 : 0); const yTop = r.floats ? y0 - (40 - sub) : 70; return `<rect x="30" y="${y0}" width="260" height="70" fill="#93c5fd" fill-opacity=".5"/><line x1="30" y1="${y0}" x2="290" y2="${y0}" stroke="#2563eb" stroke-width="2"/><rect x="140" y="${yTop}" width="40" height="40" fill="#f59e0b" fill-opacity=".85" stroke="#92400e"/><text class="ts" x="30" y="12">${r.floats ? 'floating: ' + num(r.frac * 100, 0) + ' % under the surface' : 'sunk to the bottom (all under the surface)'}</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The floating depth was found by a separate method (tests/pressure-buoyancy.test.js): the pressure on the bottom and the top of the block was added over the faces and the net upward force was set equal to the weight, searching for the depth by bisection. The depth agrees with the model to 1 part in 10⁶ for 100 random blocks and liquids, and the pressure on a face grows in a straight line with depth.","Hand case: a block of 600 kg/m³ floats in water with 60 % under the surface; 10 m of water adds 100 kPa."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

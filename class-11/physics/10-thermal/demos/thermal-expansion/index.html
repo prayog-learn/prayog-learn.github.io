@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thermal expansion</title>
+  <meta name="description" content="See how much a rod grows when it is heated, how big a gap a bridge needs, and how large the force is if the rod cannot expand.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/10-thermal/">Chapter 10: Thermal Properties of Matter</a></div>
+  <h1>Thermal expansion</h1>
+  <p class="lede">Most solids expand when heated. A rod of length L grows by ΔL = α L ΔT, where α is the coefficient of linear expansion of the material. If the rod is held so that it cannot expand, it presses on its supports with a large force: F = Y A α ΔT.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. A rod grows</b><span>Choose the material, the length and the rise of temperature. See the extra length.</span></div>
+    <div class="step"><b>2. A rod that cannot grow</b><span>Clamped between two walls, a heated rod pushes on them. How hard?</span></div>
+  </div>
+
+  <h2>1. How much does it grow?</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Material</span> <input type="range" id="xm" min="0" max="3" step="1" value="2" aria-label="Material"><output id="xmout"></output></label>
+      <label><span>Length</span> <input type="range" id="xl" min="1" max="10" step="1" value="5" aria-label="Length"><output id="xlout"></output></label>
+      <label><span>Rise of temperature</span> <input type="range" id="xt" min="1" max="10" step="1" value="5" aria-label="Rise of temperature"><output id="xtout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (steel, 50 m, 50 K)</button><button type="button" id="pr1b" data-i="1">Aluminium</button><button type="button" id="pr1c" data-i="2">Invar</button><button type="button" id="pr1d" data-i="3">Double the length</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 100" role="img" aria-label="A rod before and after heating with its extra length"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The values of α are round figures at room temperature. A rise of 1 K is the same as 1 °C.</p>
+  </div>
+
+  <h2>2. A rod that cannot expand</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Material</span> <input type="range" id="km" min="0" max="3" step="1" value="2" aria-label="Material"><output id="kmout"></output></label>
+      <label><span>Rise of temperature</span> <input type="range" id="kt" min="1" max="10" step="1" value="5" aria-label="Rise of temperature"><output id="ktout"></output></label>
+      <label><span>Cross-section</span> <input type="range" id="ka" min="1" max="10" step="1" value="2" aria-label="Cross-section"><output id="kaout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (steel, 50 K, 2 cm²)</button><button type="button" id="pr2b" data-i="1">Aluminium</button><button type="button" id="pr2c" data-i="2">Twice the temperature rise</button><button type="button" id="pr2d" data-i="3">Thicker rod</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 90" role="img" aria-label="A rod pressed between two walls"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The rod does not change length, so the strain from the squeeze is equal and opposite to the thermal strain α ΔT. The force does not depend on the length of the rod. This is why rails and bridges are left free to slide.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Linear expansion with a constant α, rods that stay elastic. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const MATS = [['aluminium', 23e-6, 70e9], ['copper', 17e-6, 120e9], ['steel', 12e-6, 200e9], ['invar', 1.2e-6, 140e9]];
+const growth = (alpha, L, dT) => alpha * L * dT;
+const clampForce = (Y, A, alpha, dT) => Y * A * alpha * dT;
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["xm","xl","xt"];
+const PR1 = [[2,5,5],[0,5,5],[3,5,5],[2,10,5]];
+const FM1 = [v => MATS[v][0], v => v * 10 + ' m', v => v * 10 + ' K'];
+const calc1 = v => { const m = MATS[v.xm], L = v.xl * 10, dT = v.xt * 10, dL = growth(m[1], L, dT); return { n: m[0], alpha: m[1], L, dT, dL, frac: dL / L }; };
+const cards1 = (r) => [['Extra length \u0394L = \u03b1 L \u0394T', num(r.dL * 1000, 1) + ' mm'], ['\u03b1', num(r.alpha * 1e6, 1) + ' \u00d7 10\u207b\u2076 per K'], ['Fractional change \u0394L / L', num(r.frac * 1e6, 0) + ' parts in a million'], ['Gap needed per 10 m of length', num(r.alpha * 10 * r.dT * 1000, 2) + ' mm']];
+const narr1 = (r) => `A <b>${r.L} m</b> ${r.n} rod heated by <b>${r.dT} K</b> grows by <b>${num(r.dL * 1000, 1)} mm</b>. That is only <b>${num(r.frac * 1e6, 0)}</b> parts in a million, but over a bridge or a rail it is large enough to need expansion gaps.`;
+const draw1svg = (r) => { const grow = Math.min(120, r.dL * 1000 * 1.2); return `<rect x="30" y="20" width="160" height="14" fill="#9ca3af"/><rect x="30" y="54" width="${(160 + grow).toFixed(1)}" height="14" fill="#f97316"/><text class="ts" x="30" y="16">cold</text><text class="ts" x="30" y="50">hot (extra ${num(r.dL * 1000, 1)} mm, drawn larger)</text><text class="ts" x="30" y="90">the extra length is drawn 1.2 px per mm and cut off at 120 px</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["km","kt","ka"];
+const PR2 = [[2,5,2],[0,5,2],[2,10,2],[2,5,8]];
+const FM2 = [v => MATS[v][0], v => v * 10 + ' K', v => v + ' cm\u00b2'];
+const calc2 = v => { const m = MATS[v.km], dT = v.kt * 10, A = v.ka * 1e-4, F = clampForce(m[2], A, m[1], dT); return { n: m[0], alpha: m[1], Y: m[2], dT, A, F, stress: m[2] * m[1] * dT }; };
+const cards2 = (r) => [['Stress Y \u03b1 \u0394T', num(r.stress / 1e6, 1) + ' MPa'], ['Force on each wall', num(r.F / 1000, 1) + ' kN'], ['Equal to the weight of', num(r.F / 10000, 1) + ' tonnes'], ['Young\u2019s modulus', num(r.Y / 1e9, 0) + ' GPa']];
+const narr2 = (r) => `Held between two walls, the ${r.n} rod (<b>${num(r.A * 1e4, 0)} cm\u00b2</b>) heated by <b>${r.dT} K</b> would have to be squeezed back to its length. The stress is <b>${num(r.stress / 1e6, 1)} MPa</b> and each wall is pushed with <b>${num(r.F / 1000, 1)} kN</b>, the weight of <b>${num(r.F / 10000, 1)} tonnes</b>.`;
+const draw2svg = (r) => `<rect x="20" y="20" width="10" height="50" fill="#374151"/><rect x="290" y="20" width="10" height="50" fill="#374151"/><rect x="30" y="38" width="260" height="14" fill="#f97316"/><text class="ts" x="30" y="85">force on each wall: ${num(r.F / 1000, 1)} kN</text>`;
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The growth was compared with a step-by-step heating (tests/thermal-expansion.test.js): the rod’s length was multiplied by (1 + α × 0.01 K) for each 0.01 K of heating, which adds up the small growths on the rod as it gets longer. The result agrees with α L ΔT within 0.1 % for 100 random rods. The clamp force was found by compressing the grown rod back to its original length with a spring of stiffness Y A / L and agrees within 0.1 %.","Hand case: a 50 m steel rod heated by 50 K grows 30 mm; a 2 cm² steel rod held between walls and heated by 50 K pushes with 24 kN."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

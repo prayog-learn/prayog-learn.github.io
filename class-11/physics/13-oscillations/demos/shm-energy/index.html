@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Energy swapping in SHM</title>
+  <meta name="description" content="Watch the kinetic and the potential energy of a mass on a spring change places as it oscillates, while the total stays the same. Then see how the total depends on the amplitude and the spring constant.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/13-oscillations/">Chapter 13: Oscillations</a></div>
+  <h1>Energy swapping in SHM</h1>
+  <p class="lede">A mass on a spring keeps the same total energy as it swings. At the ends it is all stored in the spring. At the middle it is all in the motion. In between the energy is shared, and the two shares always add up to the same total.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Along the swing</b><span>Move the mass to any position. See the kinetic and potential energy, and the parabola of the potential energy.</span></div>
+    <div class="step"><b>2. Bigger swing, stiffer spring</b><span>Change the amplitude and the spring constant and see the total energy and the greatest speed.</span></div>
+  </div>
+
+  <h2>1. Where is the energy?</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Position x</span> <input type="range" id="xp" min="-100" max="100" step="1" value="100" aria-label="Position as a percent of the amplitude"><output id="xpout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">At the end</button><button type="button" id="pr1b" data-i="1">At the middle</button><button type="button" id="pr1c" data-i="2">Where K = U</button><button type="button" id="pr1d" data-i="3">Half the amplitude</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 170" role="img" aria-label="Potential energy parabola with the total energy line and the position of the mass"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">A 0.5 kg mass on a spring of 200 N/m, amplitude 10 cm. U = &frac12; k x&sup2;, K = &frac12; k (A&sup2; &minus; x&sup2;), E = &frac12; k A&sup2; = 1.0 J. The blue bar is K, the red bar is U.</p>
+  </div>
+
+  <h2>2. How the total depends on the swing and the spring</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Amplitude A</span> <input type="range" id="aa" min="1" max="4" step="1" value="2" aria-label="Amplitude in units of 5 centimetres"><output id="aaout"></output></label>
+      <label><span>Spring constant k</span> <input type="range" id="kk" min="1" max="4" step="1" value="2" aria-label="Spring constant in units of 100 newtons per metre"><output id="kkout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (10 cm, 200 N/m)</button><button type="button" id="pr2b" data-i="1">Double the amplitude</button><button type="button" id="pr2c" data-i="2">Double the stiffness</button><button type="button" id="pr2d" data-i="3">Double both</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 100" role="img" aria-label="Bars of the total energy and the greatest speed compared with the start"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The mass is 0.5 kg. E = &frac12; k A&sup2;, so E goes as A&sup2; and as k. The greatest speed is found from &frac12; m v&sup2; = E.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: a perfect spring and no friction. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const MASS = 0.5;
+function energies(k, A, f) { const x = f * A, U = 0.5 * k * x * x, E = 0.5 * k * A * A, K = E - U; return { x, U, K, E, v: Math.sqrt(2 * K / MASS) }; }
+const totalE = (k, A) => 0.5 * k * A * A;
+const vMax = (k, A) => Math.sqrt(2 * totalE(k, A) / MASS);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const K0 = 200, A0 = 0.1, E0 = totalE(K0, A0), V0 = vMax(K0, A0);
+function draw1() {
+  const f = +$('xp').value / 100, e = energies(K0, A0, f);
+  $('xpout').textContent = num(e.x * 100, 0) + ' cm';
+  const x0 = 20, x1 = 300, y0 = 150, y1 = 20, X = u => x0 + (u + 1) / 2 * (x1 - x0), Y = en => y0 - en / E0 * (y0 - y1);
+  let pts = ''; for (let i = -50; i <= 50; i++) { const u = i / 50; pts += (i > -50 ? ' ' : '') + X(u).toFixed(1) + ',' + Y(E0 * u * u).toFixed(1); }
+  $('g1').innerHTML = `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#9ca3af"/><line x1="${X(0)}" y1="${y0 + 4}" x2="${X(0)}" y2="${y1}" stroke="#e5e7eb"/><line x1="${x0}" y1="${Y(E0)}" x2="${x1}" y2="${Y(E0)}" stroke="#6b7280" stroke-dasharray="5 3"/><polyline points="${pts}" fill="none" stroke="#dc2626" stroke-width="2"/><line x1="${X(f).toFixed(1)}" y1="${Y(e.U).toFixed(1)}" x2="${X(f).toFixed(1)}" y2="${Y(E0).toFixed(1)}" stroke="#2563eb" stroke-width="5"/><circle cx="${X(f).toFixed(1)}" cy="${Y(e.U).toFixed(1)}" r="5" fill="#dc2626"/><text class="ts" x="${x0}" y="14">dashed: total E; red curve: U; blue bar: K</text><text class="ts" x="${X(-1) - 2}" y="164">&minus;A</text><text class="ts" x="${X(0) - 3}" y="164">0</text><text class="ts" x="${X(1) - 6}" y="164">+A</text>`;
+  $('cards1').innerHTML = card('Position x', num(e.x * 100, 1) + ' cm') + card('Potential energy U', num(e.U, 3) + ' J') + card('Kinetic energy K', num(e.K, 3) + ' J') + card('Total E = K + U', num(e.U + e.K, 3) + ' J') + card('Speed', num(e.v, 2) + ' m/s');
+  $('n1').innerHTML = `At <b>x = ${num(e.x * 100, 1)} cm</b> the spring holds <b>${num(e.U, 3)} J</b> and the motion holds <b>${num(e.K, 3)} J</b>. The total is always <b>${num(E0, 3)} J</b>.`;
+}
+function draw2() {
+  const A = +$('aa').value * 0.05, k = +$('kk').value * 100, E = totalE(k, A), v = vMax(k, A);
+  $('aaout').textContent = num(A * 100, 0) + ' cm'; $('kkout').textContent = k + ' N/m';
+  const mx = totalE(400, 0.2), bar = (y, w, lab, col) => `<text class="ts" x="14" y="${y - 3}">${lab}</text><rect x="14" y="${y}" width="${Math.max(1, w * 290).toFixed(1)}" height="14" fill="${col}"/>`;
+  $('g2').innerHTML = bar(22, E / mx, 'Total energy: ' + num(E, 2) + ' J', '#2563eb') + bar(66, v / vMax(400, 0.2), 'Greatest speed: ' + num(v, 2) + ' m/s', '#16a34a');
+  $('cards2').innerHTML = card('Total energy', num(E, 2) + ' J') + card('Compared with the start', num(E / E0, 2) + ' times') + card('Greatest speed', num(v, 2) + ' m/s') + card('Speed compared with the start', num(v / V0, 2) + ' times');
+  $('n2').innerHTML = `Amplitude <b>${num(A * 100, 0)} cm</b> and <b>${k} N/m</b>: the total energy is <b>${num(E, 2)} J</b>, which is <b>${num(E / E0, 2)} times</b> the start. The greatest speed is <b>${num(v, 2)} m/s</b>.`;
+}
+const P1 = [100, 0, 71, 50];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('xp').value = P1[+i]; draw1(); };
+const P2 = [[2, 2], [4, 2], [2, 4], [4, 4]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('aa').value = P2[+i][0]; $('kk').value = P2[+i][1]; draw2(); };
+$('xp').oninput = draw1; $('aa').oninput = draw2; $('kk').oninput = draw2;
+$('checks').innerHTML = [
+  'The energies were compared with a step-by-step run (tests/shm-energy.test.js): a 0.5 kg mass was moved by velocity-Verlet steps and K = &frac12; m v&sup2; and U = &frac12; k x&sup2; were added up at every step. K + U stays constant within 0.01 %; the average of K and of U over a period is E / 2; K goes through two peaks in each period; and K = U at x = A / &radic;2.',
+  'Hand case: 0.5 kg on 200 N/m with an amplitude of 10 cm has E = 1.0 J; at x = 6 cm, U = 0.36 J and K = 0.64 J. Doubling the amplitude makes E four times larger; doubling k makes it twice as large.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

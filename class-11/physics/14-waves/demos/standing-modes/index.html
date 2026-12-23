@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standing waves: strings and pipes</title>
+  <meta name="description" content="See the harmonics of a string fixed at both ends and of open and closed air pipes: where the nodes and antinodes are, and how the frequency depends on the length.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/14-waves/">Chapter 14: Waves</a></div>
+  <h1>Standing waves: strings and pipes</h1>
+  <p class="lede">A string fixed at both ends, and an air pipe open or closed at its ends, can only vibrate in certain patterns. Each pattern is a harmonic, with nodes where nothing moves and antinodes where the motion is greatest.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. A string fixed at both ends</b><span>Pick the harmonic and the length. See the nodes, the antinodes and the frequency.</span></div>
+    <div class="step"><b>2. Open and closed pipes</b><span>Compare a pipe open at both ends with one closed at one end. See which harmonics each has.</span></div>
+  </div>
+
+  <h2>1. A string fixed at both ends</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Harmonic n</span> <input type="range" id="sn" min="1" max="6" step="1" value="1" aria-label="Harmonic number"><output id="snout"></output></label>
+      <label><span>Length L</span> <input type="range" id="sl" min="2" max="6" step="1" value="4" aria-label="Length in units of 20 centimetres"><output id="slout"></output></label>
+      <label><span>Time in the cycle</span> <input type="range" id="st" min="0" max="12" step="1" value="0" aria-label="Time in twelfths of a period"><output id="stout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Fundamental (80 cm)</button><button type="button" id="pr1b" data-i="1">Third harmonic</button><button type="button" id="pr1c" data-i="2">Half the length</button><button type="button" id="pr1d" data-i="3">Sixth harmonic</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 120" role="img" aria-label="A string vibrating in a standing wave, with the largest shape drawn faintly"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The speed of a wave on the string is 160 m/s. The frequency of the nth harmonic is n v / 2L.</p>
+  </div>
+
+  <h2>2. Open and closed pipes</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl sel">The pipe: <span id="kinds"><button type="button" id="kOpen" data-k="open" aria-pressed="true">Open at both ends</button><button type="button" id="kClosed" data-k="closed" aria-pressed="false">Closed at one end</button></span></div>
+    <div class="ctl">
+      <label><span>Mode number m</span> <input type="range" id="pm" min="1" max="4" step="1" value="1" aria-label="Mode number, first to fourth mode"><output id="pmout"></output></label>
+      <label><span>Length L</span> <input type="range" id="pl" min="1" max="5" step="1" value="2" aria-label="Length in units of 0.425 metre"><output id="plout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Open, fundamental</button><button type="button" id="pr2b" data-i="1">Closed, fundamental</button><button type="button" id="pr2c" data-i="2">Closed, second mode</button><button type="button" id="pr2d" data-i="3">Open, second mode</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 110" role="img" aria-label="The amplitude of the air motion along a pipe, with the nodes and antinodes"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">Speed of sound 340 m/s. The picture shows how far the air moves at each place along the pipe (its displacement). Closed pipe: only odd harmonics, &nu; = n v / 4L with n = 1, 3, 5, &hellip;.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: a perfect string and a pipe with no end correction (a real open end acts as if the pipe were a little longer). Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+function stringMode(L, v, n) { return { nu: n * v / (2 * L), lam: 2 * L / n, nodes: n + 1, antinodes: n, nodeGap: L / n }; }
+const stringShape = (x, L, n) => Math.sin(n * Math.PI * x / L);
+function pipeMode(kind, L, v, m) {
+  const n = kind === 'open' ? m : 2 * m - 1, lam = kind === 'open' ? 2 * L / n : 4 * L / n;
+  return { n, lam, nu: v / lam };
+}
+// displacement amplitude along the pipe, x measured from the left end: open at both ends; or open at x = 0 and closed at x = L
+function pipeShape(kind, x, L, m) { return kind === 'open' ? Math.abs(Math.cos(m * Math.PI * x / L)) : Math.abs(Math.cos((2 * m - 1) * Math.PI * x / (2 * L))); }
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'];
+let kind = 'open';
+function draw1() {
+  const n = +$('sn').value, L = +$('sl').value * 0.2, v = 160, s = stringMode(L, v, n), ph = +$('st').value / 12;
+  $('snout').textContent = n; $('slout').textContent = num(L * 100, 0) + ' cm'; $('stout').textContent = num(ph, 2) + ' T';
+  const X = x => 10 + x / L * 300, Y = y => 60 - y * 45;
+  let up = '', dn = '', cur = '';
+  for (let i = 0; i <= 200; i++) { const x = i / 200 * L, a = stringShape(x, L, n); up += (i ? ' ' : '') + X(x).toFixed(1) + ',' + Y(a).toFixed(1); dn += (i ? ' ' : '') + X(x).toFixed(1) + ',' + Y(-a).toFixed(1); cur += (i ? ' ' : '') + X(x).toFixed(1) + ',' + Y(a * Math.cos(2 * Math.PI * ph)).toFixed(1); }
+  let nodes = ''; for (let j = 0; j <= n; j++) nodes += `<circle cx="${X(j * L / n).toFixed(1)}" cy="60" r="4" fill="#dc2626"/>`;
+  $('g1').innerHTML = `<line x1="10" y1="60" x2="310" y2="60" stroke="#e5e7eb"/><polyline points="${up}" fill="none" stroke="#9ca3af" stroke-dasharray="3 3"/><polyline points="${dn}" fill="none" stroke="#9ca3af" stroke-dasharray="3 3"/><polyline points="${cur}" fill="none" stroke="#2563eb" stroke-width="2.5"/>${nodes}<text class="ts" x="10" y="112">red dots: nodes; dashed: the largest shape</text>`;
+  $('cards1').innerHTML = card('Frequency \u03bd = n v / 2L', num(s.nu, 1) + ' Hz') + card('Wavelength 2L / n', num(s.lam * 100, 1) + ' cm') + card('Nodes (with the two ends)', s.nodes) + card('Antinodes (loops)', s.antinodes) + card('Distance between nodes', num(s.nodeGap * 100, 1) + ' cm');
+  $('n1').innerHTML = `A string <b>${num(L * 100, 0)} cm</b> long in its <b>${ORD[n - 1]} harmonic</b> has <b>${s.antinodes} loop${n > 1 ? 's' : ''}</b> and <b>${s.nodes} nodes</b>. Its frequency is <b>${num(s.nu, 1)} Hz</b>.`;
+}
+function draw2() {
+  const m = +$('pm').value, L = +$('pl').value * 0.425, v = 340, p = pipeMode(kind, L, v, m);
+  $('pmout').textContent = ORD[m - 1] + ' mode'; $('plout').textContent = num(L, 3) + ' m';
+  for (const b of document.querySelectorAll('#kinds button')) b.setAttribute('aria-pressed', String(b.dataset.k === kind));
+  const X = x => 20 + x / L * 280, Y = y => 55 - y * 38;
+  let up = '', dn = ''; for (let i = 0; i <= 200; i++) { const x = i / 200 * L, a = pipeShape(kind, x, L, m); up += (i ? ' ' : '') + X(x).toFixed(1) + ',' + Y(a).toFixed(1); dn += (i ? ' ' : '') + X(x).toFixed(1) + ',' + Y(-a).toFixed(1); }
+  const right = kind === 'closed' ? `<line x1="300" y1="12" x2="300" y2="98" stroke="#111827" stroke-width="4"/>` : '';
+  const dash = kind === 'closed' ? '' : `<line x1="300" y1="12" x2="300" y2="98" stroke="#d1d5db" stroke-dasharray="3 3"/>`;
+  $('g2').innerHTML = `<line x1="20" y1="12" x2="300" y2="12" stroke="#6b7280" stroke-width="2"/><line x1="20" y1="98" x2="300" y2="98" stroke="#6b7280" stroke-width="2"/>${right}${dash}<line x1="20" y1="55" x2="300" y2="55" stroke="#e5e7eb"/><polygon points="${up} ${dn.split(' ').reverse().join(' ')}" fill="#2563eb" fill-opacity=".18" stroke="#2563eb"/><text class="ts" x="20" y="108">open end at the left${kind === 'closed' ? ', closed end (node) at the right' : ' and at the right'}</text>`;
+  const list = []; for (let j = 1; j <= 3; j++) list.push(num(pipeMode(kind, L, v, j).nu, 0)); 
+  $('cards2').innerHTML = card('Harmonic number n', p.n) + card('Frequency', num(p.nu, 1) + ' Hz') + card('Wavelength', num(p.lam, 3) + ' m') + card('Length in wavelengths', num(L / p.lam, 2)) + card('First three modes (Hz)', list.join(', '));
+  $('n2').innerHTML = `A pipe <b>${num(L, 3)} m</b> long, ${kind === 'open' ? 'open at both ends' : 'closed at one end'}, in its <b>${ORD[m - 1]} mode</b> is the <b>harmonic number ${p.n}</b>, with the frequency <b>${num(p.nu, 1)} Hz</b>. ${kind === 'closed' ? 'Only odd harmonics are possible.' : 'All harmonics are possible.'}`;
+}
+$('kinds').onclick = e => { const t = e.target.dataset && e.target.dataset.k; if (t) { kind = t; draw2(); } };
+const P1 = [[1, 4, 0], [3, 4, 0], [1, 2, 0], [6, 4, 0]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('sn').value = P1[+i][0]; $('sl').value = P1[+i][1]; $('st').value = P1[+i][2]; draw1(); };
+const P2 = [['open', 1, 2], ['closed', 1, 2], ['closed', 2, 2], ['open', 2, 2]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; kind = P2[+i][0]; $('pm').value = P2[+i][1]; $('pl').value = P2[+i][2]; draw2(); };
+['sn', 'sl', 'st'].forEach(id => { $(id).oninput = draw1; }); ['pm', 'pl'].forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = [
+  'The frequencies were compared with a step-by-step solution of the wave equation (tests/standing-modes.test.js). The string was started in the shape of the model\u2019s nth harmonic with both ends fixed, and the time for the middle of a loop to first pass through zero gave a quarter of the period. For pipes, the open end was given zero pressure change and the closed end zero displacement. The measured frequencies agree with the model within 1 % for 6 harmonics of 3 strings and for 4 modes of open and closed pipes of 3 lengths.',
+  'Hand case: a string of 80 cm and a wave speed of 160 m/s has a fundamental of 100 Hz. A pipe of 85 cm closed at one end has a fundamental of 100 Hz and then 300 Hz, 500 Hz; the same pipe open at both ends has 200 Hz, 400 Hz, 600 Hz.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

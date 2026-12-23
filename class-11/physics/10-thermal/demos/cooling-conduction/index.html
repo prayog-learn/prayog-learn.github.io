@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cooling and conduction</title>
+  <meta name="description" content="Follow a hot body cooling in a cool room, and see the temperature at the joint of two rods carrying heat from a hot end to a cold end.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/10-thermal/">Chapter 10: Thermal Properties of Matter</a></div>
+  <h1>Cooling and conduction</h1>
+  <p class="lede">A hot body loses heat faster when it is much hotter than its surroundings: the rate of cooling is in proportion to the temperature difference (Newton’s law of cooling). Heat also passes along a rod from the hot end to the cold end; in a steady state the same heat passes every part of two rods joined end to end.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. A cooling body</b><span>Pick the starting temperature, the room and how well it loses heat. Move the time.</span></div>
+    <div class="step"><b>2. Two rods joined</b><span>The temperature at the joint depends on the lengths and the conductivities.</span></div>
+  </div>
+
+  <h2>1. A body cooling in a room</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Starting temperature</span> <input type="range" id="c0" min="50" max="100" step="10" value="90" aria-label="Starting temperature"><output id="c0out"></output></label>
+      <label><span>Room temperature</span> <input type="range" id="cs" min="10" max="40" step="10" value="20" aria-label="Room temperature"><output id="csout"></output></label>
+      <label><span>Cooling constant k</span> <input type="range" id="ck" min="1" max="10" step="1" value="5" aria-label="Cooling constant k"><output id="ckout"></output></label>
+      <label><span>Time</span> <input type="range" id="ct" min="0" max="20" step="1" value="0" aria-label="Time"><output id="ctout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (90 °C in a 20 °C room)</button><button type="button" id="pr1b" data-i="1">After 20 minutes</button><button type="button" id="pr1c" data-i="2">Twice as good at losing heat</button><button type="button" id="pr1d" data-i="3">A warmer room</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 140" role="img" aria-label="Temperature against time for the cooling body"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">T − T<sub>room</sub> = (T<sub>0</sub> − T<sub>room</sub>) e<sup>−kt</sup>. The law is a good rule for small differences of temperature, and when the room does not warm up.</p>
+  </div>
+
+  <h2>2. Two rods carrying heat</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Rod 1 material</span> <input type="range" id="j1" min="0" max="3" step="1" value="0" aria-label="Rod 1 material"><output id="j1out"></output></label>
+      <label><span>Rod 1 length</span> <input type="range" id="jl1" min="1" max="4" step="1" value="2" aria-label="Rod 1 length"><output id="jl1out"></output></label>
+      <label><span>Rod 2 material</span> <input type="range" id="j2" min="0" max="3" step="1" value="2" aria-label="Rod 2 material"><output id="j2out"></output></label>
+      <label><span>Rod 2 length</span> <input type="range" id="jl2" min="1" max="4" step="1" value="2" aria-label="Rod 2 length"><output id="jl2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (copper then iron)</button><button type="button" id="pr2b" data-i="1">Same metal both</button><button type="button" id="pr2c" data-i="2">Iron then copper</button><button type="button" id="pr2d" data-i="3">Copper then brick</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 130" role="img" aria-label="Temperature along two rods joined end to end"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">Ends at 100 °C and 0 °C, no heat lost from the sides, steady state. The heat per second per unit area is (Tₕ − Tᶜ) / (L₁/K₁ + L₂/K₂). Round values of K.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Cooling by Newton’s law only (radiation by itself is not shown), steady conduction in a rod with sides insulated. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const coolTemp = (T0, Ts, k, t) => Ts + (T0 - Ts) * Math.exp(-k * t);            // t in minutes, k per minute
+const coolRate = (T, Ts, k) => -k * (T - Ts);                                    // degrees per minute
+const halfTime = k => Math.LN2 / k;
+const KS = [['copper', 400], ['aluminium', 240], ['iron', 80], ['brick', 1]];
+// two rods in series with the ends at Th and Tc: the same heat per second and per unit area passes both
+const joint = (Th, Tc, L1, K1, L2, K2) => { const q = (Th - Tc) / (L1 / K1 + L2 / K2); return { q, Tj: Th - q * L1 / K1 }; };
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["c0","cs","ck","ct"];
+const PR1 = [[90,20,5,0],[90,20,5,4],[90,20,10,4],[90,40,5,4]];
+const FM1 = [v => v + ' \u00b0C', v => v + ' \u00b0C', v => num(v * 0.01, 2) + ' per min', v => v * 5 + ' min'];
+const calc1 = v => { const T0 = v.c0, Ts = v.cs, k = v.ck * 0.01, t = v.ct * 5, T = coolTemp(T0, Ts, k, t); return { T0, Ts, k, t, T, rate: coolRate(T, Ts, k), half: halfTime(k), excess: T - Ts }; };
+const cards1 = (r) => [['Temperature now', num(r.T, 1) + ' \u00b0C'], ['Difference from the room', num(r.excess, 1) + ' \u00b0C'], ['Cooling rate now', num(-r.rate, 2) + ' \u00b0C per min'], ['Time for the difference to halve', num(r.half, 1) + ' min']];
+const narr1 = (r) => `After <b>${r.t} min</b> the body is at <b>${num(r.T, 1)} \u00b0C</b>, <b>${num(r.excess, 1)} \u00b0C</b> above the room. It is losing <b>${num(-r.rate, 2)} \u00b0C each minute</b>. The difference from the room halves every <b>${num(r.half, 1)} min</b>, so the cooling slows down as the body gets nearer to the room temperature.`;
+const draw1svg = (r) => { const X = t => 30 + t / 100 * 260, Y = T => 120 - (T - 10) / 90 * 100; let pts = ''; for (let i = 0; i <= 100; i++) { const t = i; pts += X(t).toFixed(1) + ',' + Y(coolTemp(r.T0, r.Ts, r.k, t)).toFixed(1) + ' '; } return `<line x1="30" y1="${Y(r.Ts).toFixed(1)}" x2="290" y2="${Y(r.Ts).toFixed(1)}" stroke="#9ca3af" stroke-dasharray="4 3"/><polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2.5"/><circle cx="${X(r.t).toFixed(1)}" cy="${Y(r.T).toFixed(1)}" r="5" fill="#f97316"/><text class="ts" x="30" y="10">temperature, 10 to 100 \u00b0C, against time 0 to 100 min; dashed: the room</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["j1","jl1","j2","jl2"];
+const PR2 = [[0,2,2,2],[0,2,0,2],[2,2,0,2],[0,2,3,2]];
+const FM2 = [v => KS[v][0], v => num(v * 0.25, 2) + ' m', v => KS[v][0], v => num(v * 0.25, 2) + ' m'];
+const calc2 = v => { const K1 = KS[v.j1][1], K2 = KS[v.j2][1], L1 = v.jl1 * 0.25, L2 = v.jl2 * 0.25, s = joint(100, 0, L1, K1, L2, K2); return { n1: KS[v.j1][0], n2: KS[v.j2][0], K1, K2, L1, L2, q: s.q, Tj: s.Tj }; };
+const cards2 = (r) => [['Temperature at the joint', num(r.Tj, 1) + ' \u00b0C'], ['Heat per second per m\u00b2', num(r.q / 1000, 2) + ' kW'], ['Drop across rod 1', num(100 - r.Tj, 1) + ' \u00b0C'], ['Drop across rod 2', num(r.Tj, 1) + ' \u00b0C'], ['Conductivities', r.K1 + ' and ' + r.K2 + ' W/(m K)']];
+const narr2 = (r) => `With ${r.n1} (${r.K1}) then ${r.n2} (${r.K2}), the same heat per second passes both rods: <b>${num(r.q / 1000, 2)} kW per m\u00b2</b>. The joint is at <b>${num(r.Tj, 1)} \u00b0C</b>. The rod that conducts worse has the larger temperature drop, <b>${r.K1 < r.K2 ? num(100 - r.Tj, 1) : num(r.Tj, 1)} \u00b0C</b>.`;
+const draw2svg = (r) => { const L = r.L1 + r.L2, X = x => 30 + x / L * 260, Y = T => 110 - T / 100 * 90; return `<polyline points="${X(0)},${Y(100)} ${X(r.L1).toFixed(1)},${Y(r.Tj).toFixed(1)} ${X(L)},${Y(0)}" fill="none" stroke="#2563eb" stroke-width="2.5"/><line x1="${X(r.L1).toFixed(1)}" y1="14" x2="${X(r.L1).toFixed(1)}" y2="112" stroke="#9ca3af" stroke-dasharray="4 3"/><text class="ts" x="30" y="10">100 \u00b0C hot end to 0 \u00b0C cold end; dashed: the joint</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The cooling law was compared with a small-step solution of dT/dt = −k (T − T room) (tests/cooling-conduction.test.js), step 1 ms of a minute, within 0.1 % for 100 random cases. The joint temperature was compared with a numerical solution of steady heat flow along the rods: 400 small cells with the conductivity of each cell, the heat passed between neighbouring cells, and the balance of every cell solved exactly. The temperature at the joint and the heat current agree within 0.5 % for 100 random pairs of rods.","Hand case: copper 0.5 m then iron 0.5 m between 100 °C and 0 °C: the joint is at 83.3 °C."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

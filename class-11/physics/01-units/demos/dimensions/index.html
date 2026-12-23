@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dimensional analysis: finding a formula</title>
+  <meta name="description" content="Choose the powers of mass, length and gravity in a pendulum period, and of tension and mass per metre in a wave speed, until the dimensions match.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/01-units/">Chapter 1: Units and Measurement</a></div>
+  <h1>Dimensional analysis: finding a formula</h1>
+  <p class="lede">A formula must have the same dimensions on both sides. This can be used to find how a quantity depends on other quantities, up to a number with no dimension. Try the powers yourself and see which ones give the right dimension.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. The period of a pendulum</b><span>T depends on m, l and g. Try the powers until the dimension is time.</span></div>
+    <div class="step"><b>2. The speed of a wave on a string</b><span>v depends on the tension T and the mass per metre. Find the powers.</span></div>
+  </div>
+
+  <h2>1. T depends on m, l and g</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Power of m</span> <input type="range" id="da" min="-2" max="2" step="0.5" value="0" aria-label="Power of m"><output id="daout"></output></label>
+      <label><span>Power of l</span> <input type="range" id="db" min="-2" max="2" step="0.5" value="1" aria-label="Power of l"><output id="dbout"></output></label>
+      <label><span>Power of g</span> <input type="range" id="dc" min="-2" max="2" step="0.5" value="0" aria-label="Power of g"><output id="dcout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (l only)</button><button type="button" id="pr1b" data-i="1">The right powers</button><button type="button" id="pr1c" data-i="2">g and l swapped</button><button type="button" id="pr1d" data-i="3">Mass included</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 80" role="img" aria-label="The dimension of the result against the dimension of time"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">m is a mass (M), l a length (L), g an acceleration (L T<sup>−2</sup>). Dimensional analysis cannot find the pure number in front (it is 2π).</p>
+  </div>
+
+  <h2>2. v depends on the tension and the mass per metre</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Power of T</span> <input type="range" id="wa" min="-2" max="2" step="0.5" value="1" aria-label="Power of T"><output id="waout"></output></label>
+      <label><span>Power of μ</span> <input type="range" id="wb" min="-2" max="2" step="0.5" value="0" aria-label="Power of μ"><output id="wbout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (T only)</button><button type="button" id="pr2b" data-i="1">The right powers</button><button type="button" id="pr2c" data-i="2">Wrong sign</button><button type="button" id="pr2d" data-i="3">Both whole</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 80" role="img" aria-label="The dimension of the result against the dimension of speed"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The tension T is a force (M L T<sup>−2</sup>) and μ is a mass per unit length (M L<sup>−1</sup>). Both have mass in them, so their powers must cancel the mass.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Only two worked examples, with powers in steps of one half. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// dimensions as [M, L, T] exponents
+const dimPend = (a, b, c) => [a, b + c, -2 * c];          // m^a l^b g^c with m = M, l = L, g = L T^-2
+const dimWave = (a, b) => [a + b, a - b, -2 * a];          // F^a mu^b with force = M L T^-2, mu = M L^-1
+const sameDim = (d, t) => d.every((x, i) => Math.abs(x - t[i]) < 1e-9);
+const dimStr = d => { const n = ['M', 'L', 'T'], s = d.map((x, i) => Math.abs(x) < 1e-9 ? '' : n[i] + (Math.abs(x - 1) < 1e-9 ? '' : '<sup>' + x + '</sup>')).filter(Boolean).join(' '); return s || 'none (a pure number)'; };
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["da","db","dc"];
+const PR1 = [[0,1,0],[0,0.5,-0.5],[0,-0.5,0.5],[1,0.5,-0.5]];
+const FM1 = [v => num(v, 1), v => num(v, 1), v => num(v, 1)];
+const calc1 = v => { const d = dimPend(v.da, v.db, v.dc); return { d, ok: sameDim(d, [0, 0, 1]) }; };
+const cards1 = (r) => [['Dimension of the result', dimStr(r.d)], ['Is it a time?', r.ok ? 'Yes' : 'No'], ['What is left?', r.ok ? 'T = k \u221a(l / g), k a number' : 'change the powers']];
+const narr1 = (r) => r.ok ? `The result has the dimension of <b>time</b>. So T is a pure number times <b>\u221a(l / g)</b>. The mass does not appear: the power of m must be zero because nothing else has mass.` : `The result has the dimension <b>${dimStr(r.d)}</b>, which is not time. The power of m must be 0, because only m has mass in it. Then L and T must balance.`;
+const draw1svg = (r) => { const col = r.ok ? '#16a34a' : '#dc2626'; return `<text class="ts" x="10" y="16">dimension of m^a l^b g^c</text><text x="10" y="42" font-size="14" fill="${col}">M: ${num(r.d[0], 1)}   L: ${num(r.d[1], 1)}   T: ${num(r.d[2], 1)}</text><text class="ts" x="10" y="64">time needs M: 0   L: 0   T: 1 ${r.ok ? '  \u2014 matches' : ''}</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["wa","wb"];
+const PR2 = [[1,0],[0.5,-0.5],[0.5,0.5],[1,-1]];
+const FM2 = [v => num(v, 1), v => num(v, 1)];
+const calc2 = v => { const d = dimWave(v.wa, v.wb); return { d, ok: sameDim(d, [0, 1, -1]) }; };
+const cards2 = (r) => [['Dimension of the result', dimStr(r.d)], ['Is it a speed?', r.ok ? 'Yes' : 'No'], ['What is left?', r.ok ? 'v = k \u221a(T / \u03bc)' : 'change the powers']];
+const narr2 = (r) => r.ok ? `The result has the dimension of <b>speed</b>. So v is a number times <b>\u221a(T / \u03bc)</b>, the same as the speed of a wave on a string.` : `The result has the dimension <b>${dimStr(r.d)}</b>, which is not a speed. Mass cancels only when the power of T plus the power of \u03bc is zero.`;
+const draw2svg = (r) => { const col = r.ok ? '#16a34a' : '#dc2626'; return `<text class="ts" x="10" y="16">dimension of T^a \u03bc^b</text><text x="10" y="42" font-size="14" fill="${col}">M: ${num(r.d[0], 1)}   L: ${num(r.d[1], 1)}   T: ${num(r.d[2], 1)}</text><text class="ts" x="10" y="64">speed needs M: 0   L: 1   T: \u22121 ${r.ok ? '  \u2014 matches' : ''}</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The matching powers were found by a separate method (tests/dimensions.test.js): the conditions on M, L and T were written as linear equations and solved, and a search over all powers from −2 to 2 in steps of 0.5 found exactly one matching set for each panel, the same as the demo shows.","Hand case: m<sup>0</sup> l<sup>1/2</sup> g<sup>−1/2</sup> has dimension L<sup>1/2</sup> (L T<sup>−2</sup>)<sup>−1/2</sup> = T."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

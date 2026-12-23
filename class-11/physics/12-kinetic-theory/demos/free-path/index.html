@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mean free path: how far before a collision</title>
+  <meta name="description" content="A molecule flies through a gas of other molecules until it hits one. See how the mean free path depends on the number of molecules and their size, and what happens to it when a gas is heated at constant volume or at constant pressure.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px;max-width:40vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+svg.g .fl{fill:#93c5fd}
+svg.g .mn{stroke:#dc2626;stroke-width:2}
+svg.g .fm{stroke:#16a34a;stroke-width:2;stroke-dasharray:4 3}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/12-kinetic-theory/">Chapter 12: Kinetic Theory</a></div>
+  <h1>Mean free path: how far before a collision</h1>
+  <p class="lede">A molecule of diameter d hits another molecule when their centres come within d of each other. The average distance it flies between hits is the mean free path. Crowd the gas or make the molecules bigger and the path gets shorter.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Fly until you hit</b><span>Each blue bar is the straight run of one molecule before its collision. The red line is the average of 2000 runs; the green dashed line is the formula.</span></div>
+    <div class="step"><b>2. Heat or squeeze a gas</b><span>Which change moves the mean free path: heating at constant volume, heating at constant pressure, or raising the pressure?</span></div>
+  </div>
+
+  <h2>1. How far before the first hit</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Molecules per volume</span> <input type="range" id="nn" min="1" max="8" step="1" value="2" aria-label="Number density in units of 1.35e-5 per cubic angstrom"><output id="nnout"></output></label>
+      <label><span>Diameter d</span> <input type="range" id="dd" min="1" max="4" step="1" value="2" aria-label="Molecular diameter in angstrom"><output id="ddout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Air-like start</button><button type="button" id="pr1b" data-i="1">Double the molecules</button><button type="button" id="pr1c" data-i="2">Double the diameter</button><button type="button" id="rerun">Run 2000 new flights</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 170" role="img" aria-label="Bars showing the length of the straight run of twelve molecules before a collision, with the average and the formula value marked"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Lengths in angstrom (1 &Aring; = 10<sup>&minus;10</sup> m). The start is air at ordinary conditions: 2.7 &times; 10<sup>25</sup> molecules per m<sup>3</sup> and d = 2 &Aring;. In this picture the other molecules stand still, so the average is 1 / (n &pi; d<sup>2</sup>). Letting them move gives the factor 1/&radic;2 in the card below.</p>
+  </div>
+
+  <h2>2. Heat it, or squeeze it</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl sel">Change: <span id="modes"><button type="button" id="mHeatV" data-m="heatV" aria-pressed="true">Heat, volume fixed</button><button type="button" id="mHeatP" data-m="heatP" aria-pressed="false">Heat, pressure fixed</button><button type="button" id="mPress" data-m="press" aria-pressed="false">Raise the pressure</button></span></div>
+    <div class="ctl"><label>Make it <input type="range" id="ff" min="1" max="4" step="1" value="2" aria-label="Factor of the change"><output id="ffout"></output> as large</label></div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Heat to twice the kelvin, volume fixed</button><button type="button" id="pr2b" data-i="1">Heat to four times the kelvin, pressure fixed</button><button type="button" id="pr2c" data-i="2">Double the pressure</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 130" role="img" aria-label="Bars comparing the mean free path before and after the change"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The start is air at 300 K and 1 atm with d = 2 &Aring;. The mean speed is 470 m/s and goes as &radic;T. The number of molecules per volume follows P = n k T.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: round molecules, the other molecules taken as still in picture 1, an ideal gas. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const KB = 1.38e-23;
+const mfp = (n, d, still) => still ? 1 / (Math.PI * n * d * d) : 1 / (Math.SQRT2 * Math.PI * n * d * d);
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// Fly along x through still molecules of number density n (diameter d). Candidate centres are laid down in the square tube of side 2d
+// (gaps along x are exponential with rate n * 4 d^2); the first one that lies within d of the axis is the collision.
+function flights(n, d, count, seed) {
+  const r = rng(seed), out = [];
+  for (let k = 0; k < count; k++) {
+    let x = 0;
+    for (;;) { x += -Math.log(1 - r()) / (n * 4 * d * d); const y = (2 * r() - 1) * d, z = (2 * r() - 1) * d; if (y * y + z * z <= d * d) break; }
+    out.push(x);
+  }
+  return out;
+}
+const T0 = 300, P0 = 1.013e5, D0 = 2e-10, V0 = 470;
+// Start: air, 300 K, 1 atm. Modes: heatV (volume fixed, so P rises), heatP (P fixed), press (T fixed, P up).
+function change(mode, f) {
+  let T = T0, P = P0;
+  if (mode === 'heatV') { T = T0 * f; P = P0 * f; } else if (mode === 'heatP') T = T0 * f; else P = P0 * f;
+  const n = P / (KB * T), v = V0 * Math.sqrt(T / T0), l = mfp(n, D0, false);
+  return { T, P, n, v, l, rate: v / l };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const sci = (x, d = 2) => { const e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); return num(m, d) + ' &times; 10<sup>' + (e < 0 ? '&minus;' + (-e) : e) + '</sup>'; };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+let seed = 1;
+function draw1() {
+  const k = +$('nn').value, dA = +$('dd').value, nA = k * 1.35e-5;   // per cubic angstrom
+  $('ddout').textContent = dA + ' \u00c5';
+  const fl = flights(nA, dA, 2000, seed++), mean = fl.reduce((a, b) => a + b, 0) / fl.length, f1 = mfp(nA, dA, true), f2 = mfp(nA, dA, false);
+  const top = Math.max(f1 * 3, ...fl.slice(0, 12)), X = v => 12 + Math.min(v, top) / top * 295;
+  let g = '';
+  fl.slice(0, 12).forEach((v, i) => { g += `<rect class="fl" x="12" y="${8 + i * 11}" width="${(X(v) - 12).toFixed(1)}" height="8"/>`; });
+  g += `<line class="mn" x1="${X(mean).toFixed(1)}" y1="4" x2="${X(mean).toFixed(1)}" y2="142"/><line class="fm" x1="${X(f1).toFixed(1)}" y1="4" x2="${X(f1).toFixed(1)}" y2="142"/><text class="ts" x="12" y="156">straight run before the first hit (angstrom): bars are 12 single flights</text><text class="ts" x="12" y="167">red = average of 2000 flights, green dashed = 1 / (n \u03c0 d\u00b2)</text>`;
+  $('g1').innerHTML = g;
+  $('cards1').innerHTML = card('1 / (n &pi; d<sup>2</sup>), others still', num(f1, 0) + ' &Aring;') + card('Average of 2000 flights', num(mean, 0) + ' &Aring;') + card('With moving molecules, 1 / (&radic;2 n &pi; d<sup>2</sup>)', num(f2, 0) + ' &Aring;') + card('That path in diameters', num(f2 / dA, 0) + ' d');
+  $('n1').innerHTML = `With <b>${num(k * 1.35 / 2.7, 2)} times</b> the molecules per volume of air and d = <b>${dA} &Aring;</b>, the formula gives a path of <b>${num(f1, 0)} &Aring;</b> and the 2000 flights average <b>${num(mean, 0)} &Aring;</b>. Allowing for the motion of the others it is about <b>${num(f2, 0)} &Aring;</b>.`;
+  $('nnout').innerHTML = num(k * 1.35 / 2.7, 2) + ' &times; air';
+}
+let mode = 'heatV';
+function draw2() {
+  const f = +$('ff').value, s = change('heatV', 1), c = change(mode, f); $('ffout').textContent = f + ' times';
+  for (const b of document.querySelectorAll('#modes button')) b.setAttribute('aria-pressed', String(b.dataset.m === mode));
+  const max = Math.max(c.l, s.l) * 1.05, w = v => (v / max * 280).toFixed(1);
+  $('g2').innerHTML = `<text class="ts" x="14" y="16">Start: ${sci(s.l, 2).replace(/<[^>]+>/g, '')} m</text><rect x="14" y="20" width="${w(s.l)}" height="16" fill="#9ca3af"/><text class="ts" x="14" y="66">After: ${sci(c.l, 2).replace(/<[^>]+>/g, '')} m</text><rect x="14" y="70" width="${w(c.l)}" height="16" fill="#2563eb"/>`;
+  $('cards2').innerHTML = card('Molecules per m<sup>3</sup>', sci(c.n, 2)) + card('Mean speed', num(c.v, 0) + ' m/s') + card('Mean free path', sci(c.l, 2) + ' m') + card('Change of the path', num(c.l / s.l, 2) + ' times') + card('Collisions per second', sci(c.rate, 2));
+  const what = { heatV: 'heated at fixed volume', heatP: 'heated at fixed pressure', press: 'squeezed to a higher pressure' }[mode];
+  $('n2').innerHTML = `Gas ${what}, factor <b>${f}</b>: molecules per volume change by <b>${num(c.n / s.n, 2)}</b> times, the mean free path by <b>${num(c.l / s.l, 2)}</b> times, and each molecule hits <b>${num(c.rate / s.rate, 2)}</b> times as often.`;
+}
+function setMode(m) { mode = m; draw2(); }
+$('modes').onclick = e => { const m = e.target.dataset && e.target.dataset.m; if (m) setMode(m); };
+const P1 = [[2, 2], [4, 2], [2, 4]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('nn').value = P1[+i][0]; $('dd').value = P1[+i][1]; draw1(); };
+$('rerun').onclick = draw1;
+const P2 = [['heatV', 2], ['heatP', 4], ['press', 2]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('ff').value = P2[+i][1]; setMode(P2[+i][0]); };
+$('nn').oninput = draw1; $('dd').oninput = draw1; $('ff').oninput = draw2;
+$('checks').innerHTML = [
+  'The flights were compared with the formula (tests/free-path.test.js): 30 random densities and diameters, 20000 flights each, laying down candidate centres in a square tube and keeping the first that lies within d of the axis. The average run agrees with 1 / (n &pi; d<sup>2</sup>) within 3 %. The heating and squeezing cases were compared with a direct count of n from P = n k T and the ratios 1, T, 1/P.',
+  'Hand case: air at 300 K and 1 atm with d = 2 &Aring; has a mean free path of about 2 &times; 10<sup>&minus;7</sup> m and about 2 &times; 10<sup>9</sup> collisions per second.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

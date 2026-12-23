@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adding vectors and resolving a vector</title>
+  <meta name="description" content="Add two vectors by the head-to-tail rule, read the magnitude and direction of the resultant, and split a weight into components along and across a slope.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/03-plane/">Chapter 3: Motion in a Plane</a></div>
+  <h1>Adding vectors and resolving a vector</h1>
+  <p class="lede">Two vectors add head to tail: the resultant goes from the tail of the first to the head of the second. Its length depends on the angle between them. A single vector can also be split into two parts at right angles, its components.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Two vectors, one resultant</b><span>Choose the size and direction of each. Read the size and direction of the sum.</span></div>
+    <div class="step"><b>2. Components of a weight</b><span>Split a weight into the part along a slope and the part into it.</span></div>
+  </div>
+
+  <h2>1. The resultant of two vectors</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Size of A</span> <input type="range" id="va" min="1" max="10" step="1" value="6" aria-label="Size of A"><output id="vaout"></output></label>
+      <label><span>Direction of A</span> <input type="range" id="vta" min="0" max="180" step="15" value="0" aria-label="Direction of A"><output id="vtaout"></output></label>
+      <label><span>Size of B</span> <input type="range" id="vb" min="1" max="10" step="1" value="8" aria-label="Size of B"><output id="vbout"></output></label>
+      <label><span>Direction of B</span> <input type="range" id="vtb" min="0" max="180" step="15" value="90" aria-label="Direction of B"><output id="vtbout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (6 along x, 8 along y)</button><button type="button" id="pr1b" data-i="1">Same direction</button><button type="button" id="pr1c" data-i="2">Opposite directions</button><button type="button" id="pr1d" data-i="3">120° apart, equal sizes</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 150" role="img" aria-label="The two vectors drawn head to tail with their resultant"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">R² = A² + B² + 2AB cos θ, where θ is the angle between A and B. The direction is found by adding the x parts and the y parts.</p>
+  </div>
+
+  <h2>2. A weight on a slope</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Weight</span> <input type="range" id="sw" min="10" max="100" step="10" value="60" aria-label="Weight"><output id="swout"></output></label>
+      <label><span>Slope angle</span> <input type="range" id="sa" min="0" max="90" step="15" value="30" aria-label="Slope angle"><output id="saout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (60 N, 30°)</button><button type="button" id="pr2b" data-i="1">Flat ground</button><button type="button" id="pr2c" data-i="2">45° slope</button><button type="button" id="pr2d" data-i="3">Vertical wall</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 130" role="img" aria-label="A block on a slope with its weight split into a part along the slope and a part into the slope"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The component along the slope is W sin α and the one into the slope is W cos α, where α is the angle of the slope with the horizontal.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Vectors in a plane only, with directions from 0 to 180 degrees. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// vectors in the plane: magnitude and angle in degrees from the +x axis
+const addVec = (A, thA, B, thB) => { const t = (thB - thA) * Math.PI / 180, R = Math.sqrt(A * A + B * B + 2 * A * B * Math.cos(t)), phi = thA + Math.atan2(B * Math.sin(t), A + B * Math.cos(t)) * 180 / Math.PI; return { R, phi }; };
+const comps = (F, th) => ({ x: F * Math.cos(th * Math.PI / 180), y: F * Math.sin(th * Math.PI / 180) });
+const slope = (W, alpha) => ({ along: W * Math.sin(alpha * Math.PI / 180), into: W * Math.cos(alpha * Math.PI / 180) });
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const D2R = Math.PI / 180; const arrow = (x0, y0, x1, y1, col) => { const a = Math.atan2(y1 - y0, x1 - x0), h = 7; return '<line x1="' + x0.toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + x1.toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="' + col + '" stroke-width="2.5"/><polygon points="' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' ' + (x1 - h * Math.cos(a - 0.4)).toFixed(1) + ',' + (y1 - h * Math.sin(a - 0.4)).toFixed(1) + ' ' + (x1 - h * Math.cos(a + 0.4)).toFixed(1) + ',' + (y1 - h * Math.sin(a + 0.4)).toFixed(1) + '" fill="' + col + '"/>'; };
+
+const CT1 = ["va","vta","vb","vtb"];
+const PR1 = [[6,0,8,90],[6,30,8,30],[6,0,8,180],[6,0,6,120]];
+const FM1 = [v => v, v => v + '\u00b0', v => v, v => v + '\u00b0'];
+const calc1 = v => { const s = addVec(v.va, v.vta, v.vb, v.vtb), ax = comps(v.va, v.vta), bx = comps(v.vb, v.vtb); return { A: v.va, thA: v.vta, B: v.vb, thB: v.vtb, R: s.R, phi: s.phi, ax, bx, between: Math.abs(v.vtb - v.vta) }; };
+const cards1 = (r) => [['Resultant size R', num(r.R, 2)], ['Direction of R', num(r.phi, 1) + '\u00b0 from the x axis'], ['Angle between A and B', r.between + '\u00b0'], ['Sum of the x parts', num(r.ax.x + r.bx.x, 2)], ['Sum of the y parts', num(r.ax.y + r.bx.y, 2)], ['A + B for comparison', num(r.A + r.B, 0) + ' (the most R can be)']];
+const narr1 = (r) => `With <b>${r.A}</b> and <b>${r.B}</b> at <b>${r.between}\u00b0</b> to each other, the resultant is <b>${num(r.R, 2)}</b>, pointing <b>${num(r.phi, 1)}\u00b0</b> from the x axis. It is largest (${r.A + r.B}) when the vectors point the same way and smallest (${Math.abs(r.A - r.B)}) when they point opposite ways.`;
+const draw1svg = (r) => { const sc = 8, ox = 60, oy = 120; const P = (x, y) => [ox + x * sc, oy - y * sc]; const a0 = P(0, 0), a1 = P(r.ax.x, r.ax.y), b1 = P(r.ax.x + r.bx.x, r.ax.y + r.bx.y); return `<line x1="10" y1="${oy}" x2="310" y2="${oy}" stroke="#e5e7eb"/>` + arrow(a0[0], a0[1], a1[0], a1[1], '#2563eb') + arrow(a1[0], a1[1], b1[0], b1[1], '#16a34a') + arrow(a0[0], a0[1], b1[0], b1[1], '#f97316') + `<text class="ts" x="10" y="12">blue A, then green B from the head of A; orange: the resultant</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["sw","sa"];
+const PR2 = [[60,30],[60,0],[60,45],[60,90]];
+const FM2 = [v => v + ' N', v => v + '\u00b0'];
+const calc2 = v => { const c = slope(v.sw, v.sa); return { W: v.sw, a: v.sa, along: c.along, into: c.into }; };
+const cards2 = (r) => [['Weight', r.W + ' N'], ['Along the slope: W sin \u03b1', num(r.along, 1) + ' N'], ['Into the slope: W cos \u03b1', num(r.into, 1) + ' N'], ['Check: \u221a(along\u00b2 + into\u00b2)', num(Math.sqrt(r.along * r.along + r.into * r.into), 1) + ' N']];
+const narr2 = (r) => `A weight of <b>${r.W} N</b> on a slope of <b>${r.a}\u00b0</b> splits into <b>${num(r.along, 1)} N</b> along the slope (the part that pulls it down the slope) and <b>${num(r.into, 1)} N</b> into the slope. The two parts at right angles give the weight back.`;
+const draw2svg = (r) => { const a = r.a * D2R, L = 200, x0 = 40, y0 = 110, x1 = x0 + L * Math.cos(a), y1 = y0 - L * Math.sin(a); const bx = x0 + 110 * Math.cos(a), by = y0 - 110 * Math.sin(a), sc = 0.9; const dn = [bx, by + r.W * sc], al = [bx - r.along * sc * Math.cos(a) * -1, by + r.along * sc * Math.sin(a)]; return `<line x1="10" y1="110" x2="310" y2="110" stroke="#e5e7eb"/><polyline points="${x0},${y0} ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="#6b7280" stroke-width="3"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="6" fill="#111827"/>` + arrow(bx, by, bx, by + Math.min(95, r.W * sc), '#dc2626') + `<text class="ts" x="10" y="12">red: weight (down); along the slope ${num(r.along, 1)} N, into the slope ${num(r.into, 1)} N</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The resultant was compared with a separate method (tests/vector-add.test.js): each vector was split into x and y parts, the parts were added and the length and direction were found with the square root and the arc tangent. This agrees with the law-of-cosines rule in the demo to 1 part in a million for 500 random pairs.","The components on a slope were checked by projecting the weight onto the unit vector along the slope and the unit vector into it.","Hand case: 6 along x and 8 along y give R = 10 at 53.1°."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

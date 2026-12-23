@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SHM from a turning point: position, velocity and acceleration</title>
+  <meta name="description" content="A point goes round a circle at a steady rate. Its shadow on a diameter moves in simple harmonic motion. See the displacement, velocity and acceleration at every angle, and find the time between two positions.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/13-oscillations/">Chapter 13: Oscillations</a></div>
+  <h1>SHM from a turning point: position, velocity and acceleration</h1>
+  <p class="lede">A point goes round a circle at a steady rate. Its shadow on a horizontal diameter moves to and fro in simple harmonic motion. The circle shows where the shadow is, how fast it moves and which way it is pushed, at every angle.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. The shadow</b><span>Turn the point round the circle. Read the displacement, velocity and acceleration of the shadow.</span></div>
+    <div class="step"><b>2. The time between two places</b><span>Pick two positions of the shadow. The time is the angle between them divided by the angular speed.</span></div>
+  </div>
+
+  <h2>1. A point on a circle and its shadow</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Angle &theta;</span> <input type="range" id="th" min="0" max="360" step="15" value="0" aria-label="Angle of the point in degrees"><output id="thout"></output></label>
+      <label><span>Period T</span> <input type="range" id="TT" min="1" max="4" step="1" value="2" aria-label="Period in seconds"><output id="TTout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">At the right end</button><button type="button" id="pr1b" data-i="1">Through the middle</button><button type="button" id="pr1c" data-i="2">At the left end</button><button type="button" id="pr1d" data-i="3">Half way out</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 160" role="img" aria-label="A point on a circle and its shadow on a horizontal diameter"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The circle has radius A = 10 cm. The point turns at the angular speed &omega; = 2&pi; / T, and &theta; is measured from the right-hand end of the diameter. Then x = A cos &theta;, v = &minus;A &omega; sin &theta; and a = &minus;&omega;&sup2; x.</p>
+  </div>
+
+  <h2>2. How long between two positions?</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Start x</span> <input type="range" id="x1" min="-100" max="100" step="5" value="100" aria-label="Start position as a percent of the amplitude"><output id="x1out"></output></label>
+      <label><span>End x</span> <input type="range" id="x2" min="-100" max="100" step="5" value="0" aria-label="End position as a percent of the amplitude"><output id="x2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Extreme to the middle</button><button type="button" id="pr2b" data-i="1">Extreme to half amplitude</button><button type="button" id="pr2c" data-i="2">Across the middle</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 160" role="img" aria-label="The reference circle with the angle between two positions shaded"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The period is 12 s here. The body goes straight from the start to the end without turning round. Moving near the middle is fast, so equal steps of distance take unequal times.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: perfect SHM, no friction; the angle is read in steps of 15 degrees and the positions in steps of 5 percent. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const A0 = 10;   // cm
+function shm(A, T, thDeg) {
+  const th = thDeg * Math.PI / 180, w = 2 * Math.PI / T;
+  return { w, x: A * Math.cos(th), v: -A * w * Math.sin(th), a: -w * w * A * Math.cos(th) };
+}
+// time for the body to go straight from x1 to x2 (fractions of A between -1 and 1), without turning round
+function timeBetween(T, x1, x2) { return T * Math.abs(Math.acos(x2) - Math.acos(x1)) / (2 * Math.PI); }
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+function draw1() {
+  const th = +$('th').value, T = +$('TT').value, s = shm(A0, T, th);
+  $('thout').textContent = th + '\u00b0'; $('TTout').textContent = T + ' s';
+  const cx = 160, cy = 80, R = 64, rad = th * Math.PI / 180, px = cx + R * Math.cos(rad), py = cy - R * Math.sin(rad);
+  $('g1').innerHTML = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#9ca3af" stroke-width="1.5"/><line x1="${cx - R - 8}" y1="${cy}" x2="${cx + R + 8}" y2="${cy}" stroke="#6b7280" stroke-width="1.5"/><line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#9ca3af"/><line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${cy}" stroke="#d1d5db" stroke-dasharray="3 3"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="#2563eb"/><circle cx="${px.toFixed(1)}" cy="${cy}" r="6" fill="#dc2626"/><text class="ts" x="${cx - R - 8}" y="${cy + 14}">&minus;A</text><text class="ts" x="${cx + R - 4}" y="${cy + 14}">+A</text><text class="ts" x="${cx - 3}" y="${cy + 14}">0</text><text class="ts" x="8" y="14">blue: point on the circle; red: its shadow</text>`;
+  const dir = Math.abs(s.v) < 1e-9 ? 'at rest for a moment' : (s.v > 0 ? 'moving right' : 'moving left');
+  $('cards1').innerHTML = card('Displacement x', num(s.x, 1) + ' cm') + card('Velocity v', num(s.v, 1) + ' cm/s') + card('Acceleration a', num(s.a, 1) + ' cm/s&sup2;') + card('Greatest speed A&omega;', num(A0 * s.w, 1) + ' cm/s') + card('Greatest acceleration &omega;&sup2;A', num(A0 * s.w * s.w, 1) + ' cm/s&sup2;');
+  $('n1').innerHTML = `Period <b>${T} s</b>, point at <b>${th}&deg;</b>: the shadow is at <b>x = ${num(s.x, 1)} cm</b>, ${dir}, with speed <b>${num(Math.abs(s.v), 1)} cm/s</b> and acceleration <b>${num(s.a, 1)} cm/s&sup2;</b> (towards the middle).`;
+}
+const DUR = 12;
+function draw2() {
+  const p1 = +$('x1').value / 100, p2 = +$('x2').value / 100;
+  $('x1out').textContent = (p1 * 100) + '% of A'; $('x2out').textContent = (p2 * 100) + '% of A';
+  const t = timeBetween(DUR, p1, p2), a1 = Math.acos(p1), a2 = Math.acos(p2), turn = Math.abs(a2 - a1) * 180 / Math.PI;
+  const cx = 160, cy = 80, R = 64, X1 = cx + R * p1, X2 = cx + R * p2;
+  const pt = a => [cx + R * Math.cos(a), cy - R * Math.sin(a)];
+  const [q1x, q1y] = pt(a1), [q2x, q2y] = pt(a2), big = Math.abs(a2 - a1) > Math.PI ? 1 : 0, sweep = a2 > a1 ? 0 : 1;
+  $('g2').innerHTML = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#9ca3af" stroke-width="1.5"/><line x1="${cx - R - 8}" y1="${cy}" x2="${cx + R + 8}" y2="${cy}" stroke="#6b7280" stroke-width="1.5"/><path d="M ${cx} ${cy} L ${q1x.toFixed(1)} ${q1y.toFixed(1)} A ${R} ${R} 0 ${big} ${sweep} ${q2x.toFixed(1)} ${q2y.toFixed(1)} Z" fill="#2563eb" fill-opacity="0.18" stroke="#2563eb"/><circle cx="${X1.toFixed(1)}" cy="${cy}" r="5" fill="#16a34a"/><circle cx="${X2.toFixed(1)}" cy="${cy}" r="5" fill="#dc2626"/><text class="ts" x="8" y="14">green: start; red: end; shaded: the angle turned</text>`;
+  $('cards2').innerHTML = card('Angle turned', num(turn, 1) + '\u00b0') + card('Time taken', num(t, 2) + ' s') + card('As a part of the period', num(t / DUR, 3) + ' T') + card('Time if it went at a steady speed', num(DUR / 4 * Math.abs(p2 - p1), 2) + ' s');
+  $('n2').innerHTML = `From <b>x = ${num(p1, 2)} A</b> to <b>x = ${num(p2, 2)} A</b> the point turns <b>${num(turn, 1)}&deg;</b>, which takes <b>${num(t, 2)} s</b> (period ${DUR} s). A steady speed would give ${num(DUR / 4 * Math.abs(p2 - p1), 2)} s, so the speed is not steady.`;
+}
+$('th').oninput = draw1; $('TT').oninput = draw1; $('x1').oninput = draw2; $('x2').oninput = draw2;
+const P1 = [0, 90, 180, 60];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('th').value = P1[+i]; draw1(); };
+const P2 = [[100, 0], [100, 50], [50, -50]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('x1').value = P2[+i][0]; $('x2').value = P2[+i][1]; draw2(); };
+$('checks').innerHTML = [
+  'The model was compared with a step-by-step run (tests/shm-circle.test.js): the shadow was moved by leap-frog steps of the equation a = &minus;&omega;&sup2; x, starting from x1 with the speed A &omega; sin of the angle, until it reached x2. The time found agrees with the angle-over-&omega; rule within 0.1 % for 40 random pairs of positions; x, v and a at every angle satisfy v&sup2; = &omega;&sup2; (A&sup2; &minus; x&sup2;) and a = &minus;&omega;&sup2; x.',
+  'Hand case: with T = 12 s, the body takes 2 s to go from x = A to x = A / 2 and 1 s to go from x = 0 to x = A / 2, and 3 s to go from x = +A / &radic;2 to x = &minus;A / &radic;2.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

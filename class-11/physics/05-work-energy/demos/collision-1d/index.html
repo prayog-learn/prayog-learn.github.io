@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collisions in a straight line</title>
+  <meta name="description" content="Two bodies collide head on. Choose the masses, the speeds and how bouncy the collision is, and see the speeds after it and the energy lost.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/05-work-energy/">Chapter 5: Work, Energy and Power</a></div>
+  <h1>Collisions in a straight line</h1>
+  <p class="lede">In every collision the total momentum stays the same. The kinetic energy stays the same only in an elastic collision. How much the bodies bounce apart is measured by the coefficient of restitution e: 1 for elastic, 0 when they stick together.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Any head-on collision</b><span>Masses, speeds and e. See the new speeds and the energy lost.</span></div>
+    <div class="step"><b>2. An elastic hit on a body at rest</b><span>How much of the motion passes on depends on the ratio of the masses.</span></div>
+  </div>
+
+  <h2>1. A head-on collision</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Mass 1</span> <input type="range" id="c1" min="1" max="6" step="1" value="2" aria-label="Mass 1"><output id="c1out"></output></label>
+      <label><span>Velocity of 1</span> <input type="range" id="cu1" min="-6" max="10" step="1" value="6" aria-label="Velocity of 1"><output id="cu1out"></output></label>
+      <label><span>Mass 2</span> <input type="range" id="c2" min="1" max="6" step="1" value="4" aria-label="Mass 2"><output id="c2out"></output></label>
+      <label><span>Velocity of 2</span> <input type="range" id="cu2" min="-10" max="6" step="1" value="-3" aria-label="Velocity of 2"><output id="cu2out"></output></label>
+      <label><span>Coefficient e</span> <input type="range" id="ce" min="0" max="10" step="1" value="10" aria-label="Coefficient e"><output id="ceout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (elastic)</button><button type="button" id="pr1b" data-i="1">Stick together (e = 0)</button><button type="button" id="pr1c" data-i="2">Half-bouncy (e = 0.5)</button><button type="button" id="pr1d" data-i="3">Equal masses, elastic</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 120" role="img" aria-label="Bars of the velocities before and after the collision"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Momentum: m1 u1 + m2 u2 = m1 v1 + m2 v2. Restitution: v2 − v1 = e (u1 − u2). These two equations give both final velocities.</p>
+  </div>
+
+  <h2>2. An elastic hit on a body at rest</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Moving mass</span> <input type="range" id="k1" min="1" max="10" step="1" value="2" aria-label="Moving mass"><output id="k1out"></output></label>
+      <label><span>Mass at rest</span> <input type="range" id="k2" min="1" max="10" step="1" value="2" aria-label="Mass at rest"><output id="k2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (equal masses)</button><button type="button" id="pr2b" data-i="1">Light hits heavy</button><button type="button" id="pr2c" data-i="2">Heavy hits light</button><button type="button" id="pr2d" data-i="3">Twice as heavy</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 90" role="img" aria-label="Bars of the speeds after the hit and of the share of energy passed on"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The share of energy passed on is 4 m1 m2 / (m1 + m2)². It is largest, 100 %, for equal masses. A very light body hitting a very heavy one bounces back; a very heavy body hitting a light one hardly slows down.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Head-on hits in a line, no friction, e constant. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// velocities along a line, right positive. e = coefficient of restitution.
+const collide = (m1, u1, m2, u2, e) => ({ v1: ((m1 - e * m2) * u1 + m2 * (1 + e) * u2) / (m1 + m2), v2: ((m2 - e * m1) * u2 + m1 * (1 + e) * u1) / (m1 + m2) });
+const ke = (m1, v1, m2, v2) => 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
+const elasticShare = (m1, m2) => 4 * m1 * m2 / ((m1 + m2) * (m1 + m2));     // fraction of the energy passed to the body at rest
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const box = (x, y, w, h, col, lab) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + col + '" fill-opacity=".7" stroke="#374151"/><text class="ts" x="' + (x + 3) + '" y="' + (y + h / 2 + 3) + '">' + lab + '</text>';
+
+const CT1 = ["c1","cu1","c2","cu2","ce"];
+const PR1 = [[2,6,4,-3,10],[2,6,4,-3,0],[2,6,4,-3,5],[3,6,3,0,10]];
+const FM1 = [v => v + ' kg', v => v + ' m/s', v => v + ' kg', v => v + ' m/s', v => num(v / 10, 1)];
+const calc1 = v => { const e = v.ce / 10, s = collide(v.c1, v.cu1, v.c2, v.cu2, e); return { m1: v.c1, u1: v.cu1, m2: v.c2, u2: v.cu2, e, v1: s.v1, v2: s.v2, p: v.c1 * v.cu1 + v.c2 * v.cu2, k0: ke(v.c1, v.cu1, v.c2, v.cu2), k1: ke(v.c1, s.v1, v.c2, s.v2) }; };
+const cards1 = (r) => [['Velocity of 1 after', num(r.v1, 2) + ' m/s'], ['Velocity of 2 after', num(r.v2, 2) + ' m/s'], ['Momentum before = after', num(r.p, 1) + ' kg m/s'], ['Kinetic energy before', num(r.k0, 1) + ' J'], ['Kinetic energy after', num(r.k1, 1) + ' J'], ['Energy lost', num(r.k0 - r.k1, 1) + ' J']];
+const narr1 = (r) => `The total momentum is <b>${num(r.p, 1)} kg m/s</b> before and after. With e = <b>${num(r.e, 1)}</b> the bodies leave each other at <b>${num(r.e, 1)}</b> times the speed they approached. The kinetic energy goes from <b>${num(r.k0, 1)} J</b> to <b>${num(r.k1, 1)} J</b>: <b>${num(r.k0 - r.k1, 1)} J</b> is lost${r.e === 1 ? ' (none, since the collision is elastic)' : ''}.`;
+const draw1svg = (r) => { const sc = 12, cx = 160; const bar = (y, val, col, lab) => `<text class="ts" x="10" y="${y - 3}">${lab}</text><rect x="${val >= 0 ? cx : cx + val * sc}" y="${y}" width="${Math.max(1, Math.abs(val) * sc).toFixed(1)}" height="10" fill="${col}"/>`; return `<line x1="${cx}" y1="8" x2="${cx}" y2="116" stroke="#d1d5db"/>` + bar(22, r.u1, '#93c5fd', 'before: body 1 ' + num(r.u1, 1)) + bar(44, r.u2, '#86efac', 'before: body 2 ' + num(r.u2, 1)) + bar(72, r.v1, '#2563eb', 'after: body 1 ' + num(r.v1, 2)) + bar(94, r.v2, '#16a34a', 'after: body 2 ' + num(r.v2, 2)); };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["k1","k2"];
+const PR2 = [[2,2],[1,9],[9,1],[4,2]];
+const FM2 = [v => v + ' kg', v => v + ' kg'];
+const calc2 = v => { const s = collide(v.k1, 10, v.k2, 0, 1); return { m1: v.k1, m2: v.k2, v1: s.v1, v2: s.v2, share: elasticShare(v.k1, v.k2) }; };
+const cards2 = (r) => [['Moving body after', num(r.v1, 2) + ' m/s'], ['Other body after', num(r.v2, 2) + ' m/s'], ['Share of the energy passed on', num(r.share * 100, 1) + ' %'], ['Mass ratio m2 / m1', num(r.m2 / r.m1, 2)]];
+const narr2 = (r) => r.m1 === r.m2 ? `Equal masses in an elastic hit <b>swap velocities</b>: the moving body stops and the other goes off at <b>10 m/s</b>. All of the energy (100 %) is passed on.` : `The moving body (<b>${r.m1} kg</b>, 10 m/s) ${r.v1 >= 0 ? 'keeps going slower' : 'bounces back'} at <b>${num(r.v1, 2)} m/s</b>, and the other body (<b>${r.m2} kg</b>) goes off at <b>${num(r.v2, 2)} m/s</b>. It gets <b>${num(r.share * 100, 1)} %</b> of the energy.`;
+const draw2svg = (r) => { const cx = 160, sc = 13; const bar = (y, val, col, lab) => `<text class="ts" x="10" y="${y - 3}">${lab}</text><rect x="${val >= 0 ? cx : cx + val * sc}" y="${y}" width="${Math.max(1, Math.abs(val) * sc).toFixed(1)}" height="10" fill="${col}"/>`; return `<line x1="${cx}" y1="6" x2="${cx}" y2="86" stroke="#d1d5db"/>` + bar(20, r.v1, '#2563eb', 'moving body after (it was 10 m/s): ' + num(r.v1, 2)) + bar(58, r.v2, '#16a34a', 'body that was at rest, after: ' + num(r.v2, 2)); };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The final velocities were compared with a separate method (tests/collision-1d.test.js): the momentum equation and the restitution equation were written as a linear system and solved by elimination, and for elastic hits two masses joined through a stiff spring (a soft contact) were stepped forward with a step of 0.01 ms until they separated. The speeds agree within 0.5 % for 60 random hits.","Hand case: 2 kg at 6 m/s hits 4 kg at −3 m/s: if they stick (e = 0) both move at 0 m/s, and an elastic hit gives −6 m/s and +3 m/s."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

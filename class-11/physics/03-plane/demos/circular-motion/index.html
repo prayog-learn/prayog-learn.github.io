@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uniform circular motion</title>
+  <meta name="description" content="Change the radius and the speed of a body in a circle and see the period, the angular speed and the centripetal acceleration; compare two bodies on a turntable.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/03-plane/">Chapter 3: Motion in a Plane</a></div>
+  <h1>Uniform circular motion</h1>
+  <p class="lede">A body going round a circle at a steady speed is always accelerating: the direction of its velocity keeps changing. The acceleration points to the centre and has the size v²/r. The period, the angular speed and the speed are tied together by v = rω.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. One body on a circle</b><span>Change the radius and the speed. See the period, the angular speed and the acceleration.</span></div>
+    <div class="step"><b>2. Two bodies on one turntable</b><span>The same angular speed, different radii. Compare their speeds and accelerations.</span></div>
+  </div>
+
+  <h2>1. A body going round a circle</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Radius</span> <input type="range" id="cr" min="1" max="10" step="1" value="4" aria-label="Radius"><output id="crout"></output></label>
+      <label><span>Speed</span> <input type="range" id="cv" min="1" max="10" step="1" value="4" aria-label="Speed"><output id="cvout"></output></label>
+      <label><span>Position round the circle</span> <input type="range" id="cp" min="0" max="330" step="30" value="0" aria-label="Position round the circle"><output id="cpout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (2 m, 4 m/s)</button><button type="button" id="pr1b" data-i="1">Double the speed</button><button type="button" id="pr1c" data-i="2">Double the radius</button><button type="button" id="pr1d" data-i="3">Quarter turn on</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 150" role="img" aria-label="A body on a circle with its velocity along the tangent and its acceleration towards the centre"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The speed is the same all round. The velocity changes because its direction changes, so the acceleration is not zero. Its size is v² / r = ω² r.</p>
+  </div>
+
+  <h2>2. Two bodies on one turntable</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Angular speed</span> <input type="range" id="tw" min="1" max="5" step="1" value="2" aria-label="Angular speed"><output id="twout"></output></label>
+      <label><span>Radius of body 1</span> <input type="range" id="tr1" min="1" max="6" step="1" value="2" aria-label="Radius of body 1"><output id="tr1out"></output></label>
+      <label><span>Radius of body 2</span> <input type="range" id="tr2" min="1" max="6" step="1" value="4" aria-label="Radius of body 2"><output id="tr2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (1 m and 2 m)</button><button type="button" id="pr2b" data-i="1">Turntable twice as fast</button><button type="button" id="pr2c" data-i="2">Same radius</button><button type="button" id="pr2d" data-i="3">Body 2 three times out</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 140" role="img" aria-label="Two bodies at different radii on one turntable with bars for their speeds and accelerations"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">With the same ω: v = ωr and a = ω² r, so both go in proportion to r. With the same speed v instead, the acceleration would go as 1 / r.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">A body at steady speed on a fixed circle (no change of speed, no tangential acceleration). Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const omega = (v, r) => v / r;
+const period = (v, r) => 2 * Math.PI * r / v;
+const accel = (v, r) => v * v / r;
+const speedFromOmega = (w, r) => w * r;
+const accelFromOmega = (w, r) => w * w * r;
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const arrow = (x0, y0, x1, y1, col) => { const a = Math.atan2(y1 - y0, x1 - x0), h = 7; return '<line x1="' + x0.toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + x1.toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="' + col + '" stroke-width="2.5"/><polygon points="' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' ' + (x1 - h * Math.cos(a - 0.4)).toFixed(1) + ',' + (y1 - h * Math.sin(a - 0.4)).toFixed(1) + ' ' + (x1 - h * Math.cos(a + 0.4)).toFixed(1) + ',' + (y1 - h * Math.sin(a + 0.4)).toFixed(1) + '" fill="' + col + '"/>'; };
+
+const CT1 = ["cr","cv","cp"];
+const PR1 = [[4,4,0],[4,8,0],[8,4,0],[4,4,90]];
+const FM1 = [v => num(v * 0.5, 1) + ' m', v => v + ' m/s', v => v + '\u00b0'];
+const calc1 = v => { const r = v.cr * 0.5, s = v.cv, p = v.cp; return { r, s, p, w: omega(s, r), T: period(s, r), a: accel(s, r) }; };
+const cards1 = (r) => [['Angular speed \u03c9 = v / r', num(r.w, 2) + ' rad/s'], ['Period T = 2\u03c0r / v', num(r.T, 2) + ' s'], ['Acceleration v\u00b2 / r', num(r.a, 2) + ' m/s\u00b2'], ['Frequency 1 / T', num(1 / r.T, 2) + ' Hz'], ['Turns in 10 s', num(10 / r.T, 1)]];
+const narr1 = (r) => `At <b>${r.s} m/s</b> on a circle of radius <b>${num(r.r, 1)} m</b> the body turns at <b>${num(r.w, 2)} rad/s</b> and takes <b>${num(r.T, 2)} s</b> for each turn. Its acceleration is <b>${num(r.a, 2)} m/s\u00b2</b> towards the centre, at right angles to the velocity, so the speed does not change but the direction does.`;
+const draw1svg = (r) => { const R = 20 + r.r * 10, cx = 160, cy = 78, th = r.p * Math.PI / 180, x = cx + R * Math.cos(th), y = cy - R * Math.sin(th); const vx = -Math.sin(th), vy = -Math.cos(th); const L = 8 + r.s * 3.5, La = Math.min(60, 8 + r.a * 3); return `<circle cx="${cx}" cy="${cy}" r="${R.toFixed(1)}" fill="none" stroke="#d1d5db"/><circle cx="${cx}" cy="${cy}" r="2" fill="#9ca3af"/>` + arrow(x, y, x + vx * L, y + vy * L, '#2563eb') + arrow(x, y, x + (cx - x) / R * La, y + (cy - y) / R * La, '#dc2626') + `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#f97316"/><text class="ts" x="10" y="12">blue: velocity (along the circle); red: acceleration (to the centre)</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["tw","tr1","tr2"];
+const PR2 = [[2,2,4],[4,2,4],[2,3,3],[2,2,6]];
+const FM2 = [v => v + ' rad/s', v => num(v * 0.5, 1) + ' m', v => num(v * 0.5, 1) + ' m'];
+const calc2 = v => { const w = v.tw, r1 = v.tr1 * 0.5, r2 = v.tr2 * 0.5; return { w, r1, r2, v1: speedFromOmega(w, r1), v2: speedFromOmega(w, r2), a1: accelFromOmega(w, r1), a2: accelFromOmega(w, r2), T: 2 * Math.PI / w }; };
+const cards2 = (r) => [['Period of both', num(r.T, 2) + ' s'], ['Speed of body 1', num(r.v1, 2) + ' m/s'], ['Speed of body 2', num(r.v2, 2) + ' m/s'], ['Acceleration of body 1', num(r.a1, 2) + ' m/s\u00b2'], ['Acceleration of body 2', num(r.a2, 2) + ' m/s\u00b2'], ['Ratio of the speeds', num(r.v2 / r.v1, 2)]];
+const narr2 = (r) => `Both bodies turn once in <b>${num(r.T, 2)} s</b>. The one at <b>${num(r.r2, 1)} m</b> goes <b>${num(r.v2 / r.v1, 2)}</b> times as fast and has <b>${num(r.a2 / r.a1, 2)}</b> times the acceleration of the one at <b>${num(r.r1, 1)} m</b>. At a fixed angular speed, the speed and the acceleration both grow with the radius.`;
+const draw2svg = (r) => { const bar = (y, w, col, lab) => `<text class="ts" x="10" y="${y - 3}">${lab}</text><rect x="10" y="${y}" width="${Math.max(2, w).toFixed(1)}" height="10" fill="${col}"/>`; return bar(20, r.v1 * 14, '#2563eb', 'v1 = ' + num(r.v1, 2) + ' m/s') + bar(46, r.v2 * 14, '#16a34a', 'v2 = ' + num(r.v2, 2) + ' m/s') + bar(80, r.a1 * 4, '#2563eb', 'a1 = ' + num(r.a1, 2) + ' m/s\u00b2') + bar(106, r.a2 * 4, '#16a34a', 'a2 = ' + num(r.a2, 2) + ' m/s\u00b2'); };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The model was compared with a numerical derivative (tests/circular-motion.test.js): the body’s position r(cos ωt, sin ωt) was stored at steps of 1 ms, and the velocity and acceleration were found from differences of the positions. They agree with v = rω and a = v²/r within 0.1 % for 100 random circles, and the acceleration points to the centre.","Hand case: 2 m radius at 4 m/s has ω = 2 rad/s, T = 3.14 s and a = 8 m/s²."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

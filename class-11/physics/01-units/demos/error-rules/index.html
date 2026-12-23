@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Errors in a sum, a product and a power</title>
+  <meta name="description" content="Measure two lengths with an error and see how the error grows when you add, subtract, multiply or raise to a power.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/01-units/">Chapter 1: Units and Measurement</a></div>
+  <h1>Errors in a sum, a product and a power</h1>
+  <p class="lede">Every measurement has an error. When two measured numbers are added or subtracted, their absolute errors add. When they are multiplied or divided, their percentage errors add. For a power, the percentage error is multiplied by the power.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Add, subtract, multiply</b><span>Two lengths with their errors. See what the error of the sum, the difference and the product is.</span></div>
+    <div class="step"><b>2. A power</b><span>The percentage error of a to the power p times b to the power q.</span></div>
+  </div>
+
+  <h2>1. Two lengths with their errors</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Length a</span> <input type="range" id="ea" min="10" max="50" step="1" value="25" aria-label="Length a"><output id="eaout"></output></label>
+      <label><span>Error in a</span> <input type="range" id="ed" min="1" max="10" step="1" value="5" aria-label="Error in a"><output id="edout"></output></label>
+      <label><span>Length b</span> <input type="range" id="eb" min="10" max="50" step="1" value="15" aria-label="Length b"><output id="ebout"></output></label>
+      <label><span>Error in b</span> <input type="range" id="ee" min="1" max="10" step="1" value="3" aria-label="Error in b"><output id="eeout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (25 ± 0.5, 15 ± 0.3)</button><button type="button" id="pr1b" data-i="1">Equal lengths</button><button type="button" id="pr1c" data-i="2">Nearly equal (a − b small)</button><button type="button" id="pr1d" data-i="3">Large error in b</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 140" role="img" aria-label="The two lengths and their sum, each drawn as a bar with its error range"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The worst case is used: the error of a sum or difference is da + db, and the percentage error of a product or quotient is da / a + db / b.</p>
+  </div>
+
+  <h2>2. A power: a to the p, times b to the q</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Error in a</span> <input type="range" id="pa" min="1" max="5" step="1" value="2" aria-label="Error in a"><output id="paout"></output></label>
+      <label><span>Power p</span> <input type="range" id="pp" min="-2" max="3" step="1" value="2" aria-label="Power p"><output id="ppout"></output></label>
+      <label><span>Error in b</span> <input type="range" id="pb" min="1" max="5" step="1" value="3" aria-label="Error in b"><output id="pbout"></output></label>
+      <label><span>Power q</span> <input type="range" id="pq" min="-2" max="3" step="1" value="1" aria-label="Power q"><output id="pqout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (a squared times b)</button><button type="button" id="pr2b" data-i="1">A cube: side 2 %</button><button type="button" id="pr2c" data-i="2">a over b squared</button><button type="button" id="pr2d" data-i="3">Both cubed</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 90" role="img" aria-label="Bars of the percentage error of a, b and the result"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">This is the usual rule for small errors. It is a first-order rule: for errors as large as 5 % the exact worst case differs from it by a small amount.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Worst-case errors only (no statistics) and the first-order rule. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const sumErr = (da, db) => da + db;
+const prodRelErr = (a, da, b, db) => da / a + db / b;
+const powRelErr = (p, ea, q, eb) => Math.abs(p) * ea + Math.abs(q) * eb; // ea, eb are relative errors
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const bar = (x0, x1, y, col, lab, sc) => `<rect x="${(10 + x0 * sc).toFixed(1)}" y="${y}" width="${Math.max(2, (x1 - x0) * sc).toFixed(1)}" height="12" fill="${col}" fill-opacity=".55"/><text class="ts" x="10" y="${y - 3}">${lab}</text>`;
+
+const CT1 = ["ea","ed","eb","ee"];
+const PR1 = [[25,5,15,3],[20,5,20,5],[25,5,24,5],[25,5,15,10]];
+const FM1 = [v => num(v, 0) + ' cm', v => '\u00b1' + num(v / 10, 1) + ' cm', v => num(v, 0) + ' cm', v => '\u00b1' + num(v / 10, 1) + ' cm'];
+const calc1 = v => { const a = v.ea, da = v.ed / 10, b = v.eb, db = v.ee / 10; return { a, da, b, db, s: a + b, ds: sumErr(da, db), d: a - b, dd: sumErr(da, db), p: a * b, rp: prodRelErr(a, da, b, db) }; };
+const cards1 = (r) => [['Sum a + b', num(r.s, 1) + ' \u00b1 ' + num(r.ds, 1) + ' cm'], ['Difference a \u2212 b', num(r.d, 1) + ' \u00b1 ' + num(r.dd, 1) + ' cm'], ['Percentage error of the difference', r.d === 0 ? 'no meaning: the difference is zero' : num(r.dd / Math.abs(r.d) * 100, 1) + ' %'], ['Product a \u00d7 b', num(r.p, 0) + ' cm\u00b2'], ['Percentage error of the product', num(r.rp * 100, 1) + ' %'], ['Absolute error of the product', '\u00b1 ' + num(r.p * r.rp, 1) + ' cm\u00b2']];
+const narr1 = (r) => `Adding or subtracting, the errors add: <b>${num(r.da, 1)} + ${num(r.db, 1)} = ${num(r.ds, 1)} cm</b>. For the product, the percentage errors add: <b>${num(r.da / r.a * 100, 1)} % + ${num(r.db / r.b * 100, 1)} % = ${num(r.rp * 100, 1)} %</b>.`;
+const draw1svg = (r) => { const sc = 4.5; return `<text class="ts" x="10" y="10">cm, 0 to 70</text>` + bar(r.a - r.da, r.a + r.da, 30, '#2563eb', 'a = ' + num(r.a, 1) + ' \u00b1 ' + num(r.da, 1), sc) + bar(r.b - r.db, r.b + r.db, 62, '#16a34a', 'b = ' + num(r.b, 1) + ' \u00b1 ' + num(r.db, 1), sc) + bar(r.s - r.ds, r.s + r.ds, 94, '#f97316', 'a + b = ' + num(r.s, 1) + ' \u00b1 ' + num(r.ds, 1), sc) + bar(Math.max(0, r.d - r.dd), r.d + r.dd, 124, '#9333ea', 'a \u2212 b = ' + num(r.d, 1) + ' \u00b1 ' + num(r.dd, 1), sc); };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["pa","pp","pb","pq"];
+const PR2 = [[2,2,3,1],[2,3,1,0],[2,1,3,-2],[1,3,1,3]];
+const FM2 = [v => v + ' %', v => num(v, 0), v => v + ' %', v => num(v, 0)];
+const calc2 = v => ({ ea: v.pa, eb: v.pb, p: v.pp, q: v.pq, e: powRelErr(v.pp, v.pa / 100, v.pq, v.pb / 100) * 100 });
+const cards2 = (r) => [['Error of a to the p', num(Math.abs(r.p) * r.ea, 0) + ' %'], ['Error of b to the q', num(Math.abs(r.q) * r.eb, 0) + ' %'], ['Error of the result', num(r.e, 0) + ' %'], ['Rule', '|p| \u00d7 (error of a) + |q| \u00d7 (error of b)']];
+const narr2 = (r) => `For z = a<sup>${num(r.p, 0)}</sup> b<sup>${num(r.q, 0)}</sup> the error is <b>${num(Math.abs(r.p), 0)} \u00d7 ${num(r.ea, 0)} % + ${num(Math.abs(r.q), 0)} \u00d7 ${num(r.eb, 0)} % = ${num(r.e, 0)} %</b>. A power multiplies the percentage error, and a negative power does too: dividing does not take the error away.`;
+const draw2svg = (r) => { const sc = 14; const row = (y, w, col, lab) => `<text class="ts" x="10" y="${y - 3}">${lab}</text><rect x="10" y="${y}" width="${Math.max(2, w * sc).toFixed(1)}" height="12" fill="${col}"/>`; return row(18, r.ea, '#2563eb', 'a: ' + num(r.ea, 0) + ' %') + row(48, r.eb, '#16a34a', 'b: ' + num(r.eb, 0) + ' %') + row(78, r.e, '#f97316', 'result: ' + num(r.e, 0) + ' %'); };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The rules were compared with a brute-force search (tests/error-rules.test.js): every corner of the error box of a and b was tried, and the largest change of the sum, the difference and the product was taken. For errors up to 1 % the rule agrees within 3 %, and at 5 % the rule is within 20 % of the exact worst case (it is a first-order rule).","The power rule was checked the same way for 200 random powers from −2 to 3.","Hand case: 25.0 ± 0.5 cm and 15.0 ± 0.3 cm give a sum of 40.0 ± 0.8 cm and a difference of 10.0 ± 0.8 cm (8 %)."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

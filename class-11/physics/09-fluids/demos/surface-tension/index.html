@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surface tension: capillary rise and bubbles</title>
+  <meta name="description" content="See how high a liquid rises in a thin tube, and how much extra pressure there is inside a drop or a bubble.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/09-fluids/">Chapter 9: Mechanical Properties of Fluids</a></div>
+  <h1>Surface tension: capillary rise and bubbles</h1>
+  <p class="lede">The surface of a liquid pulls on its edge with a force per unit length, the surface tension. In a thin tube this pull lifts water against its weight (or pushes mercury down). A curved surface also makes the pressure inside greater than outside, by 2T/R for a drop.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Capillary rise</b><span>The finer the tube, the higher the liquid goes. Mercury goes the other way.</span></div>
+    <div class="step"><b>2. Drops and bubbles</b><span>The smaller the bubble, the greater the extra pressure inside.</span></div>
+  </div>
+
+  <h2>1. Capillary rise in a thin tube</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Liquid</span> <input type="range" id="cl" min="0" max="2" step="1" value="0" aria-label="Liquid"><output id="clout"></output></label>
+      <label><span>Radius of the tube</span> <input type="range" id="cr" min="1" max="10" step="1" value="5" aria-label="Radius of the tube"><output id="crout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (water, 0.5 mm)</button><button type="button" id="pr1b" data-i="1">Finer tube (0.2 mm)</button><button type="button" id="pr1c" data-i="2">Mercury</button><button type="button" id="pr1d" data-i="3">Wide tube (1 mm)</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 140" role="img" aria-label="A thin tube in a dish of liquid with the liquid higher or lower inside"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The pull of the surface on the wall, 2π r T cos θ, holds up the weight of the column, ρ g π r² h. A negative h means the liquid is lower inside the tube. The numbers are round values at room temperature.</p>
+  </div>
+
+  <h2>2. The extra pressure inside a drop or a bubble</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>What it is</span> <input type="range" id="dk" min="0" max="2" step="1" value="0" aria-label="What it is"><output id="dkout"></output></label>
+      <label><span>Radius</span> <input type="range" id="dr" min="1" max="10" step="1" value="2" aria-label="Radius"><output id="drout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (water drop, 2 mm)</button><button type="button" id="pr2b" data-i="1">Soap bubble, 2 mm</button><button type="button" id="pr2c" data-i="2">Smaller drop, 1 mm</button><button type="button" id="pr2d" data-i="3">Large bubble, 10 mm</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 100" role="img" aria-label="Bars of the extra pressure inside"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">A small drop has a much larger excess pressure than a large one. The soap solution is taken as T = 0.03 N/m and water as T = 0.072 N/m. These are small pressures compared with the atmosphere (101000 Pa).</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Round values of T and the angle of contact, a clean tube, a small radius. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const G = 10;
+const LIQS = [{ n: 'water', T: 0.072, rho: 1000, th: 0 }, { n: 'mercury', T: 0.465, rho: 13600, th: 140 }, { n: 'alcohol', T: 0.022, rho: 800, th: 0 }];
+const riseCap = (T, th, rho, r) => 2 * T * Math.cos(th * Math.PI / 180) / (rho * G * r);
+const dropExcess = (T, R) => 2 * T / R;
+const soapExcess = (T, R) => 4 * T / R;
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["cl","cr"];
+const PR1 = [[0,5],[0,2],[1,5],[0,10]];
+const FM1 = [v => ['water', 'mercury', 'alcohol'][v], v => num(v * 0.1, 1) + ' mm'];
+const calc1 = v => { const L = LIQS[v.cl], r = v.cr * 1e-4, h = riseCap(L.T, L.th, L.rho, r); return { n: L.n, T: L.T, th: L.th, rho: L.rho, r, h }; };
+const cards1 = (r) => [['Rise h = 2T cos \u03b8 / (\u03c1 g r)', num(r.h * 1000, 1) + ' mm'], ['Surface tension T', r.T + ' N/m'], ['Angle of contact', r.th + '\u00b0'], ['Density', r.rho + ' kg/m\u00b3'], ['Rise times radius (h r)', num(r.h * r.r * 1e6, 2) + ' mm\u00b2']];
+const narr1 = (r) => r.h >= 0 ? `In a tube of radius <b>${num(r.r * 1000, 1)} mm</b>, ${r.n} (T = <b>${r.T} N/m</b>) rises <b>${num(r.h * 1000, 1)} mm</b>. Halve the radius and the rise doubles: h r is a constant, <b>${num(r.h * r.r * 1e6, 2)} mm\u00b2</b>.` : `Mercury does not wet glass (angle of contact <b>${r.th}\u00b0</b>), so in a tube of radius <b>${num(r.r * 1000, 1)} mm</b> it is <b>pushed down</b> by <b>${num(Math.abs(r.h) * 1000, 1)} mm</b> below the level outside.`;
+const draw1svg = (r) => { const level = 80, shift = Math.max(-30, Math.min(60, r.h * 1000 * 1.5)); return `<rect x="30" y="${level}" width="260" height="50" fill="#93c5fd" fill-opacity=".5"/><rect x="150" y="14" width="${4 + 18 * r.r * 1000 / 1}" height="${(level + 30 - 14)}" fill="none" stroke="#374151" stroke-width="2"/><rect x="${152}" y="${(level - shift).toFixed(1)}" width="${(4 + 18 * r.r * 1000 - 4).toFixed(1)}" height="${(shift + 30).toFixed(1)}" fill="#93c5fd" fill-opacity=".8"/><line x1="30" y1="${level}" x2="290" y2="${level}" stroke="#2563eb"/><text class="ts" x="30" y="10">${r.h >= 0 ? 'the liquid rises ' : 'the liquid is pushed down '}${num(Math.abs(r.h) * 1000, 1)} mm (picture exaggerated)</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["dk","dr"];
+const PR2 = [[0,2],[1,2],[0,1],[1,10]];
+const FM2 = [v => ['water drop in air', 'soap bubble', 'air bubble in water'][v], v => v + ' mm'];
+const calc2 = v => { const T = v.dk === 1 ? 0.03 : 0.072, R = v.dr * 1e-3, dp = v.dk === 1 ? soapExcess(T, R) : dropExcess(T, R); return { kind: ['water drop in air', 'soap bubble', 'air bubble in water'][v.dk], T, R, dp, surfaces: v.dk === 1 ? 2 : 1 }; };
+const cards2 = (r) => [['Extra pressure inside', num(r.dp, 1) + ' Pa'], ['Surface tension used', r.T + ' N/m'], ['Number of surfaces', r.surfaces], ['Formula', r.surfaces === 2 ? '4T / R' : '2T / R']];
+const narr2 = (r) => `A <b>${r.kind}</b> of radius <b>${num(r.R * 1000, 0)} mm</b> has <b>${num(r.dp, 1)} Pa</b> more pressure inside than outside. ${r.surfaces === 2 ? 'A soap bubble has two surfaces (inside and outside the film), so the excess is 4T / R.' : 'It has one surface, so the excess is 2T / R.'} Halve the radius and the excess doubles.`;
+const draw2svg = (r) => { const w = Math.min(290, r.dp / 300 * 290); return `<text class="ts" x="10" y="30">extra pressure inside: ${num(r.dp, 1)} Pa</text><rect x="10" y="36" width="${Math.max(2, w).toFixed(1)}" height="16" fill="#2563eb"/><text class="ts" x="10" y="80">scale: 300 Pa is the full bar; ${r.surfaces} surface${r.surfaces > 1 ? 's' : ''}</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The rise was compared with a separate derivation (tests/surface-tension.test.js): the energy of the column as a function of its height h was written as the gain in gravitational energy ½ ρ g π r² h² minus the surface energy released, 2π r h T cos θ, and the height of lowest energy was found by a search. It agrees with the model within 0.1 % for 100 random tubes and the three liquids. The extra pressure was found by the work method: the work 2T· d(area) when a bubble grows is equated to ΔP · d(volume) for a small change in radius, and agrees within 0.1 %.","Hand case: water in a 0.5 mm tube rises 29 mm; the excess pressure in a 2 mm soap bubble is 60 Pa."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

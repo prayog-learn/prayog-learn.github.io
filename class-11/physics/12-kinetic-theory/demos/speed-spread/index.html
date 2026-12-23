@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How fast are the molecules? rms, mean and most likely speed</title>
+  <meta name="description" content="Molecules in a gas move at many different speeds. See the spread of speeds for a gas and a temperature, and how the most likely speed, the mean speed and the rms speed compare. Then put two gases at the same temperature side by side.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px;max-width:40vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+svg.g .ax{stroke:var(--border-strong);stroke-width:1}
+svg.g .c1{fill:#2563eb;fill-opacity:.15;stroke:#1d4ed8;stroke-width:2.5}
+svg.g .c2{fill:#dc2626;fill-opacity:.12;stroke:#dc2626;stroke-width:2.5}
+svg.g .mk{stroke-width:1.8;stroke-dasharray:4 3}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/12-kinetic-theory/">Chapter 12: Kinetic Theory</a></div>
+  <h1>How fast are the molecules? rms, mean and most likely speed</h1>
+  <p class="lede">The molecules of a gas do not all have the same speed. The curve shows how the speeds are spread. Three speeds describe it: the most likely speed, the mean speed and the rms speed. All three grow with the square root of the temperature and fall with the square root of the molar mass.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. One gas</b><span>Pick a gas and a temperature. The dashed lines mark the three speeds. The most likely one is the peak.</span></div>
+    <div class="step"><b>2. Two gases</b><span>Oxygen against a lighter gas at the same temperature. Same energy per molecule, different speed.</span></div>
+  </div>
+
+  <h2>1. The spread of speeds</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl sel">Gas: <span id="gases"><button type="button" id="gH2" data-g="h2" aria-pressed="false">Hydrogen</button><button type="button" id="gHe" data-g="he" aria-pressed="false">Helium</button><button type="button" id="gN2" data-g="n2" aria-pressed="false">Nitrogen</button><button type="button" id="gO2" data-g="o2" aria-pressed="true">Oxygen</button><button type="button" id="gCO2" data-g="co2" aria-pressed="false">Carbon dioxide</button></span></div>
+    <div class="ctl"><label><span>Temperature T</span> <input type="range" id="sT" min="100" max="600" step="50" value="300" aria-label="Temperature in kelvin"><output id="sTout"></output></label></div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Oxygen, 300 K</button><button type="button" id="pr1b" data-i="1">Oxygen, 600 K</button><button type="button" id="pr1c" data-i="2">Hydrogen, 300 K</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 190" role="img" aria-label="Curve of how many molecules have each speed, with the most likely, mean and rms speeds marked"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Speeds in metres per second, R = 8.31 J per mol per K. Most likely speed = &radic;(2RT/M), mean speed = &radic;(8RT/&pi;M), rms speed = &radic;(3RT/M), with M the molar mass in kilograms. The mean energy per molecule is 3/2 k T for every gas. The curve and the three speeds beyond the rms are beyond the book.</p>
+  </div>
+
+  <h2>2. Two gases at the same temperature</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl sel">Compare oxygen (blue) with: <span id="cmp"><button type="button" id="cH2" data-g="h2" aria-pressed="false">Hydrogen</button><button type="button" id="cHe" data-g="he" aria-pressed="true">Helium</button><button type="button" id="cCO2" data-g="co2" aria-pressed="false">Carbon dioxide</button></span></div>
+    <div class="ctl"><label><span>Temperature T</span> <input type="range" id="sT2" min="100" max="600" step="50" value="300" aria-label="Temperature in kelvin for both gases"><output id="sT2out"></output></label></div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Cold, 100 K</button><button type="button" id="pr2b" data-i="1">Room, 300 K</button><button type="button" id="pr2c" data-i="2">Hot, 600 K</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 190" role="img" aria-label="Two speed curves, oxygen in blue and the other gas in red"></svg>
+    <div class="cards" id="cards2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: an ideal gas at equilibrium. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const R = 8.31, NA = 6.02e23, KB = R / NA;
+const GASES = { h2: ['Hydrogen', 0.002], he: ['Helium', 0.004], n2: ['Nitrogen', 0.028], o2: ['Oxygen', 0.032], co2: ['Carbon dioxide', 0.044] };
+function speeds(M, T) { return { vp: Math.sqrt(2 * R * T / M), mean: Math.sqrt(8 * R * T / (Math.PI * M)), rms: Math.sqrt(3 * R * T / M) }; }
+function pdf(M, T, v) { const a = M / (2 * R * T); return 4 * Math.PI * Math.pow(a / Math.PI, 1.5) * v * v * Math.exp(-a * v * v); }
+function compare(MA, MB, T) { const a = speeds(MA, T), b = speeds(MB, T); return { a, b, ratio: b.rms / a.rms, keA: 1.5 * KB * T, keB: 1.5 * KB * T }; }
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const XMAX = 3000, X = v => 20 + v / XMAX * 290;
+function curve(M, T, Y, cls) { const pts = []; for (let v = 0; v <= XMAX; v += 30) pts.push(X(v).toFixed(1) + ',' + Y(pdf(M, T, v)).toFixed(1)); return `<polygon class="${cls}" points="${X(0)},165 ${pts.join(' ')} ${X(XMAX)},165"/>`; }
+function axes() { let g = '<line class="ax" x1="20" y1="165" x2="310" y2="165"/>'; for (let v = 0; v <= 3000; v += 500) g += `<text class="ts" x="${X(v) - 8}" y="177">${v}</text>`; return g + '<text class="ts" x="110" y="188">speed (m/s)</text><text class="ts" x="4" y="12">share of molecules</text>'; }
+let gas = 'o2', other = 'he';
+function draw1() {
+  const T = +$('sT').value, M = GASES[gas][1], s = speeds(M, T); $('sTout').textContent = T + ' K';
+  for (const b of document.querySelectorAll('#gases button')) b.setAttribute('aria-pressed', String(b.dataset.g === gas));
+  let pk = 0; for (let v = 0; v <= XMAX; v += 10) pk = Math.max(pk, pdf(M, T, v));
+  const Y = p => 165 - p / pk * 135;
+  let g = axes() + curve(M, T, Y, 'c1');
+  [[s.vp, '#16a34a', 'v_p'], [s.mean, '#d97706', 'mean'], [s.rms, '#7c3aed', 'rms']].forEach(([v, c, t], i) => { if (v < XMAX) g += `<line class="mk" x1="${X(v).toFixed(1)}" y1="22" x2="${X(v).toFixed(1)}" y2="165" stroke="${c}"/><text class="ts" x="${(X(v) + 2).toFixed(1)}" y="${20 + i * 9}" style="fill:${c}">${t}</text>`; });
+  $('g1').innerHTML = g;
+  $('cards1').innerHTML = card('Most likely speed', num(s.vp, 0) + ' m/s') + card('Mean speed', num(s.mean, 0) + ' m/s') + card('Rms speed', num(s.rms, 0) + ' m/s') + card('Mean energy per molecule, 3/2 k T', num(1.5 * KB * T * 1e21, 2) + ' &times; 10<sup>&minus;21</sup> J');
+  $('n1').innerHTML = `${GASES[gas][0]} at <b>${T} K</b>: the most likely speed is <b>${num(s.vp, 0)} m/s</b>, the mean speed <b>${num(s.mean, 0)} m/s</b> and the rms speed <b>${num(s.rms, 0)} m/s</b>. The order is always most likely, then mean, then rms.`;
+}
+function draw2() {
+  const T = +$('sT2').value, c = compare(GASES.o2[1], GASES[other][1], T); $('sT2out').textContent = T + ' K';
+  for (const b of document.querySelectorAll('#cmp button')) b.setAttribute('aria-pressed', String(b.dataset.g === other));
+  let pk = 0; for (let v = 0; v <= XMAX; v += 10) pk = Math.max(pk, pdf(GASES.o2[1], T, v), pdf(GASES[other][1], T, v));
+  const Y = p => 165 - p / pk * 135;
+  $('g2').innerHTML = axes() + curve(GASES.o2[1], T, Y, 'c1') + curve(GASES[other][1], T, Y, 'c2');
+  $('cards2').innerHTML = card('Oxygen, rms speed', num(c.a.rms, 0) + ' m/s') + card(GASES[other][0] + ', rms speed', num(c.b.rms, 0) + ' m/s') + card('Ratio of rms speeds', num(c.ratio, 2) + ' = &radic;(M<sub>O2</sub> / M)') + card('Mean energy per molecule, both gases', num(c.keA * 1e21, 2) + ' &times; 10<sup>&minus;21</sup> J');
+  $('n2').innerHTML = `At <b>${T} K</b> every molecule of both gases has the same mean energy. The lighter ${GASES[other][0].toLowerCase()} molecules go <b>${num(c.ratio, 2)}</b> times as fast as oxygen in rms speed.`;
+}
+$('gases').onclick = e => { const g = e.target.dataset && e.target.dataset.g; if (g) { gas = g; draw1(); } };
+$('cmp').onclick = e => { const g = e.target.dataset && e.target.dataset.g; if (g) { other = g; draw2(); } };
+const P1 = [['o2', 300], ['o2', 600], ['h2', 300]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; gas = P1[+i][0]; $('sT').value = P1[+i][1]; draw1(); };
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('sT2').value = [100, 300, 600][+i]; draw2(); };
+$('sT').oninput = draw1; $('sT2').oninput = draw2;
+$('checks').innerHTML = [
+  'The three speeds were compared with numbers found by adding up the speed curve in 100000 small steps (tests/speed-spread.test.js): the mean speed, the rms speed and the position of the peak, for 40 random gases and temperatures. The curve adds up to 1 and the energy per molecule found from the curve is 3/2 k T. They agree within 0.1 %.',
+  'Hand case: oxygen at 300 K has most likely speed 395 m/s, mean 445 m/s and rms 483 m/s.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

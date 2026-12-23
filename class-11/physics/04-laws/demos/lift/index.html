@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>In a lift: apparent weight</title>
+  <meta name="description" content="Stand on a spring scale in a lift that speeds up, slows down or falls, and read the scale.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/04-laws/">Chapter 4: Laws of Motion</a></div>
+  <h1>In a lift: apparent weight</h1>
+  <p class="lede">A spring scale reads the force with which you press on it, not your mass. In a lift that accelerates, this force changes. Going up faster, or coming down slower, the scale reads more than your weight. Going up slower, or coming down faster, it reads less. In free fall it reads zero.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. The scale reading</b><span>Choose the acceleration of the lift. Read the scale.</span></div>
+    <div class="step"><b>2. A ride up</b><span>Start, a steady climb and the stop: three readings.</span></div>
+  </div>
+
+  <h2>1. The reading of a scale in a lift</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Your mass</span> <input type="range" id="lm" min="40" max="100" step="10" value="60" aria-label="Your mass"><output id="lmout"></output></label>
+      <label><span>Acceleration of the lift (up is +)</span> <input type="range" id="la" min="-10" max="5" step="1" value="0" aria-label="Acceleration of the lift (up is +)"><output id="laout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">At rest (or steady speed)</button><button type="button" id="pr1b" data-i="1">Speeding up, 2 up</button><button type="button" id="pr1c" data-i="2">Speeding up downward, 2</button><button type="button" id="pr1d" data-i="3">Free fall (cable cut)</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 130" role="img" aria-label="A person on a scale in a lift with the reading shown as a bar"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The scale reads the normal force N: N − m g = m a (up positive). The direction of the acceleration matters, not the direction of the velocity: a lift moving up but slowing down has a downward acceleration.</p>
+  </div>
+
+  <h2>2. A ride up: start, steady climb, stop</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Your mass</span> <input type="range" id="rm" min="40" max="100" step="10" value="60" aria-label="Your mass"><output id="rmout"></output></label>
+      <label><span>Acceleration at the start</span> <input type="range" id="r1" min="1" max="4" step="1" value="2" aria-label="Acceleration at the start"><output id="r1out"></output></label>
+      <label><span>Slowing down at the stop</span> <input type="range" id="r2" min="1" max="4" step="1" value="2" aria-label="Slowing down at the stop"><output id="r2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (60 kg, 2 and 2)</button><button type="button" id="pr2b" data-i="1">Quick start, gentle stop</button><button type="button" id="pr2c" data-i="2">Heavier person</button><button type="button" id="pr2d" data-i="3">Hard stop</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 120" role="img" aria-label="Three bars for the scale reading at the start, the steady climb and the stop"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">Starting up: a is up, so N = m (g + a1). Steady speed: N = m g. Slowing down while still going up: a is down, so N = m (g − a2).</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">g = 10 m/s², a rigid lift floor, a scale that reads the normal force. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const G = 10;
+const reading = (m, a) => Math.max(0, m * (G + a));     // a positive upward; zero if the floor cannot push (free fall or more)
+const ride = (m, a1, a2) => ({ start: reading(m, a1), steady: reading(m, 0), stop: reading(m, -a2) });
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const box = (x, y, w, h, col, lab) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + col + '" fill-opacity=".7" stroke="#374151"/><text class="ts" x="' + (x + 3) + '" y="' + (y + h / 2 + 3) + '">' + lab + '</text>';
+
+const CT1 = ["lm","la"];
+const PR1 = [[60,0],[60,2],[60,-2],[60,-10]];
+const FM1 = [v => v + ' kg', v => (v > 0 ? '+' : '') + v + ' m/s\u00b2'];
+const calc1 = v => { const R = reading(v.lm, v.la); return { m: v.lm, a: v.la, R, W: v.lm * 10 }; };
+const cards1 = (r) => [['Scale reads', num(r.R, 0) + ' N'], ['Your weight m g', num(r.W, 0) + ' N'], ['Reads like a mass of', num(r.R / 10, 1) + ' kg'], ['Compared with your weight', r.R > r.W ? 'heavier' : r.R < r.W ? 'lighter' : 'the same']];
+const narr1 = (r) => r.a <= -10 ? `In free fall the floor does not push at all: the scale reads <b>0</b>. You feel weightless although gravity still acts on you.` : `With the lift accelerating at <b>${r.a > 0 ? '+' : ''}${r.a} m/s\u00b2</b> (up is +), the scale reads <b>m (g + a) = ${r.m} \u00d7 ${10 + r.a} = ${num(r.R, 0)} N</b>. Your real weight is ${num(r.W, 0)} N. You feel ${r.R > r.W ? 'heavier' : r.R < r.W ? 'lighter' : 'your normal weight'}.`;
+const draw1svg = (r) => `<rect x="30" y="14" width="90" height="106" fill="none" stroke="#374151" stroke-width="2"/>` + box(50, 82, 50, 24, '#9ca3af', 'scale') + `<circle cx="75" cy="38" r="9" fill="#111827"/><line x1="75" y1="47" x2="75" y2="82" stroke="#111827" stroke-width="3"/><text class="ts" x="140" y="30">weight ${num(r.W, 0)} N</text><rect x="140" y="36" width="${Math.max(2, r.W / 1100 * 160).toFixed(1)}" height="12" fill="#9ca3af"/><text class="ts" x="140" y="74">scale reads ${num(r.R, 0)} N</text><rect x="140" y="80" width="${Math.max(2, r.R / 1100 * 160).toFixed(1)}" height="12" fill="${r.R > r.W ? '#dc2626' : r.R < r.W ? '#2563eb' : '#16a34a'}"/>`;
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["rm","r1","r2"];
+const PR2 = [[60,2,2],[60,4,1],[100,2,2],[60,1,4]];
+const FM2 = [v => v + ' kg', v => v + ' m/s\u00b2', v => v + ' m/s\u00b2'];
+const calc2 = v => { const s = ride(v.rm, v.r1, v.r2); return { m: v.rm, a1: v.r1, a2: v.r2, start: s.start, steady: s.steady, stop: s.stop }; };
+const cards2 = (r) => [['Start: m (g + a1)', num(r.start, 0) + ' N'], ['Steady climb: m g', num(r.steady, 0) + ' N'], ['Stop: m (g \u2212 a2)', num(r.stop, 0) + ' N'], ['Extra at the start', num(r.start - r.steady, 0) + ' N'], ['Missing at the stop', num(r.steady - r.stop, 0) + ' N']];
+const narr2 = (r) => `At the start the scale reads <b>${num(r.start, 0)} N</b>, at the steady climb <b>${num(r.steady, 0)} N</b>, and while stopping <b>${num(r.stop, 0)} N</b>. The steady climb reads the true weight because there is no acceleration, even though the lift is moving up.`;
+const draw2svg = (r) => { const row = (y, val, col, lab) => `<text class="ts" x="10" y="${y - 3}">${lab}: ${num(val, 0)} N</text><rect x="10" y="${y}" width="${Math.max(2, val / 1400 * 290).toFixed(1)}" height="12" fill="${col}"/>`; return row(24, r.start, '#dc2626', 'start (accelerating up)') + row(60, r.steady, '#16a34a', 'steady climb') + row(96, r.stop, '#2563eb', 'stopping (slowing down)'); };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The scale reading was compared with a separate simulation (tests/lift.test.js): a mass on a stiff damped spring (the scale) resting on a floor that is accelerated upward from rest was stepped forward with a step of 0.01 ms in the ground frame, and the spring force was read once it had settled. It agrees with m (g + a) within 0.5 % for 100 random lifts, with no formula for the reading used in the run.","Hand case: 60 kg in a lift accelerating up at 2 m/s² reads 720 N, and 0 in free fall."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A travelling wave: wavelength, period and speed</title>
+  <meta name="description" content="Change the wavelength and the frequency of a wave on a string and see its speed, period and wave number. Then send the wave into a new medium and see which quantities change.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/14-waves/">Chapter 14: Waves</a></div>
+  <h1>A travelling wave: wavelength, period and speed</h1>
+  <p class="lede">A wave on a string is y = a sin(kx &minus; &omega;t). The picture shows the string at one instant. Each point only moves up and down, and the pattern moves to the right at the speed v = &nu;&lambda;.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. The wave and its numbers</b><span>Change the wavelength and the frequency. Move the time slider and watch the pattern move while the dot only goes up and down.</span></div>
+    <div class="step"><b>2. Into a new medium</b><span>Send the wave across a joint where the speed changes. The frequency stays, the wavelength does not.</span></div>
+  </div>
+
+  <h2>1. Wavelength, frequency and speed</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Wavelength &lambda;</span> <input type="range" id="ll" min="1" max="8" step="1" value="4" aria-label="Wavelength in units of half a metre"><output id="llout"></output></label>
+      <label><span>Frequency &nu;</span> <input type="range" id="nu" min="1" max="8" step="1" value="2" aria-label="Frequency in units of half a hertz"><output id="nuout"></output></label>
+      <label><span>Time t</span> <input type="range" id="tt" min="0" max="20" step="1" value="0" aria-label="Time in units of 0.05 second"><output id="ttout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (2 m, 1 Hz)</button><button type="button" id="pr1b" data-i="1">Double the frequency</button><button type="button" id="pr1c" data-i="2">Double the wavelength</button><button type="button" id="pr1d" data-i="3">Half a period later</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 150" role="img" aria-label="A wave on a string at one instant, with a dot on the string at one place"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The string is 4 m long on the picture and the amplitude is 3 cm (drawn bigger). The orange dot is the piece of string at x = 1 m. The wave speed is v = &nu;&lambda; = &omega; / k.</p>
+  </div>
+
+  <h2>2. The wave goes into another string</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Frequency &nu;</span> <input type="range" id="n2f" min="1" max="4" step="1" value="2" aria-label="Frequency in hertz"><output id="n2fout"></output></label>
+      <label><span>Speed in the second string</span> <input type="range" id="v2" min="1" max="8" step="1" value="2" aria-label="Speed in the second string in metres per second"><output id="v2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Slower string</button><button type="button" id="pr2b" data-i="1">Faster string</button><button type="button" id="pr2c" data-i="2">Same string</button><button type="button" id="pr2d" data-i="3">Double the frequency</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 110" role="img" aria-label="A wave with different wavelengths on the two sides of a joint"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The speed in the first string is 4 m/s. The joint is in the middle of the picture.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: a perfect string, a harmonic wave and no loss. The picture does not show the small reflected wave at the joint. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+function wave(A, lam, nu, x, t) {
+  const k = 2 * Math.PI / lam, w = 2 * Math.PI * nu;
+  return { y: A * Math.sin(k * x - w * t), k, w, v: nu * lam, T: 1 / nu, vpMax: A * w };
+}
+const phaseDiff = (lam, d) => 2 * Math.PI * d / lam;
+function medium(nu, v1, v2) { return { lam1: v1 / nu, lam2: v2 / nu, ratio: v2 / v1 }; }
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const A0 = 0.03;
+function draw1() {
+  const lam = +$('ll').value / 2, nu = +$('nu').value / 2, t = +$('tt').value * 0.05;
+  $('llout').textContent = num(lam, 1) + ' m'; $('nuout').textContent = num(nu, 1) + ' Hz'; $('ttout').textContent = num(t, 2) + ' s';
+  const w = wave(A0, lam, nu, 0, 0), X = x => 10 + x / 4 * 300, Y = y => 75 - y / A0 * 50;
+  let pts = ''; for (let i = 0; i <= 160; i++) { const x = i / 40; pts += (i ? ' ' : '') + X(x).toFixed(1) + ',' + Y(wave(A0, lam, nu, x, t).y).toFixed(1); }
+  const d = wave(A0, lam, nu, 1, t).y;
+  $('g1').innerHTML = `<line x1="10" y1="75" x2="310" y2="75" stroke="#d1d5db"/><polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2"/><circle cx="${X(1).toFixed(1)}" cy="${Y(d).toFixed(1)}" r="5" fill="#f97316"/><line x1="${X(1).toFixed(1)}" y1="20" x2="${X(1).toFixed(1)}" y2="130" stroke="#f97316" stroke-dasharray="3 3" stroke-opacity=".5"/><text class="ts" x="10" y="146">x = 0 to 4 m; the dot is at x = 1 m</text>`;
+  $('cards1').innerHTML = card('Wave speed v = \u03bd\u03bb', num(w.v, 2) + ' m/s') + card('Period T', num(w.T, 2) + ' s') + card('Wave number k', num(w.k, 2) + ' rad/m') + card('Angular frequency \u03c9', num(w.w, 2) + ' rad/s') + card('Greatest speed of a piece of string', num(w.vpMax * 100, 1) + ' cm/s') + card('Phase difference over 0.5 m', num(phaseDiff(lam, 0.5), 2) + ' rad');
+  $('n1').innerHTML = `The wavelength is <b>${num(lam, 1)} m</b> and the frequency is <b>${num(nu, 1)} Hz</b>, so the wave moves at <b>${num(w.v, 2)} m/s</b>. The dot only goes up and down.`;
+}
+function draw2() {
+  const nu = +$('n2f').value, v2 = +$('v2').value, m = medium(nu, 4, v2);
+  $('n2fout').textContent = nu + ' Hz'; $('v2out').textContent = v2 + ' m/s';
+  const X = x => 10 + (x + 4) / 8 * 300, Y = y => 55 - y * 35, A = 1;
+  let pts = ''; for (let i = 0; i <= 200; i++) { const x = -4 + i * 8 / 200, lam = x < 0 ? m.lam1 : m.lam2; pts += (i ? ' ' : '') + X(x).toFixed(1) + ',' + Y(A * Math.sin(2 * Math.PI * x / lam)).toFixed(1); }
+  $('g2').innerHTML = `<line x1="10" y1="55" x2="310" y2="55" stroke="#d1d5db"/><line x1="${X(0)}" y1="10" x2="${X(0)}" y2="100" stroke="#9ca3af" stroke-dasharray="4 3"/><polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2"/><text class="ts" x="14" y="106">first string</text><text class="ts" x="${X(0) + 6}" y="106">second string</text>`;
+  $('cards2').innerHTML = card('Frequency in both strings', nu + ' Hz') + card('Speed in the first string', '4 m/s') + card('Speed in the second string', v2 + ' m/s') + card('Wavelength in the first string', num(m.lam1, 2) + ' m') + card('Wavelength in the second string', num(m.lam2, 2) + ' m') + card('Wavelength compared with the first', num(m.ratio, 2) + ' times');
+  $('n2').innerHTML = `The source fixes the frequency at <b>${nu} Hz</b>. In the second string the speed is <b>${v2} m/s</b>, so the wavelength changes from <b>${num(m.lam1, 2)} m</b> to <b>${num(m.lam2, 2)} m</b>.`;
+}
+const P1 = [[4, 2, 0], [4, 4, 0], [8, 2, 0], [4, 2, 10]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('ll').value = P1[+i][0]; $('nu').value = P1[+i][1]; $('tt').value = P1[+i][2]; draw1(); };
+const P2 = [[2, 2], [2, 8], [2, 4], [4, 2]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('n2f').value = P2[+i][0]; $('v2').value = P2[+i][1]; draw2(); };
+$('ll').oninput = draw1; $('nu').oninput = draw1; $('tt').oninput = draw1; $('n2f').oninput = draw2; $('v2').oninput = draw2;
+$('checks').innerHTML = [
+  'The model was compared with a step-by-step solution of the wave equation (tests/wave-travel.test.js). A sine wave y = a sin(kx \u2212 \u03c9t) was started on a string with speed c = \u03bd\u03bb and run forward for several periods in small steps. The solution kept the shape of the model. When c was made 5 % different from \u03bd\u03bb the two parted. In a second run a burst of waves of frequency \u03bd was sent along strings of different speeds, and the distance between its crests agreed with v / \u03bd within 3 %.',
+  'Hand case: 50 Hz and 0.4 m give 20 m/s. Two points 0.1 m apart on this wave differ in phase by \u03c0/2. A sound of 500 Hz going from air (340 m/s) into water (1500 m/s) has a wavelength of 0.68 m in air and 3.0 m in water.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

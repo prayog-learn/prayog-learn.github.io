@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Energy stored in a stretched wire</title>
+  <meta name="description" content="Stretch a wire with a force and see the extension, the energy stored and the energy in each cubic metre. Compare two wires under the same load.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/08-solids/">Chapter 8: Mechanical Properties of Solids</a></div>
+  <h1>Energy stored in a stretched wire</h1>
+  <p class="lede">A stretched wire stores energy, like a spring. The force grows from zero to F as the wire stretches by x, so the work done is the average force times the stretch: half of F x. Per unit volume it is half of the stress times the strain.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. One wire</b><span>Choose the load, the length and the thickness. See the stretch and the stored energy.</span></div>
+    <div class="step"><b>2. Two wires, one load</b><span>A second wire that is longer or thinner stores more energy.</span></div>
+  </div>
+
+  <h2>1. One wire</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Load</span> <input type="range" id="ef" min="10" max="100" step="10" value="50" aria-label="Load"><output id="efout"></output></label>
+      <label><span>Length</span> <input type="range" id="el" min="1" max="4" step="1" value="2" aria-label="Length"><output id="elout"></output></label>
+      <label><span>Cross-section</span> <input type="range" id="ea" min="1" max="4" step="1" value="2" aria-label="Cross-section"><output id="eaout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (50 N, 2 m, 1 mm²)</button><button type="button" id="pr1b" data-i="1">Double the load</button><button type="button" id="pr1c" data-i="2">Twice as long</button><button type="button" id="pr1d" data-i="3">Twice as thick</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 120" role="img" aria-label="The force against extension with the stored energy as the area of a triangle"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Steel, Y = 2 × 10¹¹ N/m². The wire stays within its elastic region, where the force grows in proportion to the extension.</p>
+  </div>
+
+  <h2>2. Two wires under the same load</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Load on each</span> <input type="range" id="tf" min="10" max="100" step="10" value="50" aria-label="Load on each"><output id="tfout"></output></label>
+      <label><span>Wire B is longer by</span> <input type="range" id="tn" min="1" max="4" step="1" value="2" aria-label="Wire B is longer by"><output id="tnout"></output></label>
+      <label><span>Wire B is thicker (area) by</span> <input type="range" id="tp" min="1" max="4" step="1" value="1" aria-label="Wire B is thicker (area) by"><output id="tpout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (B twice as long)</button><button type="button" id="pr2b" data-i="1">B twice as thick</button><button type="button" id="pr2c" data-i="2">B longer and thicker</button><button type="button" id="pr2d" data-i="3">B long and thin</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 100" role="img" aria-label="Bars for the energy stored in wire A and wire B"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">U = ½ F² L / (A Y). At a fixed load the energy goes as L / A: more length and less area both give a bigger stretch and so more stored energy.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Steel, within the elastic region, a uniform wire. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const Y = 2e11;                                                         // N/m^2, steel
+const extension = (F, L, A) => F * L / (A * Y);                         // A in m^2
+const stored = (F, L, A) => 0.5 * F * extension(F, L, A);
+const density = (F, A) => { const stress = F / A, strain = stress / Y; return 0.5 * stress * strain; };
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["ef","el","ea"];
+const PR1 = [[50,2,2],[100,2,2],[50,4,2],[50,2,4]];
+const FM1 = [v => v + ' N', v => v + ' m', v => num(v * 0.5, 1) + ' mm\u00b2'];
+const calc1 = v => { const A = v.ea * 0.5e-6, x = extension(v.ef, v.el, A); return { F: v.ef, L: v.el, A, x, U: stored(v.ef, v.el, A), u: density(v.ef, A), stress: v.ef / A }; };
+const cards1 = (r) => [['Extension x = F L / (A Y)', num(r.x * 1000, 3) + ' mm'], ['Energy stored \u00bd F x', num(r.U * 1000, 2) + ' mJ'], ['Stress F / A', num(r.stress / 1e6, 0) + ' MPa'], ['Energy per cubic metre \u00bd \u03c3 \u03b5', num(r.u / 1e3, 2) + ' kJ/m\u00b3']];
+const narr1 = (r) => `A load of <b>${r.F} N</b> stretches the <b>${r.L} m</b> wire by <b>${num(r.x * 1000, 3)} mm</b>. The energy stored is <b>\u00bd \u00d7 ${r.F} N \u00d7 ${num(r.x * 1000, 3)} mm = ${num(r.U * 1000, 2)} mJ</b>, the area of the triangle, not F \u00d7 x.`;
+const draw1svg = (r) => { const X = 30, W = 250; return `<line x1="30" y1="100" x2="300" y2="100" stroke="#d1d5db"/><polygon points="30,100 ${X + W},100 ${X + W},${(100 - r.F / 100 * 80).toFixed(1)}" fill="#93c5fd" fill-opacity=".7" stroke="#2563eb" stroke-width="2"/><text class="ts" x="30" y="12">force 0 to ${r.F} N against extension 0 to ${num(r.x * 1000, 2)} mm: the triangle is the energy</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["tf","tn","tp"];
+const PR2 = [[50,2,1],[50,1,2],[50,3,3],[50,4,1]];
+const FM2 = [v => v + ' N', v => v + ' times', v => v + ' times'];
+const calc2 = v => { const A = 1e-6, L = 2, a = stored(v.tf, L, A), b = stored(v.tf, L * v.tn, A * v.tp); return { F: v.tf, n: v.tn, p: v.tp, a, b, ratio: b / a }; };
+const cards2 = (r) => [['Energy in A', num(r.a * 1000, 2) + ' mJ'], ['Energy in B', num(r.b * 1000, 2) + ' mJ'], ['B compared with A', num(r.ratio, 2) + ' times'], ['Rule', 'U \u221d L / A at a fixed load']];
+const narr2 = (r) => `With the same load of <b>${r.F} N</b>, wire B is <b>${r.n}</b> times as long and has <b>${r.p}</b> times the area. It stretches <b>${num(r.n / r.p, 2)}</b> times as much and stores <b>${num(r.ratio, 2)}</b> times the energy of wire A.`;
+const draw2svg = (r) => { const m = Math.max(r.a, r.b); const bar = (y, val, col, lab) => `<text class="ts" x="10" y="${y - 3}">${lab}</text><rect x="10" y="${y}" width="${Math.max(2, val / m * 290).toFixed(1)}" height="14" fill="${col}"/>`; return bar(24, r.a, '#2563eb', 'wire A (2 m, 1 mm\u00b2): ' + num(r.a * 1000, 2) + ' mJ') + bar(66, r.b, '#16a34a', 'wire B: ' + num(r.b * 1000, 2) + ' mJ'); };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The wire was compared with a chain of springs (tests/elastic-energy.test.js): the wire was cut into 1000 short pieces, each a spring of stiffness 1000 A Y / L, joined end to end. The load was applied in 1000 equal small steps and the work done by the load was added up as F dx. The total extension and the total work agree with the model within 0.1 % for 100 random wires, and the sum of the energies of the 1000 springs gives the same total.","Hand case: 50 N on a 2 m wire of 1 mm² stretches it by 0.5 mm and stores 12.5 mJ."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

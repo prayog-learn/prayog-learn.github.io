@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The simple pendulum: length and gravity</title>
+  <meta name="description" content="Change the length of a simple pendulum, the pull of gravity and the size of the swing, and see the period. Then put the pendulum in a lift or a car and see how the effective gravity changes the period.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/13-oscillations/">Chapter 13: Oscillations</a></div>
+  <h1>The simple pendulum: length and gravity</h1>
+  <p class="lede">For a small swing, a pendulum takes T = 2&pi; &radic;(l / g) to swing to and fro. The mass of the bob does not matter. A longer pendulum is slower and a stronger g makes it faster. In a lift or a car, the g that matters is the effective one.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Length, g and size of swing</b><span>Change l and g, and widen the swing until the small-angle rule starts to fail.</span></div>
+    <div class="step"><b>2. In a lift or a car</b><span>Accelerate the support and see the effective g and the new period.</span></div>
+  </div>
+
+  <h2>1. The period of a pendulum</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl sel">Place: <span id="places"><button type="button" id="gE" data-g="10" aria-pressed="true">Earth (g = 10)</button><button type="button" id="gM" data-g="1.7" aria-pressed="false">Moon (g = 1.7)</button><button type="button" id="gJ" data-g="25" aria-pressed="false">Jupiter (g = 25)</button></span></div>
+    <div class="ctl">
+      <label><span>Length l</span> <input type="range" id="ll" min="25" max="400" step="25" value="100" aria-label="Length in centimetres"><output id="llout"></output></label>
+      <label><span>Swing angle</span> <input type="range" id="th" min="2" max="60" step="2" value="4" aria-label="Largest angle in degrees"><output id="thout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (1 m, Earth)</button><button type="button" id="pr1b" data-i="1">Four times the length</button><button type="button" id="pr1c" data-i="2">On the Moon</button><button type="button" id="pr1d" data-i="3">A wide swing (60&deg;)</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 150" role="img" aria-label="A pendulum drawn at its largest angle"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The simple formula is T = 2&pi; &radic;(l / g). The exact period is found from the full equation of motion, with sin &theta; and not &theta;, and is a little longer for a wide swing.</p>
+  </div>
+
+  <h2>2. A pendulum in a lift or a car</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl sel">The support: <span id="modes"><button type="button" id="mUp" data-m="up" aria-pressed="true">Lift going up faster</button><button type="button" id="mDown" data-m="down" aria-pressed="false">Lift going down faster</button><button type="button" id="mCar" data-m="car" aria-pressed="false">Car on a level road</button></span></div>
+    <div class="ctl">
+      <label><span>Acceleration a</span> <input type="range" id="aa" min="0" max="10" step="0.5" value="2.5" aria-label="Acceleration in metres per second squared"><output id="aaout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Lift up at 2.5</button><button type="button" id="pr2b" data-i="1">Lift down at 5</button><button type="button" id="pr2c" data-i="2">Free fall</button><button type="button" id="pr2d" data-i="3">Car at a = g</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 100" role="img" aria-label="Bars of the effective g and the period compared with the ground"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The pendulum is 1 m long on the Earth (g = 10). Up: g + a. Down: g &minus; a. Car: &radic;(g&sup2; + a&sup2;), and the pendulum swings about a tilted line. This part is beyond the book.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: a point bob on a light string, no air. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+function agm(a, b) { for (let i = 0; i < 40; i++) { const m = (a + b) / 2; b = Math.sqrt(a * b); a = m; } return a; }
+function period(l, g, thDeg) {
+  const T0 = 2 * Math.PI * Math.sqrt(l / g), th = thDeg * Math.PI / 180, Tx = T0 / agm(1, Math.cos(th / 2));
+  return { T0, Tx, err: (Tx / T0 - 1) * 100 };
+}
+function geff(g, mode, a) { return mode === 'up' ? g + a : mode === 'down' ? g - a : Math.sqrt(g * g + a * a); }
+function lift(l, g, mode, a) { const ge = geff(g, mode, a); return { ge, T: ge > 1e-9 ? 2 * Math.PI * Math.sqrt(l / ge) : Infinity }; }
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+let g = 10, mode = 'up';
+function draw1() {
+  const l = +$('ll').value / 100, th = +$('th').value, p = period(l, g, th);
+  $('llout').textContent = num(l, 2) + ' m'; $('thout').textContent = th + '\u00b0';
+  for (const b of document.querySelectorAll('#places button')) b.setAttribute('aria-pressed', String(+b.dataset.g === g));
+  const px = 160, py = 12, L = 20 + l * 28, rad = th * Math.PI / 180, bx = px + L * Math.sin(rad), by = py + L * Math.cos(rad);
+  $('g1').innerHTML = `<line x1="${px - 30}" y1="${py}" x2="${px + 30}" y2="${py}" stroke="#6b7280" stroke-width="3"/><line x1="${px}" y1="${py}" x2="${px}" y2="${py + L + 8}" stroke="#d1d5db" stroke-dasharray="4 3"/><line x1="${px}" y1="${py}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#6b7280" stroke-width="1.5"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="9" fill="#2563eb"/><text class="ts" x="8" y="144">drawn at the largest angle; the length is drawn in proportion</text>`;
+  $('cards1').innerHTML = card('Small-angle period', num(p.T0, 3) + ' s') + card('Exact period', num(p.Tx, 3) + ' s') + card('Exact is longer by', num(p.err, 2) + ' %') + card('Frequency (small swing)', num(1 / p.T0, 3) + ' Hz') + card('Period compared with 1 m on Earth', num(p.T0 / period(1, 10, 2).T0, 2) + ' times');
+  $('n1').innerHTML = `A pendulum <b>${num(l, 2)} m</b> long where g = <b>${g}</b> has the period <b>T = 2&pi;&radic;(l / g) = ${num(p.T0, 3)} s</b>. At ${th}&deg; the exact value is ${num(p.Tx, 3)} s, which is ${num(p.err, 2)} % longer.`;
+}
+function draw2() {
+  const a = +$('aa').value, L = 1, base = lift(L, 10, 'up', 0), r = lift(L, 10, mode, a);
+  $('aaout').textContent = num(a, 1) + ' m/s\u00b2';
+  for (const b of document.querySelectorAll('#modes button')) b.setAttribute('aria-pressed', String(b.dataset.m === mode));
+  const bar = (y, w, lab, col) => `<text class="ts" x="14" y="${y - 3}">${lab}</text><rect x="14" y="${y}" width="${Math.max(1, w * 290).toFixed(1)}" height="14" fill="${col}"/>`;
+  $('g2').innerHTML = bar(22, r.ge / 20, 'Effective g: ' + num(r.ge, 2) + ' m/s\u00b2', '#2563eb') + bar(66, r.T === Infinity ? 1 : Math.min(1, r.T / (3 * base.T)), 'Period: ' + (r.T === Infinity ? 'no swing' : num(r.T, 3) + ' s'), '#16a34a');
+  $('cards2').innerHTML = card('Effective g', num(r.ge, 2) + ' m/s\u00b2') + card('Period', r.T === Infinity ? 'no swing (infinite)' : num(r.T, 3) + ' s') + card('Period on the ground', num(base.T, 3) + ' s') + card('Compared with the ground', r.T === Infinity ? 'no swing' : num(r.T / base.T, 3) + ' times');
+  $('n2').innerHTML = r.T === Infinity ? `The support falls freely: the effective g is <b>0</b>, so the bob has no force to bring it back and does <b>not swing</b>.` : `With a = <b>${num(a, 1)} m/s&sup2;</b> the effective g is <b>${num(r.ge, 2)} m/s&sup2;</b>, so the period is <b>${num(r.T, 3)} s</b> instead of ${num(base.T, 3)} s on the ground.`;
+}
+$('places').onclick = e => { const t = e.target.dataset && e.target.dataset.g; if (t) { g = +t; draw1(); } };
+$('modes').onclick = e => { const t = e.target.dataset && e.target.dataset.m; if (t) { mode = t; draw2(); } };
+const P1 = [[100, 4, 10], [400, 4, 10], [100, 4, 1.7], [100, 60, 10]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('ll').value = P1[+i][0]; $('th').value = P1[+i][1]; g = P1[+i][2]; draw1(); };
+const P2 = [['up', 2.5], ['down', 5], ['down', 10], ['car', 10]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; mode = P2[+i][0]; $('aa').value = P2[+i][1]; draw2(); };
+$('ll').oninput = draw1; $('th').oninput = draw1; $('aa').oninput = draw2;
+$('checks').innerHTML = [
+  'The periods were compared with a step-by-step run (tests/pendulum-period.test.js): the full equation of motion was solved in small fourth-order steps and the period timed between zero crossings, for 40 random lengths, g and angles. The exact period agrees within 0.01 %, and the small-angle formula agrees within 0.1 % at 2&deg;. For the car, the pendulum was released in the accelerating frame with the pseudo-force included, and the period of the small swing about the tilted rest line matches &radic;(g&sup2; + a&sup2;).',
+  'Hand case: l = 2.5 m and g = 10 give T = 3.14 s; four times the length doubles T; on the Moon (g = 1.7) T is 2.4 times longer; in a lift going up at 2.5 m/s&sup2; a 2.0 s pendulum has a period of 1.79 s.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

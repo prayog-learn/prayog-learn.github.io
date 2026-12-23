@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work as the area under a force graph</title>
+  <meta name="description" content="Draw a force against position graph, find the work as the area under it, and find the speed gained. Then stretch a spring and see the work as a triangle.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/05-work-energy/">Chapter 5: Work, Energy and Power</a></div>
+  <h1>Work as the area under a force graph</h1>
+  <p class="lede">When a force changes as a body moves, the work is the area between the force graph and the position axis, with area below the axis counted as negative. The work equals the gain in kinetic energy. A spring is the simplest changing force: F = kx.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. A changing force</b><span>Set the force at three places. The graph joins them in straight lines.</span></div>
+    <div class="step"><b>2. A spring</b><span>The work to stretch a spring is the area of a triangle.</span></div>
+  </div>
+
+  <h2>1. The work done by a changing force</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Force at 0 m</span> <input type="range" id="w0" min="-10" max="20" step="5" value="0" aria-label="Force at 0 m"><output id="w0out"></output></label>
+      <label><span>Force at 2 m</span> <input type="range" id="w1" min="-10" max="20" step="5" value="20" aria-label="Force at 2 m"><output id="w1out"></output></label>
+      <label><span>Force at 4 m</span> <input type="range" id="w2" min="-10" max="20" step="5" value="10" aria-label="Force at 4 m"><output id="w2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (0, 20, 10 N)</button><button type="button" id="pr1b" data-i="1">Steady 10 N</button><button type="button" id="pr1c" data-i="2">Force reverses</button><button type="button" id="pr1d" data-i="3">Rising to 20 N</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 140" role="img" aria-label="Force against position with the area under it shaded"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Each piece is a trapezoid of width 2 m, so its area is the average of the two forces times 2. A negative force takes energy away.</p>
+  </div>
+
+  <h2>2. Stretching a spring</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Spring constant</span> <input type="range" id="sk" min="50" max="400" step="50" value="200" aria-label="Spring constant"><output id="skout"></output></label>
+      <label><span>Start of stretch</span> <input type="range" id="sx1" min="0" max="20" step="5" value="0" aria-label="Start of stretch"><output id="sx1out"></output></label>
+      <label><span>End of stretch</span> <input type="range" id="sx2" min="5" max="40" step="5" value="20" aria-label="End of stretch"><output id="sx2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (0 to 20 cm)</button><button type="button" id="pr2b" data-i="1">Twice as far (0 to 40 cm)</button><button type="button" id="pr2c" data-i="2">Stiffer spring</button><button type="button" id="pr2d" data-i="3">From 20 to 40 cm</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 130" role="img" aria-label="The force of a spring against its extension with the work area shaded"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">From the natural length the area is a triangle: ½ × x × kx = ½ k x². Doubling the stretch gives four times the work.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Forces in a line, straight-line segments between three points, a body that starts from rest. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// force at x = 0, 2, 4 m joined by straight lines; work = area (trapezoids)
+const workPiece = (f0, f1, f2) => (f0 + f1) / 2 * 2 + (f1 + f2) / 2 * 2;
+const speedFromRest = (W, m) => (W > 0 ? Math.sqrt(2 * W / m) : 0);
+const springWork = (k, x1, x2) => 0.5 * k * (x2 * x2 - x1 * x1);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["w0","w1","w2"];
+const PR1 = [[0,20,10],[10,10,10],[10,0,-10],[0,10,20]];
+const FM1 = [v => v + ' N', v => v + ' N', v => v + ' N'];
+const calc1 = v => { const W = workPiece(v.w0, v.w1, v.w2); return { f: [v.w0, v.w1, v.w2], W, v: speedFromRest(W, 2), area1: (v.w0 + v.w1), area2: (v.w1 + v.w2) }; };
+const cards1 = (r) => [['Work, first 2 m', num(r.area1, 0) + ' J'], ['Work, second 2 m', num(r.area2, 0) + ' J'], ['Total work', num(r.W, 0) + ' J'], ['Speed gained by a 2 kg body from rest', r.W > 0 ? num(r.v, 2) + ' m/s' : 'it does not speed up']];
+const narr1 = (r) => `The first 2 m give <b>${num(r.area1, 0)} J</b> (a trapezoid) and the second 2 m give <b>${num(r.area2, 0)} J</b>. The total work is <b>${num(r.W, 0)} J</b>, which is the gain in kinetic energy. ${r.W > 0 ? `A 2 kg body starting from rest would have <b>${num(r.v, 2)} m/s</b>.` : 'The body does not gain speed.'}`;
+const draw1svg = (r) => { const X = x => 30 + x / 4 * 260, Y = f => 90 - f / 20 * 70; const pts = [[0, r.f[0]], [2, r.f[1]], [4, r.f[2]]]; const poly = `${X(0)},${Y(0)} ` + pts.map(p => `${X(p[0])},${Y(p[1])}`).join(' ') + ` ${X(4)},${Y(0)}`; return `<polygon points="${poly}" fill="#93c5fd" fill-opacity=".6" stroke="none"/><polyline points="${pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.5"/><line x1="30" y1="${Y(0)}" x2="290" y2="${Y(0)}" stroke="#6b7280"/><text class="ts" x="30" y="132">0 to 4 m; force \u221210 to 20 N; area below the axis is negative</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["sk","sx1","sx2"];
+const PR2 = [[200,0,20],[200,0,40],[400,0,20],[200,20,40]];
+const FM2 = [v => v + ' N/m', v => v + ' cm', v => v + ' cm'];
+const calc2 = v => { const x1 = v.sx1 / 100, x2 = Math.max(v.sx2, v.sx1) / 100; return { k: v.sk, x1, x2, F2: v.sk * x2, W: springWork(v.sk, x1, x2), wrong: v.sk * x2 * (x2 - x1) }; };
+const cards2 = (r) => [['Force at the end', num(r.F2, 0) + ' N'], ['Work done (area)', num(r.W, 1) + ' J'], ['\u00bd k (x2\u00b2 \u2212 x1\u00b2)', num(r.W, 1) + ' J'], ['Wrong: end force \u00d7 distance', num(r.wrong, 1) + ' J']];
+const narr2 = (r) => `The force grows from <b>${num(r.k * r.x1, 0)} N</b> to <b>${num(r.F2, 0)} N</b>, so the work is the area of the shaded shape: <b>${num(r.W, 1)} J</b>. Using the end force for the whole distance would give <b>${num(r.wrong, 1)} J</b>, which is too much.`;
+const draw2svg = (r) => { const X = x => 30 + x / 0.4 * 260, Y = f => 105 - f / 160 * 85; return `<polygon points="${X(r.x1)},${Y(0)} ${X(r.x1)},${Y(r.k * r.x1)} ${X(r.x2)},${Y(r.k * r.x2)} ${X(r.x2)},${Y(0)}" fill="#93c5fd" fill-opacity=".6"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0.4)}" y2="${Y(r.k * 0.4)}" stroke="#2563eb" stroke-width="2.5"/><line x1="30" y1="${Y(0)}" x2="290" y2="${Y(0)}" stroke="#6b7280"/><text class="ts" x="30" y="124">extension 0 to 40 cm; force up to 160 N</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The areas were compared with a numerical integral (tests/force-graph-work.test.js): the force graph was cut into 100000 thin strips and the strips were added. For 200 random three-point graphs the model is within 0.01 % of the sum, and the sum of the strips for F = kx matches ½ k (x2² − x1²).","Hand case: forces of 0, 20 and 10 N at 0, 2 and 4 m give 20 J + 30 J = 50 J, and a 2 kg body from rest then moves at 7.07 m/s."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speed of a wave on a string and in air</title>
+  <meta name="description" content="Change the tension and the mass per metre of a string and see the wave speed. Then change the temperature, the pressure and the kind of gas and see the speed of sound.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/14-waves/">Chapter 14: Waves</a></div>
+  <h1>Speed of a wave on a string and in air</h1>
+  <p class="lede">On a string the wave speed is &radic;(T / &mu;): a tighter string is faster and a heavier string is slower. In a gas the speed of sound is &radic;(&gamma;P / &rho;). Both come from the same idea: speed = &radic;(a force that pulls back / an inertia).</p>
+
+  <div class="steps">
+    <div class="step"><b>1. A stretched string</b><span>Change the tension and the mass per metre and see the speed and the time a pulse takes to cross.</span></div>
+    <div class="step"><b>2. Sound in a gas</b><span>Change the temperature, the pressure and the kind of gas. Compare Newton's value with Laplace's.</span></div>
+  </div>
+
+  <h2>1. A pulse on a string</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Tension T</span> <input type="range" id="tn" min="1" max="16" step="1" value="4" aria-label="Tension in units of 10 newtons"><output id="tnout"></output></label>
+      <label><span>Mass per metre &mu;</span> <input type="range" id="mu" min="1" max="8" step="1" value="2" aria-label="Mass per metre in units of 5 grams per metre"><output id="muout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (40 N, 10 g/m)</button><button type="button" id="pr1b" data-i="1">Four times the tension</button><button type="button" id="pr1c" data-i="2">Four times the mass per metre</button><button type="button" id="pr1d" data-i="3">Both four times</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 90" role="img" aria-label="A bar showing the speed, compared with the greatest speed on the slider range"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The string is 2 m long. The speed is v = &radic;(T / &mu;), with &mu; in kg per metre. The time for a pulse to cross is 2 m divided by v.</p>
+  </div>
+
+  <h2>2. Sound in a gas</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl sel">Gas: <span id="gases"><button type="button" id="gAir" data-gas="air" aria-pressed="true">Air</button><button type="button" id="gH2" data-gas="h2" aria-pressed="false">Hydrogen</button><button type="button" id="gHe" data-gas="he" aria-pressed="false">Helium</button></span></div>
+    <div class="ctl">
+      <label><span>Temperature</span> <input type="range" id="tc" min="-40" max="340" step="20" value="20" aria-label="Temperature in degrees Celsius"><output id="tcout"></output></label>
+      <label><span>Pressure</span> <input type="range" id="pp" min="50" max="200" step="50" value="100" aria-label="Pressure in kilopascals"><output id="ppout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (air, 20 &deg;C, 100 kPa)</button><button type="button" id="pr2b" data-i="1">Hotter (300 &deg;C)</button><button type="button" id="pr2c" data-i="2">Double the pressure</button><button type="button" id="pr2d" data-i="3">Hydrogen</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 100" role="img" aria-label="Bars of the speed of sound by Laplace and by Newton"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">Laplace: v = &radic;(&gamma;P / &rho;), because the changes are adiabatic. Newton: v = &radic;(P / &rho;), which assumed a constant temperature. The density follows from &rho; = PM / RT with R = 8.31. The part about temperature and the kind of gas goes beyond the book.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: an ideal gas with &gamma; = 1.40 for air and hydrogen and 1.67 for helium (no change of &gamma; with the temperature), and a perfect string. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const R = 8.31;
+const stringSpeed = (T, mu) => Math.sqrt(T / mu);
+const gasDensity = (P, M, Tk) => P * M / (R * Tk);
+const laplace = (gamma, P, rho) => Math.sqrt(gamma * P / rho);
+const newton = (P, rho) => Math.sqrt(P / rho);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const GAS = { air: { name: 'air', gamma: 1.4, M: 0.029 }, h2: { name: 'hydrogen', gamma: 1.4, M: 0.002 }, he: { name: 'helium', gamma: 1.67, M: 0.004 } };
+let gas = 'air';
+function draw1() {
+  const T = +$('tn').value * 10, mu = +$('mu').value * 0.005, v = stringSpeed(T, mu), v0 = stringSpeed(40, 0.01), t = 2 / v;
+  $('tnout').textContent = T + ' N'; $('muout').textContent = num(mu * 1000, 0) + ' g/m';
+  const vmax = stringSpeed(160, 0.005), w = Math.max(2, v / vmax * 290);
+  $('g1').innerHTML = `<text class="ts" x="14" y="26">Wave speed: ${num(v, 1)} m/s</text><rect x="14" y="30" width="${w.toFixed(1)}" height="16" fill="#2563eb"/><text class="ts" x="14" y="70">Time to cross 2 m: ${num(t * 1000, 1)} ms</text><rect x="14" y="74" width="${Math.max(2, t / (2 / stringSpeed(10, 0.04)) * 290).toFixed(1)}" height="10" fill="#16a34a"/>`;
+  $('cards1').innerHTML = card('Wave speed', num(v, 1) + ' m/s') + card('Time to cross 2 m', num(t * 1000, 1) + ' ms') + card('Speed compared with the start', num(v / v0, 2) + ' times') + card('Mass per metre', num(mu, 3) + ' kg/m');
+  $('n1').innerHTML = `With a tension of <b>${T} N</b> and <b>${num(mu * 1000, 0)} g</b> in every metre, the speed is <b>${num(v, 1)} m/s</b>. A pulse crosses the 2 m string in <b>${num(t * 1000, 1)} ms</b>.`;
+}
+function draw2() {
+  const g = GAS[gas], Tc = +$('tc').value, Tk = Tc + 273.15, P = +$('pp').value * 1000, rho = gasDensity(P, g.M, Tk), vL = laplace(g.gamma, P, rho), vN = newton(P, rho);
+  $('tcout').textContent = Tc + ' \u00b0C'; $('ppout').textContent = (P / 1000) + ' kPa';
+  for (const b of document.querySelectorAll('#gases button')) b.setAttribute('aria-pressed', String(b.dataset.gas === gas));
+  const vm = 1500, bar = (y, v, lab, col) => `<text class="ts" x="14" y="${y - 3}">${lab}</text><rect x="14" y="${y}" width="${Math.max(2, v / vm * 290).toFixed(1)}" height="14" fill="${col}"/>`;
+  $('g2').innerHTML = bar(24, vL, 'Laplace: ' + num(vL, 0) + ' m/s', '#2563eb') + bar(66, vN, 'Newton: ' + num(vN, 0) + ' m/s', '#9ca3af');
+  $('cards2').innerHTML = card('Speed of sound (Laplace)', num(vL, 1) + ' m/s') + card('Newton\u2019s value', num(vN, 1) + ' m/s') + card('Laplace / Newton', num(vL / vN, 3)) + card('Density', num(rho, 3) + ' kg/m\u00b3') + card('Absolute temperature', num(Tk, 1) + ' K');
+  $('n2').innerHTML = `In <b>${g.name}</b> at <b>${Tc} &deg;C</b> and <b>${P / 1000} kPa</b> the density is ${num(rho, 3)} kg/m&sup3; and sound travels at <b>${num(vL, 1)} m/s</b>. Newton&rsquo;s formula would give ${num(vN, 1)} m/s, which is too small by a factor &radic;&gamma; = ${num(Math.sqrt(g.gamma), 3)}.`;
+}
+const P1 = [[4, 2], [16, 2], [4, 8], [16, 8]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('tn').value = P1[+i][0]; $('mu').value = P1[+i][1]; draw1(); };
+const P2 = [['air', 20, 100], ['air', 300, 100], ['air', 20, 200], ['h2', 20, 100]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; gas = P2[+i][0]; $('tc').value = P2[+i][1]; $('pp').value = P2[+i][2]; draw2(); };
+$('gases').onclick = e => { const t = e.target.dataset && e.target.dataset.gas; if (t) { gas = t; draw2(); } };
+$('tn').oninput = draw1; $('mu').oninput = draw1; $('tc').oninput = draw2; $('pp').oninput = draw2;
+$('checks').innerHTML = [
+  'The string speed was compared with a chain of small beads joined by a tight string (tests/string-speed.test.js). Each bead has the mass of its piece of string, the tension gives the restoring force on it, and Newton\u2019s second law was stepped forward. The time for the top of a pulse to cross a set distance gives the speed, and it agrees with \u221a(T/\u03bc) within 2 % for 20 random strings.',
+  'The speed of sound was compared with a step-by-step run of a gas in a tube (mass and momentum kept, with the pressure following P \u221d \u03c1^\u03b3 for adiabatic changes). A small pulse moves at \u221a(\u03b3P/\u03c1) within 2 %. With \u03b3 = 1 (constant temperature) it moves at Newton\u2019s \u221a(P/\u03c1), which is smaller by \u221a\u03b3.',
+  'Hand case: air at 20 \u00b0C and 100 kPa has a density of about 1.19 kg/m\u00b3, and the speed of sound is about 343 m/s. Doubling the pressure at a constant temperature doubles the density and leaves the speed as it was.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

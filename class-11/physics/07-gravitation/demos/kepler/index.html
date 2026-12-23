@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kepler’s laws</title>
+  <meta name="description" content="See how the period of a planet grows with its distance from the sun, and how an elliptical orbit is faster near the sun and slower far from it.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/07-gravitation/">Chapter 7: Gravitation</a></div>
+  <h1>Kepler’s laws</h1>
+  <p class="lede">Kepler found three laws for the planets. Orbits are ellipses with the sun at one focus. A line from the sun to a planet sweeps out equal areas in equal times. And the square of the period is proportional to the cube of the average distance.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Period and distance</b><span>Move a planet out. The period grows faster than the distance.</span></div>
+    <div class="step"><b>2. A stretched ellipse</b><span>Make the orbit more elongated and see the speed at the nearest and the farthest point.</span></div>
+  </div>
+
+  <h2>1. The period grows with the distance</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Distance from the sun</span> <input type="range" id="ka" min="1" max="20" step="1" value="2" aria-label="Distance from the sun"><output id="kaout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (1 AU, like the earth)</button><button type="button" id="pr1b" data-i="1">Four times as far (4 AU)</button><button type="button" id="pr1c" data-i="2">Near Mars (1.5 AU)</button><button type="button" id="pr1d" data-i="3">Near Jupiter (5 AU)</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 130" role="img" aria-label="The period against the distance with the chosen planet marked"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">With T in years and a in AU the law T² = a³ holds exactly. One AU is the average earth–sun distance. The earth goes round at about 30 km/s.</p>
+  </div>
+
+  <h2>2. An elongated orbit</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Elongation e</span> <input type="range" id="ke" min="0" max="8" step="1" value="5" aria-label="Elongation e"><output id="keout"></output></label>
+      <label><span>Average distance a</span> <input type="range" id="kb" min="1" max="8" step="1" value="2" aria-label="Average distance a"><output id="kbout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (e = 0.5, a = 1 AU)</button><button type="button" id="pr2b" data-i="1">Nearly circular</button><button type="button" id="pr2c" data-i="2">Very elongated</button><button type="button" id="pr2d" data-i="3">Bigger orbit</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 140" role="img" aria-label="An elliptical orbit with the sun at one focus"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The speeds go in the inverse ratio of the distances: v nearest × r nearest = v farthest × r farthest (equal areas in equal times). The period does not depend on e.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">One planet and a fixed sun, in AU and years. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// units: distances in AU, time in years, so GM = 4 pi^2
+const GM = 4 * Math.PI * Math.PI;
+const periodYears = a => Math.pow(a, 1.5);
+const circSpeed = a => Math.sqrt(GM / a);                    // AU per year
+const periSpeed = (a, e) => Math.sqrt(GM / a * (1 + e) / (1 - e));
+const apheSpeed = (a, e) => Math.sqrt(GM / a * (1 - e) / (1 + e));
+const AUKMS = 4.74047;                                        // 1 AU per year in km/s
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["ka"];
+const PR1 = [[2],[8],[3],[10]];
+const FM1 = [v => num(v * 0.5, 1) + ' AU'];
+const calc1 = v => { const a = v.ka * 0.5; return { a, T: periodYears(a), v: circSpeed(a) * AUKMS, ratio: Math.pow(periodYears(a), 2) / Math.pow(a, 3) }; };
+const cards1 = (r) => [['Period T', num(r.T, 2) + (r.T === 1 ? ' year' : ' years')], ['T\u00b2', num(r.T * r.T, 2)], ['a\u00b3', num(r.a * r.a * r.a, 2)], ['T\u00b2 / a\u00b3', num(r.ratio, 2)], ['Orbital speed (circular)', num(r.v, 1) + ' km/s']];
+const narr1 = (r) => `At <b>${num(r.a, 1)} AU</b> a planet takes <b>${num(r.T, 2)} ${r.T === 1 ? 'year' : 'years'}</b> to go round. T\u00b2 = <b>${num(r.T * r.T, 2)}</b> and a\u00b3 = <b>${num(r.a * r.a * r.a, 2)}</b>: the ratio is <b>${num(r.ratio, 2)}</b> for every distance. Farther planets are slower, at <b>${num(r.v, 1)} km/s</b>.`;
+const draw1svg = (r) => { const X = a => 30 + a / 10 * 270, Y = T => 110 - T / 32 * 95; let pts = ''; for (let i = 0; i <= 100; i++) { const a = i / 10; pts += X(a).toFixed(1) + ',' + Y(periodYears(a)).toFixed(1) + ' '; } return `<line x1="30" y1="110" x2="300" y2="110" stroke="#d1d5db"/><polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2"/><circle cx="${X(r.a).toFixed(1)}" cy="${Y(r.T).toFixed(1)}" r="5" fill="#f97316"/><text class="ts" x="30" y="10">period in years against distance in AU (0 to 10 AU)</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["ke","kb"];
+const PR2 = [[5,2],[1,2],[8,2],[5,6]];
+const FM2 = [v => num(v / 10, 1), v => num(v * 0.5, 1) + ' AU'];
+const calc2 = v => { const e = v.ke / 10, a = v.kb * 0.5; return { e, a, rp: a * (1 - e), ra: a * (1 + e), vp: periSpeed(a, e) * AUKMS, va: apheSpeed(a, e) * AUKMS, T: periodYears(a), ratio: (1 + e) / (1 - e) }; };
+const cards2 = (r) => [['Nearest distance', num(r.rp, 2) + ' AU'], ['Farthest distance', num(r.ra, 2) + ' AU'], ['Speed at the nearest', num(r.vp, 1) + ' km/s'], ['Speed at the farthest', num(r.va, 1) + ' km/s'], ['Speed ratio', num(r.ratio, 2)], ['Period', num(r.T, 2) + (r.T === 1 ? ' year' : ' years')]];
+const narr2 = (r) => `With e = <b>${num(r.e, 1)}</b> the planet is <b>${num(r.rp, 2)} AU</b> from the sun at the nearest point and <b>${num(r.ra, 2)} AU</b> at the farthest. It goes <b>${num(r.vp, 1)} km/s</b> at the nearest and <b>${num(r.va, 1)} km/s</b> at the farthest: <b>${num(r.ratio, 2)}</b> times faster near the sun. The period, <b>${num(r.T, 2)} ${r.T === 1 ? 'year' : 'years'}</b>, depends only on a.`;
+const draw2svg = (r) => { const s = 120 / (r.a * 1.8), b = r.a * Math.sqrt(1 - r.e * r.e), cx = 160, cy = 70; const rx = r.a * s, ry = b * s, f = r.a * r.e * s; return `<ellipse cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="#6b7280"/><circle cx="${(cx + f).toFixed(1)}" cy="${cy}" r="6" fill="#f59e0b"/><circle cx="${(cx + rx).toFixed(1)}" cy="${cy}" r="4" fill="#2563eb"/><circle cx="${(cx - rx).toFixed(1)}" cy="${cy}" r="4" fill="#16a34a"/><text class="ts" x="${Math.min(260, cx + rx - 40).toFixed(1)}" y="${cy - 8}">nearest</text><text class="ts" x="${Math.max(6, cx - rx - 4).toFixed(1)}" y="${cy - 8}">farthest</text><text class="ts" x="10" y="132">orange: the sun at a focus</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The orbits were compared with a step-by-step run of the sun’s pull (tests/kepler.test.js): a planet was started at the nearest point with the model’s speed and stepped with the velocity-Verlet rule, with a step of 10⁻⁵ years and the force GM / r². The period (from the angle swept), the farthest distance and the speed there agree within 0.3 %, and the area swept per unit time stays constant to 1 part in 10⁶, for 40 random orbits.","Hand case: a planet at 4 AU takes 8 years (T² = 64 = a³); at e = 0.5 the speed at the nearest point is 3 times that at the farthest."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

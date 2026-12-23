@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The stress–strain curve</title>
+  <meta name="description" content="Stretch a wire of a ductile or a brittle material and follow its stress–strain curve: elastic region, yield, plastic flow and breaking.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/08-solids/">Chapter 8: Mechanical Properties of Solids</a></div>
+  <h1>The stress–strain curve</h1>
+  <p class="lede">Stretch a wire and plot the stress against the strain. At first the graph is a straight line: the wire is elastic and goes back to its length when the load is removed. Beyond the yield point the wire is permanently stretched. A ductile wire stretches a lot before breaking; a brittle one breaks soon after the elastic region.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. A ductile wire</b><span>Pull a steel-like wire to a chosen strain. See the stress, the region and the permanent stretch.</span></div>
+    <div class="step"><b>2. Ductile or brittle</b><span>Compare the two curves and the energy each can absorb before breaking.</span></div>
+  </div>
+
+  <h2>1. A ductile wire pulled to a strain</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Strain</span> <input type="range" id="se" min="0" max="41" step="1" value="2" aria-label="Strain"><output id="seout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (0.1 %, elastic)</button><button type="button" id="pr1b" data-i="1">Just past the yield point (0.25 %)</button><button type="button" id="pr1c" data-i="2">Strongest point (0.8 %)</button><button type="button" id="pr1d" data-i="3">Pulled until it breaks</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 140" role="img" aria-label="The stress–strain curve of a ductile wire with the chosen strain marked"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">A made-up but steel-like curve: Young’s modulus 200 GPa, yield at 250 MPa, strongest at 400 MPa, breaking at a strain of 2 %. 1 MPa = 10⁶ N/m².</p>
+  </div>
+
+  <h2>2. Ductile and brittle compared</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Material (0 ductile, 1 brittle)</span> <input type="range" id="sm" min="0" max="1" step="1" value="0" aria-label="Material (0 ductile, 1 brittle)"><output id="smout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (ductile)</button><button type="button" id="pr2b" data-i="1">Brittle</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 140" role="img" aria-label="Stress–strain curves of the ductile and the brittle material"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The area under the stress–strain curve is the energy per unit volume needed to break the material. Both curves are made-up round numbers, not data for a particular steel or glass.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Made-up piecewise-straight curves; no time effects, no necking in the picture, no unloading curve shown. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// stress in MPa against strain in per cent. Y = 200000 MPa for the ductile wire, 70000 MPa for the brittle one.
+const DUCT = [[0, 0], [0.125, 250], [0.4, 310], [0.8, 400], [1.5, 330], [2.0, 300]];
+const BRIT = [[0, 0], [0.1, 70]];
+const YD = 200000, YB = 70000;
+function stressAt(pts, eps) { if (eps > pts[pts.length - 1][0] + 1e-12) return null; for (let i = 1; i < pts.length; i++) if (eps <= pts[i][0] + 1e-12) { const a = pts[i - 1], b = pts[i]; return a[1] + (b[1] - a[1]) * (eps - a[0]) / (b[0] - a[0]); } return pts[pts.length - 1][1]; }
+const permanentSet = (pts, Y, eps) => { const s = stressAt(pts, eps); if (s === null) return null; const yieldEps = pts[1][0]; return eps <= yieldEps + 1e-12 ? 0 : eps - s / Y * 100; };  // per cent
+const toughness = pts => { let a = 0; for (let i = 1; i < pts.length; i++) a += (pts[i][1] + pts[i - 1][1]) / 2 * (pts[i][0] - pts[i - 1][0]) / 100; return a; };   // MPa times strain = MJ per cubic metre
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const curvePts = (pts, W, H, smax, emax) => pts.map(p => (30 + p[0] / emax * W).toFixed(1) + ',' + (H - 20 - p[1] / smax * (H - 40)).toFixed(1)).join(' ');
+
+const CT1 = ["se"];
+const PR1 = [[2],[5],[16],[41]];
+const FM1 = [v => num(v * 0.05, 2) + ' %'];
+const calc1 = v => { const e = v.se * 0.05, s = stressAt(DUCT, e); return { e, s, broken: s === null, perm: permanentSet(DUCT, YD, e) }; };
+const cards1 = (r) => r.broken ? [['State', 'The wire has broken'], ['Why', 'the strain is beyond the breaking point (2 %)']] : [['Stress', num(r.s, 0) + ' MPa'], ['Region', r.e <= 0.125 ? 'elastic (straight line)' : 'plastic (permanent stretch)'], ['Strain left when unloaded', num(r.perm, 3) + ' %'], ['Ratio stress / strain', r.e <= 0.125 ? num(r.s / (r.e / 100) / 1000, 0) + ' GPa (Young\u2019s modulus)' : 'not constant']];
+const narr1 = (r) => r.broken ? `Beyond a strain of 2 % the wire <b>breaks</b>. The curve ends there.` : r.e <= 0.125 ? `At a strain of <b>${num(r.e, 2)} %</b> the stress is <b>${num(r.s, 0)} MPa</b>. This is in the elastic region: the graph is a straight line with slope 200 GPa, and if the load is removed the wire <b>goes back to its original length</b>.` : `At a strain of <b>${num(r.e, 2)} %</b> the stress is <b>${num(r.s, 0)} MPa</b>. This is past the yield point (0.125 %): when the load is removed the stress falls along a line of the same slope, and the wire is left <b>${num(r.perm, 3)} %</b> longer than before.`;
+const draw1svg = (r) => { const W = 270, H = 140, smax = 450, emax = 2.2; const dot = r.broken ? '' : `<circle cx="${(30 + r.e / emax * W).toFixed(1)}" cy="${(H - 20 - r.s / smax * (H - 40)).toFixed(1)}" r="5" fill="#f97316"/>`; return `<line x1="30" y1="${H - 20}" x2="300" y2="${H - 20}" stroke="#d1d5db"/><polyline points="${curvePts(DUCT, W, H, smax, emax)}" fill="none" stroke="#2563eb" stroke-width="2.5"/>${dot}<text class="ts" x="30" y="12">stress (to 450 MPa) against strain (to 2.2 %); ends at the break</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["sm"];
+const PR2 = [[0],[1]];
+const FM2 = [v => v ? 'brittle' : 'ductile'];
+const calc2 = v => { const pts = v.sm ? BRIT : DUCT, Y = v.sm ? YB : YD, last = pts[pts.length - 1]; let top = 0; pts.forEach(p => { top = Math.max(top, p[1]); }); return { brittle: !!v.sm, pts, Y, eb: last[0], top, tough: toughness(pts), other: toughness(v.sm ? DUCT : BRIT) }; };
+const cards2 = (r) => [['Material', r.brittle ? 'brittle (glass-like)' : 'ductile (steel-like)'], ['Young\u2019s modulus', num(r.Y / 1000, 0) + ' GPa'], ['Strongest stress', num(r.top, 0) + ' MPa'], ['Strain at breaking', num(r.eb, 2) + ' %'], ['Energy absorbed before breaking', num(r.tough, 2) + ' MJ/m\u00b3'], ['The other material', num(r.other, 2) + ' MJ/m\u00b3']];
+const narr2 = (r) => r.brittle ? `The brittle material is elastic right up to <b>${num(r.eb, 2)} %</b> and then <b>snaps</b>, with no warning and no plastic flow. The area under its curve is only <b>${num(r.tough, 2)} MJ/m\u00b3</b>.` : `The ductile material flows plastically between 0.125 % and 2 %, so it can absorb <b>${num(r.tough, 2)} MJ/m\u00b3</b>, about <b>${num(r.tough / r.other, 0)}</b> times as much as the brittle one, and it gives warning by stretching.`;
+const draw2svg = (r) => { const W = 270, H = 140, smax = 450, emax = 2.2; return `<line x1="30" y1="${H - 20}" x2="300" y2="${H - 20}" stroke="#d1d5db"/><polyline points="${curvePts(DUCT, W, H, smax, emax)}" fill="none" stroke="${r.brittle ? '#d1d5db' : '#2563eb'}" stroke-width="${r.brittle ? 1.5 : 3}"/><polyline points="${curvePts(BRIT, W, H, smax, emax)}" fill="none" stroke="${r.brittle ? '#dc2626' : '#fca5a5'}" stroke-width="${r.brittle ? 3 : 1.5}"/><text class="ts" x="30" y="12">blue: ductile; red: brittle; same axes as before</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The curve and the areas were compared with a separate construction (tests/stress-strain.test.js): the curve was rebuilt as a function of strain from the corner points with its own interpolation, the area under it was found by 100000 thin strips, and the permanent strain was found by following a loading and an unloading path (unloading along a line with the slope of the elastic region). The model agrees to better than 1 part in 10⁶ for 100 random strains.","Hand case: at 0.1 % strain the stress is 200 MPa (Young’s modulus 200 GPa); at 0.8 % the wire is left 0.6 % longer after unloading."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

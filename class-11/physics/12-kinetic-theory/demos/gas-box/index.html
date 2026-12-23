@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gas in a box: pressure, volume and temperature</title>
+  <meta name="description" content="Molecules bounce in a box. Change the number of molecules, the temperature and the volume and watch the pressure counted from the hits on the wall agree with the gas law. Then compare Boyle's law, Charles' law and the pressure law.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:130px;max-width:38vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+svg.g .ax{stroke:var(--border-strong);stroke-width:1}
+svg.g .box{fill:none;stroke:#1d4ed8;stroke-width:2}
+svg.g .mol{fill:#dc2626;opacity:.85}
+svg.g .curve{fill:none;stroke:#1d4ed8;stroke-width:2.5}
+svg.g .pt{fill:#dc2626;stroke:#fff;stroke-width:1.5}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/12-kinetic-theory/">Chapter 12: Kinetic Theory</a></div>
+  <h1>Gas in a box: pressure, volume and temperature</h1>
+  <p class="lede">The pressure of a gas is the push of its molecules on the wall. Here the molecules bounce about in a box and the push on the right-hand wall is counted. Change the number of molecules, the temperature and the volume, and see that the count follows the gas law P = N k T / V.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Count the hits</b><span>Red dots are molecules. The right wall is the piston: make the box bigger or smaller with the volume slider.</span></div>
+    <div class="step"><b>2. Three gas laws</b><span>Hold one quantity fixed and see how the other two move: Boyle, Charles and the pressure law.</span></div>
+  </div>
+
+  <h2>1. Molecules in a box</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Molecules N</span> <input type="range" id="nN" min="20" max="200" step="20" value="100" aria-label="Number of molecules"><output id="nNout"></output></label>
+      <label><span>Temperature T</span> <input type="range" id="tT" min="150" max="600" step="50" value="300" aria-label="Temperature in kelvin"><output id="tTout"></output></label>
+      <label><span>Volume V</span> <input type="range" id="vV" min="0.5" max="2" step="0.25" value="1" aria-label="Volume of the box in units"><output id="vVout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start</button><button type="button" id="pr1b" data-i="1">Double the molecules</button><button type="button" id="pr1c" data-i="2">Double the temperature</button><button type="button" id="pr1d" data-i="3">Halve the volume</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 170" role="img" aria-label="A box with red molecules moving about; the right wall is the piston"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Pressure here is in units where the start state (100 molecules, 300 K, volume 1) has P = 1. The counted value is the average over the last few seconds, so it jitters a little. Temperature is in kelvin.</p>
+  </div>
+
+  <h2>2. Boyle, Charles and the pressure law</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl sel">Hold fixed: <span id="modes"><button type="button" id="mBoyle" data-m="boyle" aria-pressed="true">Temperature (Boyle)</button><button type="button" id="mCharles" data-m="charles" aria-pressed="false">Pressure (Charles)</button><button type="button" id="mPress" data-m="press" aria-pressed="false">Volume (pressure law)</button></span></div>
+    <div class="ctl"><label>Move along the line <input type="range" id="xx" min="0" max="100" step="10" value="50" aria-label="Position along the line"><output id="xxout"></output></label></div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Low end</button><button type="button" id="pr2b" data-i="1">Middle</button><button type="button" id="pr2c" data-i="2">High end</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 190" role="img" aria-label="Graph of the two quantities that change, with the present state marked"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">A fixed amount of gas starts at 100 kPa, 2.0 L and 300 K. The quantity that stays the same in each case is shown in the last card.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: point molecules, elastic hits, no collisions between molecules, a small number of molecules, so the counted pressure is noisy. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const KT0 = 300;
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// A box of length V in x and 1 by 1 in y and z. Molecules have mass 1 and no collisions with each other.
+function mkBox(N, T, V, seed) {
+  const r = rng(seed), sd = Math.sqrt(T / KT0), g = () => sd * Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+  const p = [];
+  for (let i = 0; i < N; i++) p.push({ x: r() * V, y: r(), z: r(), vx: g(), vy: g(), vz: g() });
+  return { N, T, V, p, mom: 0, time: 0 };
+}
+function stepBox(b, dt) {
+  for (const q of b.p) {
+    q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
+    if (q.x > b.V) { q.x = 2 * b.V - q.x; q.vx = -q.vx; b.mom += 2 * Math.abs(q.vx); }   // right wall: count the push
+    if (q.x < 0) { q.x = -q.x; q.vx = -q.vx; }
+    if (q.y < 0 || q.y > 1) { q.y = q.y < 0 ? -q.y : 2 - q.y; q.vy = -q.vy; }
+    if (q.z < 0 || q.z > 1) { q.z = q.z < 0 ? -q.z : 2 - q.z; q.vz = -q.vz; }
+  }
+  b.time += dt;
+}
+const measuredP = b => b.mom / (b.time);          // push per second on a wall of area 1 x 1
+const idealP = (N, T, V) => N * (T / KT0) / V;    // P = N k T / V with kT = T / 300 in these units
+const P0 = 100, V0 = 2, T0 = 300;                  // panel 2: kPa, L, K
+function law(mode, f) {
+  if (mode === 'boyle') { const V = 1 + 3 * f / 100; return { P: P0 * V0 / V, V, T: T0, inv: P0 * V0 }; }
+  const T = 150 + 450 * f / 100;
+  if (mode === 'charles') return { P: P0, V: V0 * T / T0, T, inv: V0 / T0 };
+  return { P: P0 * T / T0, V: V0, T, inv: P0 / T0 };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const Pstart = idealP(100, 300, 1);
+let box = null, win = [];
+function rebuild() {
+  const N = +$('nN').value, T = +$('tT').value, V = +$('vV').value;
+  $('nNout').textContent = N; $('tTout').textContent = T + ' K'; $('vVout').textContent = num(V, 2);
+  box = mkBox(N, T, V, 7 + N + T); win = [];
+  const W = V / 2 * 280;
+  let g = `<rect class="box" x="10" y="15" width="${W.toFixed(1)}" height="140"/><line class="ax" x1="${(10 + W).toFixed(1)}" y1="10" x2="${(10 + W).toFixed(1)}" y2="160" style="stroke:#dc2626;stroke-width:4"/><text class="ts" x="10" y="167">piston at the right wall</text><g id="pts">`;
+  for (let i = 0; i < N; i++) g += '<circle class="mol" r="2.2"/>';
+  $('g1').innerHTML = g + '</g>';
+  cards();
+}
+function cards() {
+  const N = +$('nN').value, T = +$('tT').value, V = +$('vV').value, law1 = idealP(N, T, V);
+  const m = win.length ? win.reduce((a, b) => a + b, 0) / win.length : law1;
+  $('cards1').innerHTML = card('Pressure from the gas law, N k T / V', num(law1 / Pstart, 2)) + card('Pressure counted from the hits', num(m / Pstart, 2)) + card('P V / (N T), same every time', num(law1 * V / (N * T) * 300 * 1, 2)) + card('Relative to the start state', num(law1 / Pstart, 2) + ' times');
+  $('n1').innerHTML = `<b>${N}</b> molecules at <b>${T} K</b> in a volume of <b>${num(V, 2)}</b>. The gas law gives a pressure of <b>${num(law1 / Pstart, 2)}</b> and the hits on the wall give about <b>${num(m / Pstart, 2)}</b>.`;
+}
+function frame() {
+  if (box) {
+    for (let k = 0; k < 2; k++) stepBox(box, 0.01);
+    const pts = $('pts');
+    if (pts) { const W = box.V / 2 * 280; box.p.forEach((q, i) => { const c = pts.children[i]; if (c) { c.setAttribute('cx', (10 + q.x / box.V * W).toFixed(1)); c.setAttribute('cy', (15 + q.y * 140).toFixed(1)); } }); }
+    if (box.time >= 1) { win.push(measuredP(box)); if (win.length > 3) win.shift(); box.mom = 0; box.time = 0; cards(); }
+  }
+  requestAnimationFrame(frame);
+}
+let mode = 'boyle';
+function draw2() {
+  const f = +$('xx').value, c = law(mode, f), name = { boyle: ['volume V (L)', 'pressure P (kPa)', 'V', 'P', 'P V (kPa L)'], charles: ['temperature T (K)', 'volume V (L)', 'T', 'V', 'V / T (L per K)'], press: ['temperature T (K)', 'pressure P (kPa)', 'T', 'P', 'P / T (kPa per K)'] }[mode];
+  const xs = [], ys = [];
+  for (let i = 0; i <= 20; i++) { const d = law(mode, i * 5); xs.push(d[name[2]]); ys.push(d[name[3]]); }
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys, 0), y1 = Math.max(...ys);
+  const X = v => 45 + (v - x0) / (x1 - x0) * 255, Y = v => 160 - (v - y0) / (y1 - y0) * 135;
+  let g = `<line class="ax" x1="45" y1="160" x2="305" y2="160"/><line class="ax" x1="45" y1="20" x2="45" y2="160"/><text class="ts" x="140" y="180">${name[0]}</text><text class="ts" x="4" y="14">${name[1]}</text>`;
+  g += `<text class="ts" x="${X(x0) - 4}" y="171">${num(x0, 0)}</text><text class="ts" x="${X(x1) - 10}" y="171">${num(x1, 0)}</text><text class="ts" x="8" y="${Y(y1) + 3}">${num(y1, 0)}</text>`;
+  g += `<polyline class="curve" points="${xs.map((x, i) => X(x).toFixed(1) + ',' + Y(ys[i]).toFixed(1)).join(' ')}"/><circle class="pt" cx="${X(c[name[2]]).toFixed(1)}" cy="${Y(c[name[3]]).toFixed(1)}" r="5"/>`;
+  $('g2').innerHTML = g; $('xxout').textContent = f + ' %';
+  $('cards2').innerHTML = card('Pressure P', num(c.P, 1) + ' kPa') + card('Volume V', num(c.V, 2) + ' L') + card('Temperature T', num(c.T, 0) + ' K') + card('Fixed: ' + name[4], num(c.inv, 3));
+  const say = { boyle: 'Temperature held at 300 K. Squeeze the gas and the pressure rises in the same proportion: P V stays the same.', charles: 'Pressure held at 100 kPa. Heat the gas and it expands in proportion to the kelvin temperature: V / T stays the same.', press: 'Volume held at 2.0 L. Heat the gas and the pressure rises in proportion to the kelvin temperature: P / T stays the same.' }[mode];
+  $('n2').innerHTML = say + ` Now <b>P = ${num(c.P, 1)} kPa</b>, <b>V = ${num(c.V, 2)} L</b>, <b>T = ${num(c.T, 0)} K</b>.`;
+}
+function setMode(m) { mode = m; for (const b of document.querySelectorAll('#modes button')) b.setAttribute('aria-pressed', String(b.dataset.m === m)); draw2(); }
+$('modes').onclick = e => { const m = e.target.dataset && e.target.dataset.m; if (m) setMode(m); };
+const P1 = [[100, 300, 1], [200, 300, 1], [100, 600, 1], [100, 300, 0.5]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('nN').value = P1[+i][0]; $('tT').value = P1[+i][1]; $('vV').value = P1[+i][2]; rebuild(); };
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('xx').value = [0, 50, 100][+i]; draw2(); };
+for (const id of ['nN', 'tT', 'vV']) $(id).oninput = rebuild;
+$('xx').oninput = draw2;
+$('checks').innerHTML = [
+  'The counted pressure was compared with N k T / V (tests/gas-box.test.js): 40 random boxes of 3000 to 4000 molecules with random temperature and volume, each run for 15 time units in 0.01 steps, adding up 2 m v_x for every hit on the wall. The counted value agrees within 8 %. The three gas laws were compared with P = mu R T / V for the same amount of gas.',
+  'Hand case: from the start state (100 molecules, 300 K, volume 1), doubling N, doubling T or halving V each doubles P.',
+].map(t => `<li>${t}</li>`).join('');
+rebuild(); draw2(); requestAnimationFrame(frame);
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

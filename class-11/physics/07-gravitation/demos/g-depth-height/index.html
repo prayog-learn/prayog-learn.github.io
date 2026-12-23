@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gravity above and below the surface</title>
+  <meta name="description" content="See how g falls off as you go up from the earth’s surface, and how it falls to zero at the centre as you go down.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/07-gravitation/">Chapter 7: Gravitation</a></div>
+  <h1>Gravity above and below the surface</h1>
+  <p class="lede">Above the surface, g falls as the inverse square of the distance from the centre. Below the surface, only the part of the earth nearer the centre than you pulls you, and g falls in a straight line to zero at the centre.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Going up</b><span>g at a height h above the surface, compared with g at the surface.</span></div>
+    <div class="step"><b>2. Going down</b><span>g at a depth d below the surface, for an earth of uniform density.</span></div>
+  </div>
+
+  <h2>1. Above the surface</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Height</span> <input type="range" id="gh" min="0" max="8" step="1" value="1" aria-label="Height"><output id="ghout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (height R / 2)</button><button type="button" id="pr1b" data-i="1">At the surface</button><button type="button" id="pr1c" data-i="2">Height R</button><button type="button" id="pr1d" data-i="3">Height 3R</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 130" role="img" aria-label="g against height with the chosen height marked"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">g = 9.8 m/s² at the surface and R = 6400 km. For a height much smaller than R, g falls by about 2h / R of its value, so about 3 % at 100 km.</p>
+  </div>
+
+  <h2>2. Below the surface</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Depth</span> <input type="range" id="gd" min="0" max="10" step="1" value="5" aria-label="Depth"><output id="gdout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (half way down)</button><button type="button" id="pr2b" data-i="1">At the surface</button><button type="button" id="pr2c" data-i="2">A fifth of the way down</button><button type="button" id="pr2d" data-i="3">At the centre</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 130" role="img" aria-label="g against depth, a straight line to zero at the centre"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">For an earth of uniform density the mass inside radius r grows as r³, so g = GM(r)/r² grows in proportion to r. The real earth is denser near the centre, so its g does not fall in a straight line.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">A uniform, non-rotating earth. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const G0 = 9.8, RE = 6400;                      // g at the surface in m/s^2, radius in km
+const gUp = h => G0 * Math.pow(RE / (RE + h), 2);
+const gDown = d => G0 * (1 - d / RE);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["gh"];
+const PR1 = [[1],[0],[2],[6]];
+const FM1 = [v => num(v * 0.5, 1) + ' R (' + num(v * 3200, 0) + ' km)'];
+const calc1 = v => { const h = v.gh * 3200; return { h, g: gUp(h), ratio: gUp(h) / G0, dist: (RE + h) / RE }; };
+const cards1 = (r) => [['Distance from the centre', num(r.dist, 2) + ' R'], ['g there', num(r.g, 2) + ' m/s\u00b2'], ['Compared with the surface', num(r.ratio * 100, 1) + ' %'], ['Rule', 'g (R / (R + h))\u00b2']];
+const narr1 = (r) => `At a height of <b>${num(r.h, 0)} km</b> you are <b>${num(r.dist, 2)} R</b> from the centre, so g is <b>(1 / ${num(r.dist, 2)})\u00b2 = ${num(r.ratio, 3)}</b> of its surface value: <b>${num(r.g, 2)} m/s\u00b2</b>. Even at a height R (twice the distance) it is still a quarter.`;
+const draw1svg = (r) => { const X = h => 30 + h / 25600 * 270, Y = g => 112 - g / 9.8 * 95; let pts = ''; for (let i = 0; i <= 100; i++) { const h = 25600 * i / 100; pts += X(h).toFixed(1) + ',' + Y(gUp(h)).toFixed(1) + ' '; } return `<line x1="30" y1="112" x2="300" y2="112" stroke="#d1d5db"/><polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2"/><circle cx="${X(r.h).toFixed(1)}" cy="${Y(r.g).toFixed(1)}" r="5" fill="#f97316"/><text class="ts" x="30" y="10">g against height, 0 to 4 R</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["gd"];
+const PR2 = [[5],[0],[2],[10]];
+const FM2 = [v => num(v / 10, 1) + ' R (' + num(v * 640, 0) + ' km)'];
+const calc2 = v => { const d = v.gd * 640; return { d, g: gDown(d), ratio: gDown(d) / G0, rr: 1 - d / RE }; };
+const cards2 = (r) => [['Distance from the centre', num(r.rr, 2) + ' R'], ['g there', num(r.g, 2) + ' m/s\u00b2'], ['Compared with the surface', num(r.ratio * 100, 0) + ' %'], ['Rule', 'g (1 \u2212 d / R)']];
+const narr2 = (r) => `At a depth of <b>${num(r.d, 0)} km</b> you are <b>${num(r.rr, 2)} R</b> from the centre. Only the earth inside that radius pulls you, so g is <b>${num(r.ratio * 100, 0)} %</b> of the surface value, <b>${num(r.g, 2)} m/s\u00b2</b>. At the centre it is zero.`;
+const draw2svg = (r) => { const X = d => 30 + d / 6400 * 270, Y = g => 112 - g / 9.8 * 95; return `<line x1="30" y1="112" x2="300" y2="112" stroke="#d1d5db"/><line x1="${X(0)}" y1="${Y(G0)}" x2="${X(6400)}" y2="${Y(0)}" stroke="#2563eb" stroke-width="2"/><circle cx="${X(r.d).toFixed(1)}" cy="${Y(r.g).toFixed(1)}" r="5" fill="#f97316"/><text class="ts" x="30" y="10">g against depth: surface on the left, centre on the right</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The shell result was checked by brute force (tests/g-depth-height.test.js): a uniform ball was cut into about 57000 small cubes (a 48 by 48 by 48 grid), the pull of each cube on a test mass was added as a vector, and this was repeated for points outside and inside. The direct sum agrees with the model within 3 % at 6 outside points and 6 inside points (the cubes near the point limit the accuracy).","Hand case: at a height R, g is 9.8 / 4 = 2.45 m/s²; half way down, g is 4.9 m/s²."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

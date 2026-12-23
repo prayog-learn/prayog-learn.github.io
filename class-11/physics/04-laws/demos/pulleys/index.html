@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connected bodies and pulleys</title>
+  <meta name="description" content="Two masses over a pulley, and a block pulled along a smooth table by a hanging mass: find the acceleration and the tension in the string.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/04-laws/">Chapter 4: Laws of Motion</a></div>
+  <h1>Connected bodies and pulleys</h1>
+  <p class="lede">When bodies are joined by a light string over a smooth pulley, they move with the same acceleration and the string pulls on both with the same tension. Write Newton’s second law for each body, then solve the two equations for the acceleration and the tension.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Two masses over a pulley</b><span>The Atwood machine. The heavier one goes down.</span></div>
+    <div class="step"><b>2. A block on a table</b><span>A smooth table and a hanging mass. The string pulls the block along.</span></div>
+  </div>
+
+  <h2>1. Two masses over a pulley</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Mass m1</span> <input type="range" id="p1" min="1" max="10" step="1" value="2" aria-label="Mass m1"><output id="p1out"></output></label>
+      <label><span>Mass m2</span> <input type="range" id="p2" min="1" max="10" step="1" value="6" aria-label="Mass m2"><output id="p2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (2 kg and 6 kg)</button><button type="button" id="pr1b" data-i="1">Equal masses</button><button type="button" id="pr1c" data-i="2">Almost equal</button><button type="button" id="pr1d" data-i="3">One very light</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 150" role="img" aria-label="Two masses hanging over a pulley"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">m1: T − m1 g = m1 a. m2: m2 g − T = m2 a. Adding: a = (m2 − m1) g / (m1 + m2). The tension is always between the two weights.</p>
+  </div>
+
+  <h2>2. A block on a smooth table</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Block on the table</span> <input type="range" id="tM" min="1" max="10" step="1" value="4" aria-label="Block on the table"><output id="tMout"></output></label>
+      <label><span>Hanging mass</span> <input type="range" id="tm" min="1" max="10" step="1" value="1" aria-label="Hanging mass"><output id="tmout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (4 kg and 1 kg)</button><button type="button" id="pr2b" data-i="1">Equal masses</button><button type="button" id="pr2c" data-i="2">Heavy hanging mass</button><button type="button" id="pr2d" data-i="3">Heavy block</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 130" role="img" aria-label="A block on a table joined to a hanging mass"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">Block: T = M a. Hanging mass: m g − T = m a. The tension is less than m g unless the block is very heavy (then the hanging mass hardly moves).</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">g = 10 m/s², a light string and a smooth, light pulley, no friction. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const G = 10;
+const atwood = (m1, m2) => ({ a: (m2 - m1) * G / (m1 + m2), T: 2 * m1 * m2 * G / (m1 + m2) });   // positive a: m2 goes down
+const tableBlock = (M, m) => ({ a: m * G / (M + m), T: M * m * G / (M + m) });
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const box = (x, y, w, h, col, lab) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + col + '" fill-opacity=".7" stroke="#374151"/><text class="ts" x="' + (x + 3) + '" y="' + (y + h / 2 + 3) + '">' + lab + '</text>';
+
+const CT1 = ["p1","p2"];
+const PR1 = [[2,6],[4,4],[5,6],[1,10]];
+const FM1 = [v => v + ' kg', v => v + ' kg'];
+const calc1 = v => { const s = atwood(v.p1, v.p2); return { m1: v.p1, m2: v.p2, a: s.a, T: s.T }; };
+const cards1 = (r) => [['Acceleration', num(Math.abs(r.a), 2) + ' m/s\u00b2'], ['Which way', r.a > 0 ? 'm2 down, m1 up' : r.a < 0 ? 'm1 down, m2 up' : 'no motion'], ['Tension in the string', num(r.T, 2) + ' N'], ['Weight of m1', num(r.m1 * 10, 0) + ' N'], ['Weight of m2', num(r.m2 * 10, 0) + ' N']];
+const narr1 = (r) => r.a === 0 ? `The masses are equal, so there is no acceleration. The tension is <b>${num(r.T, 1)} N</b>, equal to each weight.` : `The net force on the pair is the difference of the weights, <b>${num(Math.abs(r.m2 - r.m1) * 10, 0)} N</b>, moving a total mass of <b>${r.m1 + r.m2} kg</b>. The acceleration is <b>${num(Math.abs(r.a), 2)} m/s\u00b2</b> and the tension is <b>${num(r.T, 2)} N</b>, between the two weights.`;
+const draw1svg = (r) => { const d = Math.max(-30, Math.min(30, r.a * 4)); return `<circle cx="160" cy="26" r="14" fill="none" stroke="#374151" stroke-width="2"/><line x1="146" y1="26" x2="146" y2="${(70 - d).toFixed(1)}" stroke="#374151"/><line x1="174" y1="26" x2="174" y2="${(70 + d).toFixed(1)}" stroke="#374151"/>` + box(130, 70 - d, 32, 30 + r.m1 * 2, '#60a5fa', 'm1 ' + r.m1) + box(158, 70 + d, 32, 30 + r.m2 * 2, '#34d399', 'm2 ' + r.m2) + `<text class="ts" x="10" y="140">the heavier mass goes down (pictured offset in proportion to a)</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["tM","tm"];
+const PR2 = [[4,1],[3,3],[1,10],[10,1]];
+const FM2 = [v => v + ' kg', v => v + ' kg'];
+const calc2 = v => { const s = tableBlock(v.tM, v.tm); return { M: v.tM, m: v.tm, a: s.a, T: s.T }; };
+const cards2 = (r) => [['Acceleration m g / (M + m)', num(r.a, 2) + ' m/s\u00b2'], ['Tension M m g / (M + m)', num(r.T, 2) + ' N'], ['Weight of the hanging mass', num(r.m * 10, 0) + ' N'], ['Tension compared with the weight', num(r.T / (r.m * 10), 2) + ' times']];
+const narr2 = (r) => `Only the weight of the hanging mass, <b>${num(r.m * 10, 0)} N</b>, pulls on a total mass of <b>${r.M + r.m} kg</b>. So <b>a = ${num(r.a, 2)} m/s\u00b2</b>. The string pulls the block with <b>${num(r.T, 2)} N</b>, which is less than the weight of the hanging mass, because the hanging mass is also accelerating.`;
+const draw2svg = (r) => `<line x1="20" y1="60" x2="230" y2="60" stroke="#374151" stroke-width="3"/><line x1="230" y1="60" x2="230" y2="110" stroke="#374151" stroke-width="3"/><circle cx="238" cy="54" r="8" fill="none" stroke="#374151" stroke-width="2"/><line x1="${(150).toFixed(1)}" y1="46" x2="238" y2="46" stroke="#374151"/><line x1="246" y1="54" x2="246" y2="86" stroke="#374151"/>` + box(110, 30, 40, 30, '#60a5fa', 'M ' + r.M) + box(230, 86, 32, 22 + r.m * 2, '#34d399', 'm ' + r.m) + `<text class="ts" x="10" y="125">smooth table; the hanging mass pulls the whole system</text>`;
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The two equations of motion for each panel were written as a 2 by 2 linear system in the unknowns a and T and solved by elimination (tests/pulleys.test.js); this agrees with the formulas for 100 pairs of masses to 1 part in a million. Limits: equal masses give no acceleration; a hanging mass much heavier than the block gives an acceleration near g and a tension near zero; a block much heavier gives a tension near the weight.","Hand case: 2 kg and 6 kg over a pulley have a = 5 m/s² and T = 30 N."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

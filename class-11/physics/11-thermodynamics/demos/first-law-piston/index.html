@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heat into a gas: where does it go?</title>
+  <meta name="description" content="Heat a gas in a cylinder at constant volume, at constant pressure or at constant temperature and see how the heat splits into a rise of internal energy and work done by the gas. Then compare the heat needed per kelvin at constant volume and at constant pressure.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px;max-width:40vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+svg.g .tl{font-size:9px;font-weight:600}
+svg.g .ax{stroke:var(--border-strong);stroke-width:1}
+svg.g .grid{stroke:var(--border);stroke-width:.6;stroke-dasharray:3 3}
+svg.g .iso{fill:none;stroke:#6b7280;stroke-width:1.5;stroke-dasharray:5 3}
+svg.g .adi{fill:none;stroke:#c2410c;stroke-width:1.5;stroke-dasharray:5 3}
+svg.g .path{fill:none;stroke:#1d4ed8;stroke-width:3}
+svg.g .area{fill:#2563eb;opacity:.18;stroke:none}
+svg.g .pt{fill:#dc2626;stroke:#fff;stroke-width:1.5}
+svg.g .loop{fill:#2563eb;fill-opacity:.18;stroke:#1d4ed8;stroke-width:2.5;stroke-linejoin:round}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/11-thermodynamics/">Chapter 11: Thermodynamics</a></div>
+  <h1>Heat into a gas: where does it go?</h1>
+  <p class="lede">The first law says the heat you give a gas is shared between a rise of internal energy and work done by the gas. How the share goes depends on how you heat it. Try three ways, then see why a gas needs more heat per kelvin at constant pressure.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. The split</b><span>Choose constant volume, constant pressure or constant temperature, and the heat given. The bar shows the share for internal energy and for work.</span></div>
+    <div class="step"><b>2. Heat per kelvin</b><span>Warm the gas by the same number of kelvin in a rigid box and under a free piston. The extra heat is the work.</span></div>
+  </div>
+
+  <h2>1. Share of the heat</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl sel">Heating: <span id="kinds"><button type="button" id="kV" data-k="isochoric" aria-pressed="true">Constant volume</button><button type="button" id="kP" data-k="isobaric" aria-pressed="false">Constant pressure</button><button type="button" id="kT" data-k="isothermal" aria-pressed="false">Constant temperature</button></span></div>
+    <div class="ctl sel">Gas: <span id="gases"><button type="button" id="gMono" data-g="mono" aria-pressed="true">Monatomic (&gamma; = 5/3)</button><button type="button" id="gDia" data-g="dia" aria-pressed="false">Diatomic (&gamma; = 7/5)</button></span></div>
+    <div class="ctl"><label>Heat given <input type="range" id="q" min="100" max="500" step="100" value="300" aria-label="Heat given to the gas in joules"><output id="qout"></output></label></div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Rigid box, 300 J</button><button type="button" id="pr1b" data-i="1">Free piston, 300 J</button><button type="button" id="pr1c" data-i="2">Slow isothermal, 300 J</button><button type="button" id="pr1d" data-i="3">Free piston, diatomic</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 152" role="img" aria-label="A cylinder with a piston, and a bar that splits the heat into internal energy and work"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The gas is 0.10 mol, taken as ideal, with R = 8 J per mol per K. It starts at 1.0 L, 240 kPa and 300 K. The first law: Q = &Delta;U + W, with &Delta;U = n C<sub>v</sub> &Delta;T, where C<sub>v</sub> = R/(&gamma; &minus; 1).</p>
+  </div>
+
+  <h2>2. Heat per kelvin</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl sel">Gas: <span id="gases2"><button type="button" id="hMono" data-g="mono" aria-pressed="true">Monatomic</button><button type="button" id="hDia" data-g="dia" aria-pressed="false">Diatomic</button></span></div>
+    <div class="ctl"><label>Rise of temperature <input type="range" id="dt" min="20" max="100" step="20" value="60" aria-label="Rise of temperature in kelvin"><output id="dtout"></output></label></div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Monatomic, 60 K</button><button type="button" id="pr2b" data-i="1">Diatomic, 60 K</button><button type="button" id="pr2c" data-i="2">Monatomic, 100 K</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 150" role="img" aria-label="Two bars: the heat at constant volume, and the heat at constant pressure with the extra part marked as work"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">At constant volume all the heat raises U. At constant pressure the gas also pushes the piston out, so heat n C<sub>v</sub> &Delta;T + n R &Delta;T is needed: C<sub>p</sub> = C<sub>v</sub> + R.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: an ideal gas, slow (quasi-static) heating, the same heat capacities at all temperatures. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const R = 8, N = 0.1, PA = 2.4e5, VA = 1.0e-3;
+const TA = PA * VA / (N * R);
+const GAMMA = { mono: 5 / 3, dia: 7 / 5 };
+const cv = gas => R / (GAMMA[gas] - 1);
+const cp = gas => cv(gas) + R;
+// Give heat Q (J) to the gas from the start state in one of three ways.
+function heat(kind, gas, Q) {
+  let dT, dU, W, V2;
+  if (kind === 'isochoric') { dT = Q / (N * cv(gas)); dU = Q; W = 0; V2 = VA; }
+  else if (kind === 'isobaric') { dT = Q / (N * cp(gas)); dU = N * cv(gas) * dT; W = N * R * dT; V2 = VA * (TA + dT) / TA; }
+  else { dT = 0; dU = 0; W = Q; V2 = VA * Math.exp(Q / (N * R * TA)); }
+  return { dT, dU, W, V2, T2: TA + dT, P2: N * R * (TA + dT) / V2 };
+}
+// Heat needed to warm the gas by dT at constant volume and at constant pressure.
+function perKelvin(gas, dT) {
+  const QV = N * cv(gas) * dT, QP = N * cp(gas) * dT;
+  return { QV, QP, extra: QP - QV, work: N * R * dT, gamma: GAMMA[gas] };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const NAME = { isochoric: 'constant volume', isobaric: 'constant pressure', isothermal: 'constant temperature' };
+let kind = 'isochoric', gas = 'mono', gas2 = 'mono';
+function setKind(k) { kind = k; for (const b of document.querySelectorAll('#kinds button')) b.setAttribute('aria-pressed', String(b.dataset.k === k)); draw1(); }
+function setGas(g) { gas = g; for (const b of document.querySelectorAll('#gases button')) b.setAttribute('aria-pressed', String(b.dataset.g === g)); draw1(); }
+function setGas2(g) { gas2 = g; for (const b of document.querySelectorAll('#gases2 button')) b.setAttribute('aria-pressed', String(b.dataset.g === g)); draw2(); }
+
+function draw1() {
+  const Q = +$('q').value, r = heat(kind, gas, Q);
+  $('qout').textContent = num(Q, 0) + ' J';
+  const px = 20 + Math.min(r.V2 * 1000, 8.5) / 8.5 * 270;
+  let g = `<rect x="20" y="14" width="280" height="50" fill="none" stroke="#6b7280" stroke-width="2"/><rect x="21" y="15" width="${(px - 21).toFixed(1)}" height="48" fill="#bfdbfe"/><rect x="${(px - 3).toFixed(1)}" y="12" width="6" height="54" fill="#374151"/><line x1="${px.toFixed(1)}" y1="39" x2="${Math.min(px + 40, 312).toFixed(1)}" y2="39" stroke="#374151" stroke-width="3"/>`;
+  g += `<text class="ts" x="24" y="78">volume now ${num(r.V2 * 1000, 2)} L (it started at 1 L)</text>`;
+  const w = 280, wu = r.dU / Q * w, ww = r.W / Q * w;
+  g += `<rect x="20" y="96" width="${wu.toFixed(1)}" height="22" fill="#2563eb"/><rect x="${(20 + wu).toFixed(1)}" y="96" width="${ww.toFixed(1)}" height="22" fill="#ea580c"/>`;
+  g += `<text class="ts" x="20" y="132">Heat Q = ${num(Q, 0)} J, shared as:</text><text class="ts" x="20" y="144">blue = rise of internal energy, orange = work</text>`;
+  $('g1').innerHTML = g;
+  $('cards1').innerHTML = card('Heat given, Q', num(Q, 0) + ' J') + card('Rise of internal energy, &Delta;U', num(r.dU, 0) + ' J') + card('Work done by the gas, W', num(r.W, 0) + ' J') + card('Temperature rise, &Delta;T', num(r.dT, 0) + ' K') + card('Share that becomes work', num(r.W / Q * 100, 0) + ' %');
+  $('n1').innerHTML = `Heating at ${NAME[kind]}: of the <b>${num(Q, 0)} J</b>, <b>${num(r.dU, 0)} J</b> raises the internal energy and <b>${num(r.W, 0)} J</b> is work done by the gas. The temperature rises by <b>${num(r.dT, 0)} K</b>.`;
+}
+function draw2() {
+  const dT = +$('dt').value, r = perKelvin(gas2, dT);
+  $('dtout').textContent = num(dT, 0) + ' K';
+  const s = 280 / (r.QP * 1.0);
+  let g = `<text class="ts" x="20" y="16">Constant volume: ${num(r.QV, 0)} J</text><rect x="20" y="22" width="${(r.QV * s).toFixed(1)}" height="22" fill="#2563eb"/>`;
+  g += `<text class="ts" x="20" y="72">Constant pressure: ${num(r.QP, 0)} J</text><rect x="20" y="78" width="${(r.QV * s).toFixed(1)}" height="22" fill="#2563eb"/><rect x="${(20 + r.QV * s).toFixed(1)}" y="78" width="${(r.extra * s).toFixed(1)}" height="22" fill="#ea580c"/>`;
+  g += `<text class="ts" x="20" y="124">orange = extra heat that becomes work, ${num(r.extra, 0)} J</text>`;
+  $('g2').innerHTML = g;
+  $('cards2').innerHTML = card('Heat at constant volume', num(r.QV, 0) + ' J') + card('Heat at constant pressure', num(r.QP, 0) + ' J') + card('Extra heat', num(r.extra, 0) + ' J') + card('Work done, n R &Delta;T', num(r.work, 0) + ' J') + card('Ratio &gamma; = C<sub>p</sub> / C<sub>v</sub>', num(r.gamma, 2));
+  $('n2').innerHTML = `To warm the gas by <b>${num(dT, 0)} K</b> takes <b>${num(r.QV, 0)} J</b> in a rigid box and <b>${num(r.QP, 0)} J</b> under a free piston. The extra <b>${num(r.extra, 0)} J</b> is exactly the work n R &Delta;T that the gas does pushing the piston out.`;
+}
+$('kinds').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k) setKind(k); };
+$('gases').onclick = e => { const g = e.target.dataset && e.target.dataset.g; if (g) setGas(g); };
+$('gases2').onclick = e => { const g = e.target.dataset && e.target.dataset.g; if (g) setGas2(g); };
+const P1 = [['isochoric', 'mono', 300], ['isobaric', 'mono', 300], ['isothermal', 'mono', 300], ['isobaric', 'dia', 300]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; const p = P1[+i]; $('q').value = p[2]; gas = p[1]; for (const b of document.querySelectorAll('#gases button')) b.setAttribute('aria-pressed', String(b.dataset.g === gas)); setKind(p[0]); };
+const P2 = [['mono', 60], ['dia', 60], ['mono', 100]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('dt').value = P2[+i][1]; setGas2(P2[+i][0]); };
+$('q').oninput = draw1; $('dt').oninput = draw2;
+$('checks').innerHTML = [
+  'Each way of heating was compared with a step-by-step run (tests/first-law-piston.test.js): the gas was warmed in small steps with dQ = n Cv dT + P dV, with the piston held (constant volume), free at constant pressure, or moved so the temperature stayed fixed. The heat, the work (found by adding up P dV) and the temperature rise were compared with the formulas. 300 random cases.',
+  'Hand case: a monatomic gas given 300 J at constant pressure rises by 150 K, U rises by 180 J and the work is 120 J. At constant volume the same 300 J gives a rise of 250 K.',
+].map(t => `<li>${t}</li>`).join('');
+setKind('isochoric'); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

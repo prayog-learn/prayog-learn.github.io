@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mass on a spring: period, stiffness and mass</title>
+  <meta name="description" content="Change the mass, the spring constant and the amplitude of a mass on a spring and see how the period, the greatest speed and the greatest acceleration change. Then join two springs in series or in parallel.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/13-oscillations/">Chapter 13: Oscillations</a></div>
+  <h1>Mass on a spring: period, stiffness and mass</h1>
+  <p class="lede">A mass on a spring swings with the period T = 2&pi; &radic;(m / k). A heavier mass is slower and a stiffer spring is faster. The size of the swing does not change the period, but it changes how fast the mass goes.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. One spring</b><span>Change the mass, the spring constant and the amplitude. Watch which of them changes the period.</span></div>
+    <div class="step"><b>2. Two springs</b><span>Join two springs end to end or side by side and find the spring constant of the pair.</span></div>
+  </div>
+
+  <h2>1. A mass on one spring</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Mass m</span> <input type="range" id="mm" min="1" max="8" step="1" value="2" aria-label="Mass in tenths of a kilogram"><output id="mmout"></output></label>
+      <label><span>Spring constant k</span> <input type="range" id="kk" min="20" max="320" step="20" value="80" aria-label="Spring constant in newtons per metre"><output id="kkout"></output></label>
+      <label><span>Amplitude A</span> <input type="range" id="aa" min="1" max="4" step="1" value="2" aria-label="Amplitude in units of 5 centimetres"><output id="aaout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (0.2 kg, 80 N/m)</button><button type="button" id="pr1b" data-i="1">Four times the mass</button><button type="button" id="pr1c" data-i="2">Four times the stiffness</button><button type="button" id="pr1d" data-i="3">Double the amplitude</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 110" role="img" aria-label="A block on a spring, drawn at the greatest stretch, with its mean position marked"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Mass m = (the slider) &times; 0.1 kg, amplitude A = (the slider) &times; 5 cm, the table is smooth. &omega; = &radic;(k / m), T = 2&pi; / &omega;, v<sub>max</sub> = A &omega; and a<sub>max</sub> = &omega;&sup2; A.</p>
+  </div>
+
+  <h2>2. Two springs together</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl sel">Joined: <span id="hows"><button type="button" id="jS" data-h="S" aria-pressed="true">End to end (series)</button><button type="button" id="jP" data-h="P" aria-pressed="false">Side by side (parallel)</button></span></div>
+    <div class="ctl">
+      <label><span>Spring 1, k&#8321;</span> <input type="range" id="k1" min="20" max="100" step="20" value="40" aria-label="First spring constant"><output id="k1out"></output></label>
+      <label><span>Spring 2, k&#8322;</span> <input type="range" id="k2" min="20" max="100" step="20" value="40" aria-label="Second spring constant"><output id="k2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Two equal springs, series</button><button type="button" id="pr2b" data-i="1">Two equal springs, parallel</button><button type="button" id="pr2c" data-i="2">Soft and stiff, series</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 100" role="img" aria-label="Bars of the spring constant of each spring and of the pair"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">A mass of 0.5 kg hangs on the pair. In series the extensions add, so 1 / k = 1 / k&#8321; + 1 / k&#8322;. In parallel the forces add, so k = k&#8321; + k&#8322;. This part is beyond the book.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: a perfect spring with no mass of its own, no friction. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+function spring(m, k, A) { const w = Math.sqrt(k / m); return { w, T: 2 * Math.PI / w, nu: w / (2 * Math.PI), vmax: A * w, amax: w * w * A }; }
+const kSeries = (k1, k2) => k1 * k2 / (k1 + k2);
+const kParallel = (k1, k2) => k1 + k2;
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+function draw1() {
+  const m = +$('mm').value / 10, k = +$('kk').value, A = +$('aa').value * 0.05, s = spring(m, k, A);
+  $('mmout').textContent = num(m, 1) + ' kg'; $('kkout').textContent = k + ' N/m'; $('aaout').textContent = num(A * 100, 0) + ' cm';
+  const wx = 20, bx = 160 + A / 0.2 * 100, bw = 20 + m * 14;
+  let zig = ''; const x0 = wx, x1 = bx - bw / 2; for (let i = 0; i <= 16; i++) zig += (i ? ' ' : '') + (x0 + (x1 - x0) * i / 16).toFixed(1) + ',' + (i === 0 || i === 16 ? 55 : (i % 2 ? 43 : 67));
+  $('g1').innerHTML = `<line x1="${wx}" y1="30" x2="${wx}" y2="80" stroke="#6b7280" stroke-width="3"/><line x1="${wx}" y1="80" x2="310" y2="80" stroke="#9ca3af"/><polyline points="${zig}" fill="none" stroke="#6b7280" stroke-width="1.5"/><rect x="${(bx - bw / 2).toFixed(1)}" y="40" width="${bw}" height="30" fill="#2563eb" rx="3"/><line x1="160" y1="30" x2="160" y2="90" stroke="#dc2626" stroke-dasharray="4 3"/><text class="ts" x="140" y="102">mean position</text><text class="ts" x="8" y="14">drawn at the greatest stretch</text>`;
+  $('cards1').innerHTML = card('Period T', num(s.T, 3) + ' s') + card('Frequency', num(s.nu, 2) + ' Hz') + card('&omega; = &radic;(k / m)', num(s.w, 2) + ' rad/s') + card('Greatest speed A&omega;', num(s.vmax, 2) + ' m/s') + card('Greatest acceleration', num(s.amax, 1) + ' m/s&sup2;');
+  $('n1').innerHTML = `<b>${num(m, 1)} kg</b> on <b>${k} N/m</b>, swinging <b>${num(A * 100, 0)} cm</b> each way: the period is <b>${num(s.T, 3)} s</b>. The greatest speed is <b>${num(s.vmax, 2)} m/s</b>.`;
+}
+let how = 'S'; const M2 = 0.5;
+function draw2() {
+  const k1 = +$('k1').value, k2 = +$('k2').value, ke = how === 'S' ? kSeries(k1, k2) : kParallel(k1, k2), s = spring(M2, ke, 0.1);
+  $('k1out').textContent = k1 + ' N/m'; $('k2out').textContent = k2 + ' N/m';
+  for (const b of document.querySelectorAll('#hows button')) b.setAttribute('aria-pressed', String(b.dataset.h === how));
+  const mx = 200, bar = (y, v, lab, col) => `<text class="ts" x="14" y="${y - 3}">${lab}</text><rect x="14" y="${y}" width="${Math.max(1, v / mx * 290).toFixed(1)}" height="14" fill="${col}"/>`;
+  $('g2').innerHTML = bar(18, k1, 'Spring 1: ' + k1 + ' N/m', '#9ca3af') + bar(46, k2, 'Spring 2: ' + k2 + ' N/m', '#9ca3af') + bar(76, ke, 'The pair: ' + num(ke, 1) + ' N/m', '#2563eb');
+  $('cards2').innerHTML = card('Spring constant of the pair', num(ke, 1) + ' N/m') + card('Period with 0.5 kg', num(s.T, 3) + ' s') + card('Softer or stiffer than spring 1?', ke < k1 ? 'softer' : (ke > k1 ? 'stiffer' : 'the same'));
+  $('n2').innerHTML = `Springs of <b>${k1}</b> and <b>${k2} N/m</b> ${how === 'S' ? 'joined end to end' : 'side by side'} act like one spring of <b>${num(ke, 1)} N/m</b>, so 0.5 kg on them has a period of <b>${num(s.T, 3)} s</b>.`;
+}
+$('hows').onclick = e => { const t = e.target.dataset && e.target.dataset.h; if (t) { how = t; draw2(); } };
+const P1 = [[2, 80, 2], [8, 80, 2], [2, 320, 2], [2, 80, 4]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('mm').value = P1[+i][0]; $('kk').value = P1[+i][1]; $('aa').value = P1[+i][2]; draw1(); };
+const P2 = [['S', 40, 40], ['P', 40, 40], ['S', 20, 100]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; how = P2[+i][0]; $('k1').value = P2[+i][1]; $('k2').value = P2[+i][2]; draw2(); };
+for (const id of ['mm', 'kk', 'aa']) $(id).oninput = draw1;
+for (const id of ['k1', 'k2']) $(id).oninput = draw2;
+$('checks').innerHTML = [
+  'The period was compared with a step-by-step run (tests/spring-mass.test.js): the mass was moved by velocity-Verlet steps of m a = &minus;k x, and the period was timed between zero crossings, for 40 random masses and spring constants; it agrees with 2&pi; &radic;(m / k) within 0.1 %, whatever the amplitude. For the pairs, the force on the mass was found from the balance of a massless joint (series) or by adding the forces (parallel), and the period agrees with the formulas.',
+  'Hand case: 0.2 kg on 80 N/m has a period of 0.314 s; four times the mass doubles it; two equal springs of 40 N/m give 20 N/m in series and 80 N/m in parallel.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work, heat and internal energy on a P-V diagram</title>
+  <meta name="description" content="Take a gas from one state to another by an isothermal, adiabatic, isobaric or isochoric process and see the work, the change of internal energy and the heat. Then run a rectangular cycle and find its efficiency.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px;max-width:40vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+svg.g .tl{font-size:9px;font-weight:600}
+svg.g .ax{stroke:var(--border-strong);stroke-width:1}
+svg.g .grid{stroke:var(--border);stroke-width:.6;stroke-dasharray:3 3}
+svg.g .iso{fill:none;stroke:#6b7280;stroke-width:1.5;stroke-dasharray:5 3}
+svg.g .adi{fill:none;stroke:#c2410c;stroke-width:1.5;stroke-dasharray:5 3}
+svg.g .path{fill:none;stroke:#1d4ed8;stroke-width:3}
+svg.g .area{fill:#2563eb;opacity:.18;stroke:none}
+svg.g .pt{fill:#dc2626;stroke:#fff;stroke-width:1.5}
+svg.g .loop{fill:#2563eb;fill-opacity:.18;stroke:#1d4ed8;stroke-width:2.5;stroke-linejoin:round}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/11-thermodynamics/">Chapter 11: Thermodynamics</a></div>
+  <h1>Work, heat and internal energy on a P-V diagram</h1>
+  <p class="lede">A gas can go from one state to another in different ways. The area under the path is the work. The change of temperature gives the change of internal energy. The first law then gives the heat. Try four processes, then run a loop and see its efficiency.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. One process</b><span>Pick isothermal, adiabatic, isobaric or isochoric and move the end point. The dashed lines are the isotherm and the adiabat through the start.</span></div>
+    <div class="step"><b>2. A cycle</b><span>A rectangular loop. The area inside is the net work. Heat is taken in on two legs and given out on two.</span></div>
+  </div>
+
+  <h2>1. One process from the same start</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl sel">Process: <span id="kinds"><button type="button" id="kIsot" data-k="isothermal" aria-pressed="true">Isothermal</button><button type="button" id="kAdia" data-k="adiabatic" aria-pressed="false">Adiabatic</button><button type="button" id="kIsob" data-k="isobaric" aria-pressed="false">Isobaric</button><button type="button" id="kIsoc" data-k="isochoric" aria-pressed="false">Isochoric</button></span></div>
+    <div class="ctl sel">Gas: <span id="gases"><button type="button" id="gMono" data-g="mono" aria-pressed="true">Monatomic (&gamma; = 5/3)</button><button type="button" id="gDia" data-g="dia" aria-pressed="false">Diatomic (&gamma; = 7/5)</button></span></div>
+    <div class="ctl">
+      <label>Final volume <input type="range" id="v2" min="0.5" max="4" step="0.5" value="2" aria-label="Final volume in litres"><output id="v2out"></output></label>
+      <label>Final pressure <input type="range" id="p2" min="60" max="480" step="60" value="120" aria-label="Final pressure in kilopascals, used for the isochoric process"><output id="p2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Isothermal, expand to 2 L</button><button type="button" id="pr1b" data-i="1">Adiabatic, expand to 2 L</button><button type="button" id="pr1c" data-i="2">Isobaric, expand to 2 L</button><button type="button" id="pr1d" data-i="3">Isochoric, pressure falls</button><button type="button" id="pr1e" data-i="4">Adiabatic, compress to 0.5 L</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 210" role="img" aria-label="P-V graph: the chosen process in blue with the area under it shaded, and the isotherm and adiabat through the start point dashed"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The gas is 0.10 mol, taken as ideal, with R = 8 J per mol per K. It starts at 1.0 L, 240 kPa and 300 K. Work done by the gas is positive when it expands. Heat is positive when it goes in. The first law gives Q = &Delta;U + W.</p>
+  </div>
+
+  <h2>2. A rectangular cycle</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Top pressure <input type="range" id="cph" min="300" max="600" step="50" value="400" aria-label="Pressure of the upper side of the loop in kilopascals"><output id="cphout"></output></label>
+      <label>Right-hand volume <input type="range" id="cvc" min="2" max="4" step="0.5" value="3" aria-label="Volume of the right-hand side of the loop in litres"><output id="cvcout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Small loop</button><button type="button" id="pr2b" data-i="1">Taller loop</button><button type="button" id="pr2c" data-i="2">Wider loop</button><button type="button" id="pr2d" data-i="3">Tall and wide</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 210" role="img" aria-label="P-V graph of a rectangular cycle A B C D with the enclosed area shaded"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">A monatomic gas, 0.10 mol, R = 8. A is 1.0 L at 200 kPa. A to B is at constant volume, B to C at constant pressure, C to D at constant volume and D to A at constant pressure. The loop is run clockwise.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: an ideal gas, slow (quasi-static) processes, the same heat capacities at all temperatures. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// SI units. The gas: N mol, R = 8, start state A.
+const R = 8, N = 0.1, PA = 2.4e5, VA = 1.0e-3;
+const TA = PA * VA / (N * R);
+const GAMMA = { mono: 5 / 3, dia: 7 / 5 };
+// One process from the start state. arg is the final volume (m3) for isothermal, adiabatic and isobaric, and the final pressure (Pa) for isochoric.
+function process(kind, gas, arg) {
+  const g = GAMMA[gas], Cv = R / (g - 1);
+  let P2, V2, T2, W;
+  if (kind === 'isothermal') { V2 = arg; T2 = TA; P2 = PA * VA / V2; W = N * R * TA * Math.log(V2 / VA); }
+  else if (kind === 'adiabatic') { V2 = arg; P2 = PA * Math.pow(VA / V2, g); T2 = P2 * V2 / (N * R); W = (PA * VA - P2 * V2) / (g - 1); }
+  else if (kind === 'isobaric') { V2 = arg; P2 = PA; T2 = P2 * V2 / (N * R); W = PA * (V2 - VA); }
+  else { V2 = VA; P2 = arg; T2 = P2 * V2 / (N * R); W = 0; }
+  const dU = N * Cv * (T2 - TA), Q = dU + W;
+  return { P2, V2, T2, W, dU, Q };
+}
+// Pressure on each curve at volume V, for drawing.
+function curveP(kind, gas, V) {
+  if (kind === 'isothermal') return PA * VA / V;
+  if (kind === 'adiabatic') return PA * Math.pow(VA / V, GAMMA[gas]);
+  return PA;
+}
+// Rectangular cycle, monatomic gas: A (VA2, PL) -> B (VA2, PH) -> C (VC, PH) -> D (VC, PL) -> A.
+const CPL = 2e5, CVA = 1e-3;
+function cycle(PH, VC) {
+  const g = 5 / 3, Cv = R / (g - 1), Cp = Cv + R;
+  const T = (P, V) => P * V / (N * R);
+  const TAA = T(CPL, CVA), TB = T(PH, CVA), TC = T(PH, VC), TD = T(CPL, VC);
+  const QAB = N * Cv * (TB - TAA), QBC = N * Cp * (TC - TB), QCD = N * Cv * (TD - TC), QDA = N * Cp * (TAA - TD);
+  const W = (PH - CPL) * (VC - CVA);
+  const Qin = QAB + QBC, Qout = -(QCD + QDA);
+  return { W, Qin, Qout, QAB, QBC, QCD, QDA, eta: W / Qin, TA: TAA, TB, TC, TD };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const KIND = { isothermal: 'isothermal', adiabatic: 'adiabatic', isobaric: 'isobaric', isochoric: 'isochoric' };
+let kind = 'isothermal', gas = 'mono';
+
+function setKind(k) { kind = k; for (const b of document.querySelectorAll('#kinds button')) b.setAttribute('aria-pressed', String(b.dataset.k === k)); $('v2').disabled = (k === 'isochoric'); $('p2').disabled = (k !== 'isochoric'); draw1(); }
+function setGas(g) { gas = g; for (const b of document.querySelectorAll('#gases button')) b.setAttribute('aria-pressed', String(b.dataset.g === g)); draw1(); }
+
+function draw1() {
+  const V2 = +$('v2').value * 1e-3, Pk = +$('p2').value * 1e3;
+  const arg = kind === 'isochoric' ? Pk : V2, r = process(kind, gas, arg);
+  $('v2out').textContent = num(+$('v2').value, 1) + ' L'; $('p2out').textContent = num(+$('p2').value, 0) + ' kPa';
+  const X = v => 40 + v * 1000 / 4.5 * 260 / 1, Y = p => 180 - p / 8e5 * 160;
+  const Xl = vL => 40 + vL / 4.5 * 260;
+  let g = '';
+  for (const p of [2e5, 4e5, 6e5, 8e5]) g += `<line class="grid" x1="40" y1="${Y(p)}" x2="300" y2="${Y(p)}"/><text class="ts" x="6" y="${Y(p) + 3}">${p / 1000}</text>`;
+  g += `<line class="ax" x1="40" y1="180" x2="300" y2="180"/><line class="ax" x1="40" y1="20" x2="40" y2="180"/>`;
+  for (const v of [1, 2, 3, 4]) g += `<text class="ts" x="${Xl(v) - 3}" y="193">${v}</text>`;
+  g += `<text class="ts" x="150" y="206">volume (L)</text><text class="ts" x="4" y="14">pressure (kPa)</text>`;
+  const curve = (kd, cls) => { let pts = ''; for (let vL = 0.5; vL <= 4.01; vL += 0.1) pts += `${Xl(vL).toFixed(1)},${Y(curveP(kd, gas, vL * 1e-3)).toFixed(1)} `; return `<polyline class="${cls}" points="${pts}"/>`; };
+  g += curve('isothermal', 'iso') + curve('adiabatic', 'adi');
+  g += `<text class="ts" x="262" y="${Y(curveP('isothermal', gas, 4e-3)) - 6}" fill="#6b7280">isotherm</text><text class="ts" x="226" y="${Y(curveP('adiabatic', gas, 4e-3)) + 14}" fill="#c2410c">adiabat</text>`;
+  let pts = [];
+  if (kind === 'isochoric') { pts = [[1e-3, PA], [1e-3, r.P2]]; }
+  else { const steps = 40; for (let i = 0; i <= steps; i++) { const v = VA + (r.V2 - VA) * i / steps; pts.push([v, curveP(kind, gas, v)]); } }
+  if (kind !== 'isochoric') g += `<polygon class="area" points="${Xl(1).toFixed(1)},180 ${pts.map(p => Xl(p[0] * 1000).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')} ${Xl(r.V2 * 1000).toFixed(1)},180"/>`;
+  g += `<polyline class="path" points="${pts.map(p => Xl(p[0] * 1000).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}"/>`;
+  g += `<circle class="pt" cx="${Xl(1).toFixed(1)}" cy="${Y(PA).toFixed(1)}" r="4.5"/><text class="tl" x="${Xl(1) + 6}" y="${Y(PA) - 5}">A</text>`;
+  g += `<circle class="pt" cx="${Xl(r.V2 * 1000).toFixed(1)}" cy="${Y(r.P2).toFixed(1)}" r="4.5"/><text class="tl" x="${Xl(r.V2 * 1000) + 6}" y="${Y(r.P2) - 5}">B</text>`;
+  $('g1').innerHTML = g;
+  const sgn = x => (x > 1e-9 ? 'in' : (x < -1e-9 ? 'out' : 'none'));
+  $('cards1').innerHTML = card('Final state B', num(r.P2 / 1000, 0) + ' kPa, ' + num(r.V2 * 1000, 2) + ' L, ' + num(r.T2, 0) + ' K') +
+    card('Work done by the gas, W', num(r.W, 0) + ' J') + card('Change of internal energy, &Delta;U', num(r.dU, 0) + ' J') + card('Heat taken in, Q', num(r.Q, 0) + ' J');
+  const wd = r.W > 1e-9 ? `does <b>${num(r.W, 0)} J</b> of work` : (r.W < -1e-9 ? `has <b>${num(-r.W, 0)} J</b> of work done on it` : 'does <b>no work</b>');
+  const hd = sgn(r.Q) === 'in' ? `takes in <b>${num(r.Q, 0)} J</b> of heat` : (sgn(r.Q) === 'out' ? `gives out <b>${num(-r.Q, 0)} J</b> of heat` : 'exchanges <b>no heat</b>');
+  const ud = sgn(r.dU) === 'in' ? `its internal energy rises by <b>${num(r.dU, 0)} J</b>` : (sgn(r.dU) === 'out' ? `its internal energy falls by <b>${num(-r.dU, 0)} J</b>` : `its internal energy does not change`);
+  $('n1').innerHTML = `${KIND[kind][0].toUpperCase() + KIND[kind].slice(1)} process. The gas ${wd}, ${hd}, and ${ud}. Its temperature goes from 300 K to <b>${num(r.T2, 0)} K</b>.`;
+}
+
+function draw2() {
+  const PH = +$('cph').value * 1e3, VC = +$('cvc').value * 1e-3, c = cycle(PH, VC);
+  $('cphout').textContent = num(+$('cph').value, 0) + ' kPa'; $('cvcout').textContent = num(+$('cvc').value, 1) + ' L';
+  const Xl = vL => 40 + vL / 4.5 * 260, Y = p => 180 - p / 8e5 * 160;
+  let g = '';
+  for (const p of [2e5, 4e5, 6e5, 8e5]) g += `<line class="grid" x1="40" y1="${Y(p)}" x2="300" y2="${Y(p)}"/><text class="ts" x="6" y="${Y(p) + 3}">${p / 1000}</text>`;
+  g += `<line class="ax" x1="40" y1="180" x2="300" y2="180"/><line class="ax" x1="40" y1="20" x2="40" y2="180"/>`;
+  for (const v of [1, 2, 3, 4]) g += `<text class="ts" x="${Xl(v) - 3}" y="193">${v}</text>`;
+  g += `<text class="ts" x="150" y="206">volume (L)</text><text class="ts" x="4" y="14">pressure (kPa)</text>`;
+  const A = [Xl(1), Y(CPL)], B = [Xl(1), Y(PH)], C = [Xl(VC * 1000), Y(PH)], D = [Xl(VC * 1000), Y(CPL)];
+  g += `<polygon class="loop" points="${[A, B, C, D].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}"/>`;
+  [['A', A, -12, 12], ['B', B, -12, -4], ['C', C, 6, -4], ['D', D, 6, 12]].forEach(([t, p, dx, dy]) => { g += `<circle class="pt" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4"/><text class="tl" x="${(p[0] + dx).toFixed(1)}" y="${(p[1] + dy).toFixed(1)}">${t}</text>`; });
+  $('g2').innerHTML = g;
+  $('cards2').innerHTML = card('Net work, W (area of the loop)', num(c.W, 0) + ' J') + card('Heat taken in (A to B and B to C)', num(c.Qin, 0) + ' J') +
+    card('Heat given out (C to D and D to A)', num(c.Qout, 0) + ' J') + card('Change of internal energy over the loop', '0 J') + card('Efficiency, W over heat in', num(c.eta * 100, 1) + ' %');
+  $('n2').innerHTML = `Going round clockwise, the gas does a net <b>${num(c.W, 0)} J</b> of work. It takes in <b>${num(c.Qin, 0)} J</b> on the two legs where it warms and gives out <b>${num(c.Qout, 0)} J</b> on the two legs where it cools. The difference, ${num(c.Qin - c.Qout, 0)} J, is the work. Efficiency <b>${num(c.eta * 100, 1)}%</b>.`;
+}
+
+$('kinds').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (k) setKind(k); };
+$('gases').onclick = e => { const g = e.target.dataset && e.target.dataset.g; if (g) setGas(g); };
+const P1 = [['isothermal', 2, 120], ['adiabatic', 2, 120], ['isobaric', 2, 120], ['isochoric', 2, 120], ['adiabatic', 0.5, 120]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; const p = P1[+i]; $('v2').value = p[1]; $('p2').value = p[2]; setKind(p[0]); };
+const P2 = [[300, 2], [500, 2], [300, 4], [500, 4]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('cph').value = P2[+i][0]; $('cvc').value = P2[+i][1]; draw2(); };
+for (const id of ['v2', 'p2']) $(id).oninput = draw1;
+for (const id of ['cph', 'cvc']) $(id).oninput = draw2;
+
+$('checks').innerHTML = [
+  'The work, the final temperature and the heat of each process were compared with a step-by-step run (tests/pv-processes.test.js): the isothermal and isobaric work by adding up P times a small change of volume 20000 times, and the adiabatic process by taking away the work done at each step from the internal energy, with no use of P V to the power gamma. 300 random end points.',
+  'The cycle was compared with a run that heats and cools the gas leg by leg in small steps, and with the area of the loop found by the shoelace rule. Hand case: top pressure 400 kPa and right-hand volume 3 L give W = 400 J, heat in 2300 J, efficiency 17.4 %.',
+].map(t => `<li>${t}</li>`).join('');
+setKind('isothermal'); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

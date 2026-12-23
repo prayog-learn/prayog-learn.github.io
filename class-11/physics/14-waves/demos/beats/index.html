@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beats: two nearby notes</title>
+  <meta name="description" content="Sound two notes of nearly the same frequency and see the loudness rise and fall. Then use the beats to find an unknown frequency, with a test of waxing or filing a fork.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/14-waves/">Chapter 14: Waves</a></div>
+  <h1>Beats: two nearby notes</h1>
+  <p class="lede">Two notes of nearly equal frequency are sometimes in step and sometimes out of step, so the loudness rises and falls. The number of rises per second is the difference of the two frequencies.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Two notes</b><span>Set the two frequencies and watch the loudness envelope. Count the beats in one second.</span></div>
+    <div class="step"><b>2. Find an unknown fork</b><span>A fork of 512 Hz gives beats with an unknown fork. Wax it or file it to find out whether it is higher or lower.</span></div>
+  </div>
+
+  <h2>1. The loudness rises and falls</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>First note</span> <input type="range" id="f1" min="400" max="410" step="1" value="400" aria-label="Frequency of the first note in hertz"><output id="f1out"></output></label>
+      <label><span>Second note</span> <input type="range" id="f2" min="400" max="410" step="1" value="404" aria-label="Frequency of the second note in hertz"><output id="f2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">400 and 404 Hz</button><button type="button" id="pr1b" data-i="1">400 and 402 Hz</button><button type="button" id="pr1c" data-i="2">400 and 408 Hz</button><button type="button" id="pr1d" data-i="3">Equal notes</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 130" role="img" aria-label="The loudness envelope of two notes over one second, with the beats marked"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The picture shows one second. The blue shape is the amplitude of the sum, 2a |cos(&pi; (&nu;<sub>1</sub> &minus; &nu;<sub>2</sub>) t)|. Both notes have the same amplitude. The dots mark the loudest moments, one for each beat.</p>
+  </div>
+
+  <h2>2. Finding an unknown frequency</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl sel">The unknown fork really is: <span id="truth"><button type="button" id="tLow" data-f="508" aria-pressed="true">508 Hz (lower)</button><button type="button" id="tHigh" data-f="516" aria-pressed="false">516 Hz (higher)</button></span></div>
+    <div class="ctl sel">You: <span id="ops"><button type="button" id="oNone" data-op="none" aria-pressed="true">do nothing</button><button type="button" id="oWax" data-op="wax" aria-pressed="false">wax its prong (&minus;2 Hz)</button><button type="button" id="oFile" data-op="file" aria-pressed="false">file its prong (+2 Hz)</button></span></div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Lower fork, waxed</button><button type="button" id="pr2b" data-i="1">Higher fork, waxed</button><button type="button" id="pr2c" data-i="2">Lower fork, filed</button><button type="button" id="pr2d" data-i="3">Higher fork, filed</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 90" role="img" aria-label="Beats per second before and after the change"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The reference fork is 512 Hz. You hear the beats, not the true frequency of the unknown fork. The two possible values are 512 &minus; beats and 512 + beats, and the change picks one.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: two pure notes of equal amplitude, heard together. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const beatFreq = (f1, f2) => Math.abs(f1 - f2);
+const envelope = (a, f1, f2, t) => 2 * a * Math.abs(Math.cos(Math.PI * (f1 - f2) * t));
+// the unknown fork must be fref - b or fref + b; the change (+d for filing, -d for waxing) must give the beats heard after it
+function infer(fref, before, after, change) {
+  return [fref - before, fref + before].filter(c => Math.abs(Math.abs(c + change - fref) - after) < 1e-9);
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+let truth = 508, op = 'none';
+function draw1() {
+  const f1 = +$('f1').value, f2 = +$('f2').value, b = beatFreq(f1, f2);
+  $('f1out').textContent = f1 + ' Hz'; $('f2out').textContent = f2 + ' Hz';
+  const X = t => 10 + t * 300, Y = y => 65 - y * 25;
+  let up = '', dn = ''; for (let i = 0; i <= 300; i++) { const t = i / 300, e = envelope(1, f1, f2, t); up += (i ? ' ' : '') + X(t).toFixed(1) + ',' + Y(e).toFixed(1); dn += (i ? ' ' : '') + X(t).toFixed(1) + ',' + Y(-e).toFixed(1); }
+  let dots = ''; if (b > 0) for (let j = 0; j < b; j++) dots += `<circle cx="${X(j / b).toFixed(1)}" cy="${Y(2).toFixed(1)}" r="4" fill="#dc2626"/>`;
+  $('g1').innerHTML = `<line x1="10" y1="65" x2="310" y2="65" stroke="#e5e7eb"/><polygon points="${up} ${dn.split(' ').reverse().join(' ')}" fill="#2563eb" fill-opacity=".2" stroke="#2563eb"/>${dots}<text class="ts" x="10" y="124">time: 0 to 1 s; red dots: the loudest moments</text>`;
+  $('cards1').innerHTML = card('Beats per second', b) + card('Time between beats', b > 0 ? num(1 / b, 3) + ' s' : 'no beats') + card('Pitch heard (the average)', num((f1 + f2) / 2, 1) + ' Hz') + card('Loudest to next softest', b > 0 ? num(1 / (2 * b), 3) + ' s' : 'no beats') + card('Beats in 10 s', b * 10);
+  $('n1').innerHTML = b > 0 ? `The notes of <b>${f1} Hz</b> and <b>${f2} Hz</b> make <b>${b} beat${b > 1 ? 's' : ''} per second</b>. The sound has the pitch of <b>${num((f1 + f2) / 2, 1)} Hz</b>, and its loudness rises and falls ${b} time${b > 1 ? 's' : ''} each second.` : `The two notes have the same frequency, <b>${f1} Hz</b>, so there are <b>no beats</b>.`;
+}
+function draw2() {
+  const fref = 512, d = op === 'wax' ? -2 : op === 'file' ? 2 : 0, before = beatFreq(truth, fref), after = beatFreq(truth + d, fref);
+  for (const b of document.querySelectorAll('#truth button')) b.setAttribute('aria-pressed', String(+b.dataset.f === truth));
+  for (const b of document.querySelectorAll('#ops button')) b.setAttribute('aria-pressed', String(b.dataset.op === op));
+  const cand = op === 'none' ? [fref - before, fref + before] : infer(fref, before, after, d);
+  const bar = (y, w, lab, col) => `<text class="ts" x="14" y="${y - 3}">${lab}</text><rect x="14" y="${y}" width="${Math.max(2, w * 28).toFixed(1)}" height="14" fill="${col}"/>`;
+  $('g2').innerHTML = bar(22, before, 'Beats before: ' + before + ' per second', '#2563eb') + bar(62, after, 'Beats after: ' + after + ' per second', '#16a34a');
+  const trend = op === 'none' ? 'no change made' : after > before ? 'more beats' : after < before ? 'fewer beats' : 'the same';
+  $('cards2').innerHTML = card('Beats before', before + ' per second') + card('Beats after the change', after + ' per second') + card('What you hear', trend) + card('The unknown fork must be', cand.join(' Hz or ') + ' Hz');
+  $('n2').innerHTML = op === 'none' ? `The unknown fork and the 512 Hz fork give <b>${before} beats per second</b>, so the unknown fork is <b>${cand.join(' Hz or ')} Hz</b>. Make a change to find out which.` : `After ${op === 'wax' ? 'waxing' : 'filing'} the prong the beats go from <b>${before}</b> to <b>${after}</b> per second: <b>${trend}</b>. So the unknown fork was <b>${cand.join(' Hz or ')} Hz</b>.`;
+}
+$('truth').onclick = e => { const t = e.target.dataset && e.target.dataset.f; if (t) { truth = +t; draw2(); } };
+$('ops').onclick = e => { const t = e.target.dataset && e.target.dataset.op; if (t) { op = t; draw2(); } };
+const P1 = [[400, 404], [400, 402], [400, 408], [404, 404]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('f1').value = P1[+i][0]; $('f2').value = P1[+i][1]; draw1(); };
+const P2 = [[508, 'wax'], [516, 'wax'], [508, 'file'], [516, 'file']];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; truth = P2[+i][0]; op = P2[+i][1]; draw2(); };
+$('f1').oninput = draw1; $('f2').oninput = draw1;
+$('checks').innerHTML = [
+  'The beat rate was compared with a recording made by code (tests/beats.test.js): two pure notes were added, sampled 8000 times a second for 6 s, the loudness was smoothed over a few cycles, and the loud periods were counted. The rate equals the difference of the frequencies within 3 % for 30 random pairs of notes.',
+  'The rule for the unknown fork was tested for every combination of a lower or higher fork and waxing or filing: it always leaves exactly one possible frequency, and it is the true one.',
+  'Hand case: 256 Hz and 260 Hz give 4 beats per second, 0.25 s apart, and the loudest to the next softest takes 0.125 s.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

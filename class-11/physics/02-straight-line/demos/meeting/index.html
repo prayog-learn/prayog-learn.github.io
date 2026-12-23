@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two bodies meeting</title>
+  <meta name="description" content="Two cars on a road, or a ball dropped and a ball thrown up at the same moment: when and where do they meet?">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/02-straight-line/">Chapter 2: Motion in a Straight Line</a></div>
+  <h1>Two bodies meeting</h1>
+  <p class="lede">To find when two moving bodies meet, write the position of each at time t and put the two equal. For two cars that is a straight-line equation. For a dropped ball and a thrown ball, the gravity terms cancel in the relative motion.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Two cars</b><span>One car chases or meets another. Find the time and place.</span></div>
+    <div class="step"><b>2. A dropped ball and a thrown ball</b><span>Dropped from a height while another is thrown up from the ground at the same moment.</span></div>
+  </div>
+
+  <h2>1. Two cars on a straight road</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Speed of car A</span> <input type="range" id="ma" min="10" max="40" step="5" value="30" aria-label="Speed of car A"><output id="maout"></output></label>
+      <label><span>Velocity of car B</span> <input type="range" id="mb" min="-30" max="30" step="5" value="-20" aria-label="Velocity of car B"><output id="mbout"></output></label>
+      <label><span>Gap at the start</span> <input type="range" id="md" min="100" max="500" step="50" value="250" aria-label="Gap at the start"><output id="mdout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start: coming towards A</button><button type="button" id="pr1b" data-i="1">B moving away, slower</button><button type="button" id="pr1c" data-i="2">B moving away, faster</button><button type="button" id="pr1d" data-i="3">Bigger gap</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 140" role="img" aria-label="Position against time of the two cars"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Positions: x<sub>A</sub> = v<sub>A</sub> t and x<sub>B</sub> = D + v<sub>B</sub> t. They meet when the two are equal, so t = D / (v<sub>A</sub> − v<sub>B</sub>). A negative v<sub>B</sub> means that B comes towards A.</p>
+  </div>
+
+  <h2>2. A dropped ball and a thrown ball</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Height of the dropped ball</span> <input type="range" id="dh" min="20" max="120" step="20" value="80" aria-label="Height of the dropped ball"><output id="dhout"></output></label>
+      <label><span>Speed of the thrown ball</span> <input type="range" id="du" min="10" max="40" step="5" value="30" aria-label="Speed of the thrown ball"><output id="duout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (80 m, 30 m/s)</button><button type="button" id="pr2b" data-i="1">Faster throw</button><button type="button" id="pr2c" data-i="2">Slow throw</button><button type="button" id="pr2d" data-i="3">Higher start</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 140" role="img" aria-label="Heights of the two balls against time"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">Both balls have the same acceleration g downward, so g does not appear in the time to meet: t = H / u. It matters only for the height of the meeting, and for whether a ball has already landed.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">g = 10 m/s², no air resistance, cars at constant speed. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const G = 10;
+// car A starts at x = 0 with speed vA; car B starts at x = D with velocity vB (negative = coming towards A)
+const meetTime = (vA, vB, D) => (vA > vB ? D / (vA - vB) : null);
+const meetPlace = (vA, vB, D) => (vA > vB ? vA * D / (vA - vB) : null);
+// ball 1 dropped from H, ball 2 thrown up at u from the ground at the same moment
+const dropMeet = (H, u) => { const t = H / u, y = u * t - 0.5 * G * t * t; return { t, y, inAir: y > 0 && t <= 2 * u / G }; };
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const lineY = (x, y) => (20 + x).toFixed(1) + ',' + y.toFixed(1);
+
+const CT1 = ["ma","mb","md"];
+const PR1 = [[30,-20,250],[30,10,200],[20,30,200],[30,-20,500]];
+const FM1 = [v => v + ' m/s', v => v + ' m/s', v => v + ' m'];
+const calc1 = v => { const t = meetTime(v.ma, v.mb, v.md), x = meetPlace(v.ma, v.mb, v.md); return { vA: v.ma, vB: v.mb, D: v.md, t, x }; };
+const cards1 = (r) => r.t === null ? [['Do they meet?', 'No'], ['Why', 'A is not faster than B in the direction of B']] : [['Time to meet', num(r.t, 2) + ' s'], ['Place (from A\u2019s start)', num(r.x, 0) + ' m'], ['Distance A has gone', num(r.x, 0) + ' m'], ['Distance B has gone', num(Math.abs(r.x - r.D), 0) + ' m'], ['Closing speed', num(r.vA - r.vB, 0) + ' m/s']];
+const narr1 = (r) => r.t === null ? `Car A (${r.vA} m/s) cannot catch car B (${r.vB} m/s): it is not closing the gap. <b>They never meet.</b>` : `The gap of <b>${r.D} m</b> closes at <b>${r.vA - r.vB} m/s</b> (A at ${r.vA}, B at ${num(r.vB, 0)} along the road). They meet after <b>${num(r.t, 2)} s</b>, <b>${num(r.x, 0)} m</b> from A's start.`;
+const draw1svg = (r) => { const tm = 30, xm = 600, W = 280, Hh = 120; const X = t => 20 + t / tm * W, Y = x => 130 - Math.max(-60, Math.min(xm, x)) / xm * Hh; const a = `<polyline points="${X(0)},${Y(0)} ${X(tm)},${Y(r.vA * tm)}" fill="none" stroke="#2563eb" stroke-width="2"/>`, b = `<polyline points="${X(0)},${Y(r.D)} ${X(tm)},${Y(r.D + r.vB * tm)}" fill="none" stroke="#16a34a" stroke-width="2"/>`; const dot = r.t !== null && r.t <= tm ? `<circle cx="${X(r.t).toFixed(1)}" cy="${Y(r.x).toFixed(1)}" r="5" fill="#f97316"/>` : ''; return `<line x1="20" y1="130" x2="300" y2="130" stroke="#d1d5db"/>${a}${b}${dot}<text class="ts" x="20" y="10">position against time (0 to 30 s, 0 to 600 m): blue car A, green car B</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["dh","du"];
+const PR2 = [[80,30],[80,40],[80,10],[120,30]];
+const FM2 = [v => v + ' m', v => v + ' m/s'];
+const calc2 = v => { const m = dropMeet(v.dh, v.du); return { H: v.dh, u: v.du, t: m.t, y: m.y, inAir: m.inAir, tland: Math.sqrt(2 * v.dh / G) }; };
+const cards2 = (r) => [['Time they are level', num(r.t, 2) + ' s'], ['Height there', r.inAir ? num(r.y, 1) + ' m' : '\u2014'], ['Meet in the air?', r.inAir ? 'Yes' : 'No'], ['Time to fall, if dropped alone', num(r.tland, 2) + ' s'], ['Rule', 't = H / u']];
+const narr2 = (r) => r.inAir ? `Seen from the dropped ball, the thrown ball comes up at a steady <b>${r.u} m/s</b>, because gravity pulls both equally. The gap of <b>${r.H} m</b> closes in <b>${num(r.t, 2)} s</b>, at a height of <b>${num(r.y, 1)} m</b>.` : `The time H / u = <b>${num(r.t, 2)} s</b> is too long: before then one ball has already reached the ground, so <b>they do not meet in the air</b>.`;
+const draw2svg = (r) => { const tm = Math.max(r.t * 1.4, r.tland * 1.05, 0.5), hm = Math.max(r.H, 10) * 1.05, W = 280, Hh = 110; const X = t => 20 + t / tm * W, Y = h => 126 - Math.max(0, h) / hm * Hh; let a = '', b = ''; for (let i = 0; i <= 80; i++) { const t = tm * i / 80; const ya = r.H - 5 * t * t, yb = r.u * t - 5 * t * t; if (ya >= 0) a += X(t).toFixed(1) + ',' + Y(ya).toFixed(1) + ' '; if (yb >= 0) b += X(t).toFixed(1) + ',' + Y(yb).toFixed(1) + ' '; } const dot = r.inAir ? `<circle cx="${X(r.t).toFixed(1)}" cy="${Y(r.y).toFixed(1)}" r="5" fill="#f97316"/>` : ''; return `<line x1="20" y1="126" x2="300" y2="126" stroke="#d1d5db"/><polyline points="${a}" fill="none" stroke="#2563eb" stroke-width="2"/><polyline points="${b}" fill="none" stroke="#16a34a" stroke-width="2"/>${dot}<text class="ts" x="20" y="12">height against time: blue dropped, green thrown</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["Both panels were compared with a small-step run (tests/meeting.test.js): the cars were stepped forward and the first moment when they were level was found; the two balls were stepped under gravity with a step of 0.1 ms until their heights crossed. The times and heights agree within 0.5 % for 200 random cases.","Hand case: A at 30 m/s and B coming at 20 m/s from 250 m meet after 5 s, 150 m from A."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

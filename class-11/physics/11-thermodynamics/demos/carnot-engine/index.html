@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Carnot engine: how hot and how cold</title>
+  <meta name="description" content="Run a Carnot cycle between a hot source and a cold sink and see the heat taken in, the heat given out, the work and the efficiency. Then test whether raising the source or lowering the sink gains more.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px;max-width:40vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.sel button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+svg.g .tl{font-size:9px;font-weight:600}
+svg.g .ax{stroke:var(--border-strong);stroke-width:1}
+svg.g .grid{stroke:var(--border);stroke-width:.6;stroke-dasharray:3 3}
+svg.g .iso{fill:none;stroke:#6b7280;stroke-width:1.5;stroke-dasharray:5 3}
+svg.g .adi{fill:none;stroke:#c2410c;stroke-width:1.5;stroke-dasharray:5 3}
+svg.g .path{fill:none;stroke:#1d4ed8;stroke-width:3}
+svg.g .area{fill:#2563eb;opacity:.18;stroke:none}
+svg.g .pt{fill:#dc2626;stroke:#fff;stroke-width:1.5}
+svg.g .loop{fill:#2563eb;fill-opacity:.18;stroke:#1d4ed8;stroke-width:2.5;stroke-linejoin:round}
+</style>
+<style>svg.g .cyc{fill:#2563eb;fill-opacity:.18;stroke:none}svg.g .hot{fill:none;stroke:#dc2626;stroke-width:2.5}svg.g .cold{fill:none;stroke:#2563eb;stroke-width:2.5}svg.g .ad{fill:none;stroke:#6b7280;stroke-width:2.5}</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/11-thermodynamics/">Chapter 11: Thermodynamics</a></div>
+  <h1>The Carnot engine: how hot and how cold</h1>
+  <p class="lede">A Carnot engine takes heat from a hot source at T<sub>1</sub>, gives heat to a cold sink at T<sub>2</sub> and does work in between. Its efficiency depends only on the two temperatures, in kelvin. Change them and watch the loop, the heats and the efficiency.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. The cycle</b><span>Pick the source and sink temperatures. Red and blue curves are isotherms, grey curves are adiabats. The area inside is the work.</span></div>
+    <div class="step"><b>2. Hotter or colder?</b><span>Start from 500 K and 300 K. Raise the source, or lower the sink, by the same number of kelvin. Which gains more?</span></div>
+  </div>
+
+  <h2>1. One Carnot cycle</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Source temperature T<sub>1</sub></span> <input type="range" id="t1" min="500" max="800" step="50" value="600" aria-label="Source temperature in kelvin"><output id="t1out"></output></label>
+      <label><span>Sink temperature T<sub>2</sub></span> <input type="range" id="t2" min="300" max="400" step="50" value="300" aria-label="Sink temperature in kelvin"><output id="t2out"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Close temperatures</button><button type="button" id="pr1b" data-i="1">600 K and 300 K</button><button type="button" id="pr1c" data-i="2">Big gap</button><button type="button" id="pr1d" data-i="3">Same source, warmer sink</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 210" role="img" aria-label="P-V graph of a Carnot cycle A B C D: hot isotherm in red, cold isotherm in blue, two adiabats in grey, area inside shaded"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The gas is 0.10 mol, monatomic and ideal, R = 8 J per mol per K. A to B is the hot isotherm, doubling the volume from 1 L. B to C and D to A are adiabatic. C to D is the cold isotherm. Efficiency is W divided by the heat taken in.</p>
+  </div>
+
+  <h2>2. Raise the source or lower the sink?</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl sel">Change: <span id="modes"><button type="button" id="mRaise" data-m="raise" aria-pressed="true">Raise the source</button><button type="button" id="mLower" data-m="lower" aria-pressed="false">Lower the sink</button></span></div>
+    <div class="ctl"><label>Change by <input type="range" id="dd" min="20" max="100" step="20" value="100" aria-label="Change of temperature in kelvin"><output id="ddout"></output></label></div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Raise by 100 K</button><button type="button" id="pr2b" data-i="1">Lower by 100 K</button><button type="button" id="pr2c" data-i="2">Raise by 40 K</button><button type="button" id="pr2d" data-i="3">Lower by 40 K</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 130" role="img" aria-label="Bars of efficiency: the start engine and the engine after the change"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The start is T<sub>1</sub> = 500 K and T<sub>2</sub> = 300 K, efficiency 40 %. Efficiency = 1 &minus; T<sub>2</sub>/T<sub>1</sub>, temperatures in kelvin.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: an ideal gas, a perfectly reversible cycle, no friction. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const R = 8, N = 0.1, G = 5 / 3, VA = 1.0e-3, RATIO = 2;
+// Carnot cycle A -> B (hot isotherm, T1) -> C (adiabatic) -> D (cold isotherm, T2) -> A (adiabatic). Monatomic gas.
+function carnot(T1, T2) {
+  const k = 1 / (G - 1), s = Math.pow(T1 / T2, k);
+  const VB = VA * RATIO, VC = VB * s, VD = VA * s;
+  const P = (T, V) => N * R * T / V;
+  const Q1 = N * R * T1 * Math.log(VB / VA), Q2 = N * R * T2 * Math.log(VC / VD);
+  const W = Q1 - Q2;
+  return { VA, VB, VC, VD, PA: P(T1, VA), PB: P(T1, VB), PC: P(T2, VC), PD: P(T2, VD), Q1, Q2, W, eta: W / Q1, etaFormula: 1 - T2 / T1 };
+}
+const eff = (T1, T2) => 1 - T2 / T1;
+// Start 500 K / 300 K. mode 'raise' adds d to T1; 'lower' takes d from T2.
+function change(mode, d) {
+  const e0 = eff(500, 300);
+  const eR = eff(500 + d, 300), eL = eff(500, 300 - d);
+  return { e0, eRaise: eR, eLower: eL, chosen: mode === 'raise' ? eR : eL, other: mode === 'raise' ? eL : eR };
+}
+// Pressure on the isotherm at T and on the adiabat through (V0, P0).
+const isoP = (T, V) => N * R * T / V;
+const adiP = (P0, V0, V) => P0 * Math.pow(V0 / V, G);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+let mode = 'raise';
+function draw1() {
+  const T1 = +$('t1').value, T2 = +$('t2').value, c = carnot(T1, T2);
+  $('t1out').textContent = T1 + ' K'; $('t2out').textContent = T2 + ' K';
+  const X = vL => 40 + vL / 10 * 260, Y = p => 180 - p / 7e5 * 160;
+  let g = '';
+  for (const p of [2e5, 4e5, 6e5]) g += `<line class="grid" x1="40" y1="${Y(p)}" x2="300" y2="${Y(p)}"/><text class="ts" x="6" y="${Y(p) + 3}">${p / 1000}</text>`;
+  g += `<line class="ax" x1="40" y1="180" x2="300" y2="180"/><line class="ax" x1="40" y1="20" x2="40" y2="180"/>`;
+  for (const v of [2, 4, 6, 8, 10]) g += `<text class="ts" x="${X(v) - 3}" y="193">${v}</text>`;
+  g += `<text class="ts" x="150" y="206">volume (L)</text><text class="ts" x="4" y="14">pressure (kPa)</text>`;
+  const seg = (f, v0, v1) => { const s = []; for (let i = 0; i <= 40; i++) { const v = v0 + (v1 - v0) * i / 40; s.push([v, f(v)]); } return s; };
+  const AB = seg(v => isoP(T1, v), c.VA, c.VB), BC = seg(v => adiP(c.PB, c.VB, v), c.VB, c.VC), CD = seg(v => isoP(T2, v), c.VC, c.VD), DA = seg(v => adiP(c.PD, c.VD, v), c.VD, c.VA);
+  const pt = a => a.map(p => X(p[0] * 1000).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+  g += `<polygon class="cyc" points="${pt(AB)} ${pt(BC)} ${pt(CD)} ${pt(DA)}"/>`;
+  g += `<polyline class="hot" points="${pt(AB)}"/><polyline class="ad" points="${pt(BC)}"/><polyline class="cold" points="${pt(CD)}"/><polyline class="ad" points="${pt(DA)}"/>`;
+  [['A', c.VA, c.PA, -12, -4], ['B', c.VB, c.PB, 6, -4], ['C', c.VC, c.PC, 6, -6], ['D', c.VD, c.PD, -12, -6]].forEach(([t, v, p, dx, dy]) => { g += `<circle class="pt" cx="${X(v * 1000).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="4"/><text class="tl" x="${(X(v * 1000) + dx).toFixed(1)}" y="${(Y(p) + dy).toFixed(1)}">${t}</text>`; });
+  $('g1').innerHTML = g;
+  $('cards1').innerHTML = card('Heat taken in from the source, Q<sub>1</sub>', num(c.Q1, 0) + ' J') + card('Heat given to the sink, Q<sub>2</sub>', num(c.Q2, 0) + ' J') + card('Work done, W = Q<sub>1</sub> &minus; Q<sub>2</sub>', num(c.W, 0) + ' J') + card('Efficiency, W / Q<sub>1</sub>', num(c.eta * 100, 1) + ' %') + card('Check: 1 &minus; T<sub>2</sub>/T<sub>1</sub>', num(c.etaFormula * 100, 1) + ' %') + card('Ratio Q<sub>2</sub>/Q<sub>1</sub>', num(c.Q2 / c.Q1, 2) + ' = T<sub>2</sub>/T<sub>1</sub>');
+  $('n1').innerHTML = `Between <b>${T1} K</b> and <b>${T2} K</b> the engine takes in <b>${num(c.Q1, 0)} J</b>, gives out <b>${num(c.Q2, 0)} J</b> and does <b>${num(c.W, 0)} J</b> of work. Efficiency <b>${num(c.eta * 100, 1)}%</b>, which is 1 &minus; ${T2}/${T1}.`;
+}
+function draw2() {
+  const d = +$('dd').value, r = change(mode, d);
+  $('ddout').textContent = d + ' K';
+  const bar = (y, v, lab, col) => `<text class="ts" x="20" y="${y - 4}">${lab}: ${num(v * 100, 1)} %</text><rect x="20" y="${y}" width="${(v * 280).toFixed(1)}" height="16" fill="${col}"/>`;
+  $('g2').innerHTML = bar(20, r.e0, 'Start (500 K, 300 K)', '#9ca3af') + bar(60, r.chosen, mode === 'raise' ? 'Source raised' : 'Sink lowered', '#2563eb') + bar(100, r.other, mode === 'raise' ? 'For comparison: sink lowered' : 'For comparison: source raised', '#cbd5e1');
+  $('cards2').innerHTML = card('Start efficiency', num(r.e0 * 100, 1) + ' %') + card('Raise the source by ' + d + ' K', num(r.eRaise * 100, 1) + ' %') + card('Lower the sink by ' + d + ' K', num(r.eLower * 100, 1) + ' %') + card('Gain from the change you chose', '+' + num((r.chosen - r.e0) * 100, 1) + ' points');
+  $('n2').innerHTML = `Changing by <b>${d} K</b>: raising the source gives <b>${num(r.eRaise * 100, 1)}%</b>, lowering the sink gives <b>${num(r.eLower * 100, 1)}%</b>. Lowering the sink gains more.`;
+}
+function setMode(m) { mode = m; for (const b of document.querySelectorAll('#modes button')) b.setAttribute('aria-pressed', String(b.dataset.m === m)); draw2(); }
+$('modes').onclick = e => { const m = e.target.dataset && e.target.dataset.m; if (m) setMode(m); };
+const P1 = [[500, 400], [600, 300], [800, 300], [600, 400]];
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('t1').value = P1[+i][0]; $('t2').value = P1[+i][1]; draw1(); };
+const P2 = [['raise', 100], ['lower', 100], ['raise', 40], ['lower', 40]];
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; $('dd').value = P2[+i][1]; setMode(P2[+i][0]); };
+$('t1').oninput = draw1; $('t2').oninput = draw1; $('dd').oninput = draw2;
+$('checks').innerHTML = [
+  'The cycle was compared with a step-by-step run (tests/carnot-engine.test.js): the work of each leg was found by adding up P dV in 20000 small steps, the adiabatic legs by taking each step\u2019s work from the internal energy. The four legs close, the net change of internal energy is zero, W equals the sum of the leg works and equals Q1 minus Q2, and W/Q1 equals 1 minus T2/T1. 200 random pairs of temperatures.',
+  'Hand case: 600 K and 300 K give Q1 = 333 J, Q2 = 166 J, W = 166 J, efficiency 50 %.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>
