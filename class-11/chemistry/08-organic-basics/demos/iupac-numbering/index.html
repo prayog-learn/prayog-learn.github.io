@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which end do we number from</title>
+  <meta name="description" content="Move the branches and groups on a carbon chain and watch the parent chain, the numbering and the name change.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:38vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);overflow-wrap:anywhere}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/08-organic-basics/">Unit 8: Organic Basics</a></div>
+  <h1>Which end do we number from</h1>
+  <p class="lede">A name starts with the right parent chain and the right direction. Move the branches and see both change.</p>
+
+  <h2>1. Branched alkanes</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Carbons drawn in a row <input type="range" id="n" min="5" max="8" step="1" value="7"> <b id="nv"></b></label>
+      <label>Methyl on carbon <input type="range" id="p" min="2" max="7" step="1" value="6"> <b id="pv"></b></label>
+      <label>Second branch <select id="kind"><option value="0">none</option><option value="1">methyl</option><option value="2" selected>ethyl</option></select></label>
+      <label>on carbon <input type="range" id="q" min="2" max="7" step="1" value="4"> <b id="qv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 230" role="img" aria-label="Carbon chain with branches; the parent chain is highlighted and numbered"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">The row is counted from the left. Thick blue bonds are the parent chain, numbered in the chosen direction.</p>
+  </div>
+
+  <h2>2. A group and a chlorine</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Carbons <input type="range" id="m" min="4" max="7" step="1" value="6"> <b id="mv"></b></label>
+      <label>Main group <select id="grp"><option value="ol" selected>alcohol (OH)</option><option value="one">ketone (C=O)</option><option value="ene">double bond</option></select></label>
+      <label>at carbon <input type="range" id="g" min="1" max="7" step="1" value="5"> <b id="gv"></b></label>
+      <label>Cl at carbon (0 = none) <input type="range" id="cl" min="0" max="7" step="1" value="2"> <b id="clv"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 184" role="img" aria-label="Carbon chain with a functional group and a chlorine, numbered from both ends"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">Positions on the sliders are counted from the left. For a double bond the position is its left carbon.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: open chains with at most two short branches (panel 1) and one main group with one chlorine (panel 2). Stereochemistry is not named.</p>
+</div>
+
+<script>
+/*MODEL*/
+const ROOT = ['', 'meth', 'eth', 'prop', 'but', 'pent', 'hex', 'hept', 'oct', 'non', 'dec', 'undec', 'dodec'];
+// Atoms 0..n-1 are the row; branches hang from row position pos (1-based) with len carbons.
+function tree(n, branches) {
+  const adj = Array.from({ length: n }, () => []);
+  const join = (a, b) => { adj[a].push(b); adj[b].push(a); };
+  for (let i = 1; i < n; i++) join(i - 1, i);
+  for (const br of branches) {
+    let prev = br.pos - 1;
+    for (let k = 0; k < br.len; k++) { adj.push([]); join(prev, adj.length - 1); prev = adj.length - 1; }
+  }
+  return adj;
+}
+function pathBetween(adj, a, b) {
+  const stack = [[a, [a]]];
+  while (stack.length) {
+    const [x, path] = stack.pop();
+    if (x === b) return path;
+    for (const y of adj[x]) if (y !== path[path.length - 2]) stack.push([y, path.concat(y)]);
+  }
+}
+// Size of the group hanging at y (coming from x); null if it is itself branched.
+function arm(adj, x, y) {
+  let size = 1, prev = x, cur = y;
+  while (true) {
+    const next = adj[cur].filter((z) => z !== prev);
+    if (next.length > 1) return null;
+    if (!next.length) return size;
+    prev = cur; cur = next[0]; size++;
+  }
+}
+const cmp = (a, b) => { for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+function nameAlkane(n, branches) {
+  const adj = tree(n, branches);
+  const ends = adj.map((l, i) => (l.length === 1 ? i : -1)).filter((i) => i >= 0);
+  let paths = [];
+  for (const a of ends) for (const b of ends) if (a !== b) paths.push(pathBetween(adj, a, b));
+  const longest = Math.max(...paths.map((p) => p.length));
+  const options = paths.filter((p) => p.length === longest).map((path) => {
+    const subs = [];
+    path.forEach((x, i) => { for (const y of adj[x]) if (!path.includes(y)) subs.push({ loc: i + 1, size: arm(adj, x, y) }); });
+    const simple = subs.every((s) => s.size !== null);
+    const named = subs.map((s) => ({ loc: s.loc, name: ROOT[s.size] + 'yl' }));
+    const groups = [...new Set(named.map((s) => s.name))].sort().map((name) => ({ name, locs: named.filter((s) => s.name === name).map((s) => s.loc).sort((a, b) => a - b) }));
+    return { path, subs, simple, groups, locants: subs.map((s) => s.loc).sort((a, b) => a - b), cited: groups.flatMap((g) => g.locs) };
+  }).filter((o) => o.simple);
+  options.sort((a, b) => b.subs.length - a.subs.length || cmp(a.locants, b.locants) || cmp(a.cited, b.cited));
+  const best = options[0];
+  const prefix = best.groups.map((g) => g.locs.join(',') + '-' + (g.locs.length === 2 ? 'di' : g.locs.length === 3 ? 'tri' : '') + g.name).join('-');
+  const reversed = best.path.slice().reverse();
+  const other = options.find((o) => o.path.every((x, i) => x === reversed[i]));
+  return { name: prefix + ROOT[longest] + 'ane', longest, path: best.path, locants: best.locants, otherLocants: other ? other.locants : [], adj };
+}
+// Panel 2: number to give the main group the lower number, then the chlorine.
+function nameGroup(n, kind, g, cl) {
+  if (kind === 'ene' && g > n - 1) return { error: 'The double bond needs a carbon on its right.' };
+  if (kind !== 'ene' && g > n) return { error: 'The chain has no such carbon.' };
+  if (kind === 'one' && (g === 1 || g === n)) return { error: 'C=O at a chain end is an aldehyde (-al), not a ketone.' };
+  if (cl > n) return { error: 'The chain has no such carbon.' };
+  if (kind === 'one' && cl === g) return { error: 'The C=O carbon already has four bonds, so it cannot take Cl.' };
+  if (kind === 'ol' && cl === g) return { error: 'OH and Cl on one carbon is not a stable compound.' };
+  const left = { g, cl: cl || 0 };
+  const right = { g: kind === 'ene' ? n - g : n + 1 - g, cl: cl ? n + 1 - cl : 0 };
+  const fromRight = right.g < left.g || (right.g === left.g && right.cl < left.cl);
+  const use = fromRight ? right : left;
+  const chloro = cl ? use.cl + '-chloro' : '';
+  const name = kind === 'ene' ? chloro + ROOT[n] + '-' + use.g + '-ene' : chloro + ROOT[n] + 'an-' + use.g + '-' + kind;
+  const rule = right.g !== left.g ? 'group' : right.cl !== left.cl ? 'chlorine' : 'same';
+  return { name, left, right, fromRight, rule };
+}
+/*END MODEL*/
+
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (s, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; s.appendChild(e); return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const line = (s, a, b, col, w) => el(s, 'line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' });
+const txt = (s, x, y, t, size, fill, anchor) => el(s, 'text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-primary)'}` }, t);
+const BLUE = '#2f7fd0';
+
+function draw1() {
+  const n = +$('n').value, p = Math.min(+$('p').value, n - 1), k = +$('kind').value, q = Math.min(+$('q').value, n - 1);
+  $('nv').textContent = n; $('pv').textContent = p; $('qv').textContent = k ? q : '-';
+  const branches = [{ pos: p, len: 1 }];
+  if (k) branches.push({ pos: q, len: k });
+  const r = nameAlkane(n, branches), s = $('s1');
+  s.innerHTML = '';
+  const xy = [], dx = 330 / (n - 1);
+  for (let i = 0; i < n; i++) xy.push([35 + i * dx, i % 2 ? 100 : 130]);
+  branches.forEach((br, b) => {
+    const i = br.pos - 1, up = i % 2 === 1, twin = b === 1 && q === p;
+    const dir = twin ? [20, up ? -28 : 28] : [0, up ? -42 : 42];
+    let prev = xy[i];
+    for (let j = 0; j < br.len; j++) { const next = j === 0 ? [prev[0] + dir[0], prev[1] + dir[1]] : [prev[0] + 24, prev[1] + (up ? -24 : 24)]; xy.push(next); prev = next; }
+  });
+  r.adj.forEach((list, a) => list.forEach((b) => {
+    if (b < a) return;
+    const i = r.path.indexOf(a), j = r.path.indexOf(b);
+    const main = i >= 0 && j >= 0 && Math.abs(i - j) === 1;
+    line(s, xy[a], xy[b], main ? BLUE : 'var(--text-secondary)', main ? 6 : 2);
+  }));
+  r.path.forEach((a, i) => { el(s, 'circle', { cx: xy[a][0], cy: xy[a][1], r: 9, fill: BLUE }); txt(s, xy[a][0], xy[a][1] + 4, i + 1, 12, '#fff'); });
+  $('c1').innerHTML = [['Parent chain', r.longest + ' carbons'], ['Numbers this way', r.locants.join(',') || 'no branch'], ['Numbers other way', r.otherLocants.join(',') || 'no branch'], ['Name', r.name]].map(card).join('');
+  $('why1').textContent = r.longest > n
+    ? `The longest chain is ${r.longest} carbons, not the ${n} drawn in a row: it turns into a branch.`
+    : r.locants.join() === r.otherLocants.join() ? (/(^|-)ethyl/.test(r.name) && /methyl/.test(r.name) ? 'Both directions give the same numbers, so the first name in the alphabet gets the lower one.' : 'Both directions give the same numbers and the same name.')
+    : 'Compare the two sets number by number. The first smaller number wins.';
+}
+function draw2() {
+  const n = +$('m').value, kind = $('grp').value, g = +$('g').value, cl = +$('cl').value, r = nameGroup(n, kind, g, cl), s = $('s2');
+  $('mv').textContent = n; $('gv').textContent = g; $('clv').textContent = cl;
+  s.innerHTML = '';
+  const xy = [], dx = 320 / (n - 1);
+  for (let i = 0; i < n; i++) xy.push([40 + i * dx, i % 2 ? 70 : 100]);
+  for (let i = 1; i < n; i++) {
+    line(s, xy[i - 1], xy[i], 'var(--text-secondary)', 2.5);
+    if (kind === 'ene' && g === i) line(s, [xy[i - 1][0], xy[i - 1][1] + 7], [xy[i][0], xy[i][1] + 7], 'var(--text-primary)', 2.5);
+  }
+  const hang = (i, label, col) => { if (i < 1 || i > n) return; const a = xy[i - 1], up = (i - 1) % 2 === 1, y = a[1] + (up ? -34 : 34); line(s, a, [a[0], y], 'var(--text-secondary)', 2.5); if (label === 'O') line(s, [a[0] + 6, a[1]], [a[0] + 6, y], 'var(--text-secondary)', 2.5); txt(s, a[0], y + (up ? -5 : 15), label, 14, col); };
+  if (kind === 'ol') hang(g, 'OH');
+  if (kind === 'one' && g > 1 && g < n) hang(g, 'O');
+  if (cl) hang(cl, 'Cl', '#2a9d5c');
+  for (let i = 1; i <= n; i++) { txt(s, xy[i - 1][0], 176, n + 1 - i, 12, r.fromRight ? BLUE : 'var(--text-muted, #888)'); txt(s, xy[i - 1][0], 14, i, 12, r.fromRight ? 'var(--text-muted, #888)' : BLUE); }
+  if (r.error) {
+    $('c2').innerHTML = card(['Name', 'not this case']);
+    $('why2').textContent = r.error;
+    return;
+  }
+  const set = (o) => 'group ' + o.g + (cl ? ', Cl ' + o.cl : '');
+  $('c2').innerHTML = [['From the left', set(r.left)], ['From the right', set(r.right)], ['Name', r.name]].map(card).join('');
+  $('why2').textContent = r.rule === 'group' ? `Number from the ${r.fromRight ? 'right' : 'left'}: the main group gets the lower number.`
+    : r.rule === 'chlorine' ? 'The main group gets the same number from both ends, so the chlorine decides.'
+    : 'Both directions read the same.';
+}
+['n', 'p', 'q'].forEach((id) => { $(id).oninput = draw1; });
+$('kind').onchange = draw1;
+['m', 'g', 'cl'].forEach((id) => { $(id).oninput = draw2; });
+$('grp').onchange = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/iupac-numbering.test.js) compares the names with ones worked out by hand.',
+  'It draws random molecules mirrored and checks that the name does not change.',
+].map((t) => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

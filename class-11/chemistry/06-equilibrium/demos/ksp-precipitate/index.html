@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solubility product and precipitation</title>
+  <meta name="description" content="Change the ion concentrations and see when a sparingly soluble salt precipitates, and how a common ion lowers its solubility.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:160px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:84px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/06-equilibrium/">Unit 6: Equilibrium</a></div>
+  <h1>Solubility product and precipitation</h1>
+  <p class="lede">A solid forms when the ionic product goes above Ksp.</p>
+
+  <h2>1. Will it precipitate?</h2>
+  <div class="panel">
+    <p class="note">MX₂(s) ⇌ M²⁺ + 2 X⁻, Ksp = 4.0 × 10⁻⁹. Choose the concentrations just after mixing.</p>
+    <div class="ctl">
+      <label>[M²⁺] <input type="range" id="lm" min="-5" max="-1" step="0.1" value="-4"> <b id="lmv"></b></label>
+      <label>[X⁻] <input type="range" id="lx" min="-5" max="-1" step="0.1" value="-3"> <b id="lxv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 180" role="img" aria-label="Ionic product against Ksp and the beaker"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+  </div>
+
+  <h2>2. Common ion</h2>
+  <div class="panel">
+    <p class="note">How much MX₂ dissolves in a solution that already holds X⁻ (from NaX)?</p>
+    <div class="ctl">
+      <label>[NaX] <input type="range" id="lc" min="-5" max="0" step="0.5" value="-5"> <b id="lcv"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 230" role="img" aria-label="Solubility against concentration of the common ion"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: ideal solutions, no ion pairs or complex ions, one temperature.</p>
+</div>
+
+<script>
+/*MODEL*/
+const KSP = 4e-9;
+// after mixing: if m x^2 > Ksp, precipitate y mol/L of MX2 until the product equals Ksp
+function precipitate(m, x) {
+  const Q = m * x * x;
+  if (Q <= KSP) return { Q, y: 0, m, x };
+  let lo = 0, hi = Math.min(m, x / 2);
+  for (let i = 0; i < 100; i++) { const y = (lo + hi) / 2; if ((m - y) * (x - 2 * y) ** 2 > KSP) lo = y; else hi = y; }
+  const y = (lo + hi) / 2;
+  return { Q, y, m: m - y, x: x - 2 * y };
+}
+// molar solubility s in a solution already holding c mol/L of X-: s (c + 2s)^2 = Ksp
+function solubility(c) {
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 100; i++) { const s = (lo + hi) / 2; if (s * (c + 2 * s) ** 2 > KSP) hi = s; else lo = s; }
+  return (lo + hi) / 2;
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const txt = (s, x, y, t, anchor, size, fill) => s.appendChild(el('text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-secondary)'}` }, t));
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const sci = v => { if (v === 0) return '0'; let e = Math.floor(Math.log10(v)); let m = (v / 10 ** e).toFixed(1); if (m === '10.0') { m = '1.0'; e += 1; } return m + ' × 10' + String(e).split('').map(c => SUP[c]).join(''); };
+function draw1() {
+  const m = 10 ** +$('lm').value, x = 10 ** +$('lx').value, r = precipitate(m, x), s = $('s1');
+  $('lmv').textContent = sci(m) + ' M'; $('lxv').textContent = sci(x) + ' M';
+  s.innerHTML = '';
+  const X = v => 20 + (Math.log10(v) + 15) / 12 * 250;
+  s.appendChild(el('line', { x1: 20, y1: 90, x2: 270, y2: 90, stroke: 'var(--border-strong)', 'stroke-width': 3 }));
+  s.appendChild(el('line', { x1: X(KSP), y1: 60, x2: X(KSP), y2: 120, stroke: 'var(--text-primary)', 'stroke-width': 3 }));
+  txt(s, X(KSP), 50, 'Ksp', 'middle', 15, 'var(--text-primary)');
+  s.appendChild(el('circle', { cx: X(Math.max(r.Q, 1e-15)), cy: 90, r: 8, fill: r.y > 0 ? '#c0392b' : '#2e8b57' }));
+  txt(s, X(Math.max(r.Q, 1e-15)), 140, 'Q', 'middle', 15, 'var(--text-primary)');
+  txt(s, 145, 165, 'log scale →', 'middle', 12);
+  s.appendChild(el('path', { d: 'M300 40 V160 Q300 170 312 170 H368 Q380 170 380 160 V40', fill: '#3f7fd1', 'fill-opacity': 0.15, stroke: 'var(--border-strong)', 'stroke-width': 3 }));
+  if (r.y > 0) { const h = 6 + Math.min(1, r.y / 0.02) * 60; s.appendChild(el('rect', { x: 303, y: 167 - h, width: 74, height: h, fill: '#c9b06a' })); }
+  txt(s, 340, 28, r.y > 0 ? 'solid' : 'clear', 'middle', 14, 'var(--text-primary)');
+  $('c1').innerHTML = [['Q = [M²⁺][X⁻]²', sci(r.Q)], ['Solid formed', r.y > 0 ? sci(r.y) + ' mol/L' : 'none'], ['[M²⁺] left', sci(r.m) + ' M'], ['[X⁻] left', sci(r.x) + ' M']].map(card).join('');
+  $('why1').textContent = r.y > 0 ? 'Q is above Ksp: solid forms until the product of the ions left equals Ksp.' : 'Q is not above Ksp: nothing precipitates.';
+}
+function draw2() {
+  const c = 10 ** +$('lc').value, v = solubility(c), pure = solubility(0), s = $('s2');
+  $('lcv').textContent = sci(c) + ' M';
+  s.innerHTML = '';
+  const X = l => 60 + (l + 5) / 5 * 320, Y = val => 20 + (-2.5 - Math.log10(val)) / 6.5 * 170;
+  s.appendChild(el('line', { x1: 60, y1: 195, x2: 390, y2: 195, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  s.appendChild(el('line', { x1: 60, y1: 10, x2: 60, y2: 195, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  [-3, -5, -7, -9].forEach(e => txt(s, 54, Y(10 ** e) + 5, sci(10 ** e).replace('1.0 × ', ''), 'end', 12));
+  [-5, -3, -1].forEach(e => txt(s, X(e), 212, sci(10 ** e).replace('1.0 × ', ''), 'middle', 12));
+  txt(s, 68, 18, 'solubility s (M)', 'start', 13); txt(s, 225, 228, '[NaX] (M), log scale', 'middle', 12);
+  const pts = []; for (let l = -5; l <= 0.001; l += 0.1) pts.push(X(l) + ',' + Y(solubility(10 ** l)));
+  s.appendChild(el('polyline', { points: pts.join(' '), fill: 'none', stroke: '#2e8b57', 'stroke-width': 3 }));
+  s.appendChild(el('line', { x1: 60, y1: Y(pure), x2: 390, y2: Y(pure), stroke: 'var(--text-secondary)', 'stroke-dasharray': '4 3' }));
+  txt(s, 388, Y(pure) - 6, 'pure water', 'end', 12);
+  s.appendChild(el('circle', { cx: X(Math.log10(c)), cy: Y(v), r: 7, fill: 'var(--text-primary)' }));
+  $('c2').innerHTML = [['Solubility', sci(v) + ' M'], ['In pure water', sci(pure) + ' M'], ['Times smaller', pure / v < 1.05 ? 'about 1' : String(+(pure / v).toPrecision(2))]].map(card).join('');
+  $('why2').textContent = c < 2e-4 ? 'So little NaX changes almost nothing.' : 'The added X⁻ pushes the equilibrium back towards the solid. Ksp is the same.';
+}
+['lm', 'lx'].forEach(id => { $(id).oninput = draw1; });
+$('lc').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/ksp-precipitate.test.js) removes the solid in thousands of small steps until the product stops exceeding Ksp, and compares.',
+  'It compares the solubility with the closed forms for pure water and for a large excess of X⁻.',
+  'It checks that the solubility never rises when more X⁻ is added.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

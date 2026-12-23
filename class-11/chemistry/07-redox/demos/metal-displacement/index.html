@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which metal pushes out which</title>
+  <meta name="description" content="Dip a metal strip into a metal salt solution and watch whether electrons move and a new metal is deposited.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:160px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/07-redox/">Unit 7: Redox Reactions</a></div>
+  <h1>Which metal pushes out which</h1>
+  <p class="lede">Put a metal strip into the solution of another metal's salt. Electrons move only one way.</p>
+
+  <h2>1. Dip a strip</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Strip <select id="strip"><option value="Mg">magnesium</option><option value="Zn" selected>zinc</option><option value="Fe">iron</option><option value="Cu">copper</option><option value="Ag">silver</option></select></label>
+      <label>Solution <select id="ion"><option value="Mg">magnesium salt</option><option value="Zn">zinc salt</option><option value="Fe">iron(II) salt</option><option value="Cu" selected>copper(II) salt</option><option value="Ag">silver salt</option></select></label>
+      <label>Time <input type="range" id="tm" min="0" max="10" step="0.5" value="0"> <b id="tmv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 240" role="img" aria-label="A metal strip in a beaker of salt solution"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">The beaker holds 0.010 mol of the dissolved metal ion and the strip is large. The speed is only illustrative.</p>
+  </div>
+
+  <h2>2. The order of the metals</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Metal A <select id="ma"><option value="Mg">Mg</option><option value="Zn">Zn</option><option value="Fe" selected>Fe</option><option value="Cu">Cu</option><option value="Ag">Ag</option></select></label>
+      <label>Metal B <select id="mb"><option value="Mg">Mg</option><option value="Zn">Zn</option><option value="Fe">Fe</option><option value="Cu" selected>Cu</option><option value="Ag">Ag</option></select></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 250" role="img" aria-label="Metals in order of their tendency to lose electrons"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">The numbers are standard electrode potentials (1 M solutions, 298 K), taken from common data tables. Section 7.4 explains them.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: only these five metals, standard conditions, and no side reactions such as magnesium with water.</p>
+</div>
+
+<script>
+/*MODEL*/
+const METAL = {
+  Mg: { name: 'magnesium', z: 2, M: 24.3, E: -2.36 },
+  Zn: { name: 'zinc', z: 2, M: 65.4, E: -0.76 },
+  Fe: { name: 'iron', z: 2, M: 55.8, E: -0.44 },
+  Cu: { name: 'copper', z: 2, M: 63.5, E: 0.34 },
+  Ag: { name: 'silver', z: 1, M: 107.9, E: 0.80 },
+};
+const ORDER = ['Mg', 'Zn', 'Fe', 'Cu', 'Ag'];
+const ION0 = 0.010;
+// a strip metal gives electrons to the ion of a metal that is below it (higher potential)
+function reacts(strip, ion) { return strip !== ion && METAL[strip].E < METAL[ion].E; }
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+// smallest whole numbers: s strip atoms give as many electrons as i ions take
+function ratio(strip, ion) {
+  const zs = METAL[strip].z, zi = METAL[ion].z, l = zs * zi / gcd(zs, zi);
+  return { s: l / zs, i: l / zi, electrons: l };
+}
+function run(strip, ion, t) {
+  const yes = reacts(strip, ion);
+  const done = yes ? 1 - Math.exp(-0.45 * t) : 0;          // fraction of the ions used
+  const nIon = ION0 * done, r = ratio(strip, ion);
+  const nStrip = nIon * r.s / r.i;
+  return { yes, done, ionLeft: ION0 - nIon, lost: nStrip * METAL[strip].M, gained: nIon * METAL[ion].M, electrons: nIon * METAL[ion].z };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const txt = (s, x, y, t, anchor, size, fill) => s.appendChild(el('text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-secondary)'}` }, t));
+const COLOUR = { Mg: '#b9c0c6', Zn: '#98a4ad', Fe: '#6d6a66', Cu: '#b4633a', Ag: '#cfd3d6' };
+const SOL = { Mg: '#d8e6ee', Zn: '#d8e6ee', Fe: '#9cc58b', Cu: '#4a97d8', Ag: '#d8e6ee' };
+const sup = m => (METAL[m].z === 1 ? m + '⁺' : m + '²⁺');
+const coef = n => (n === 1 ? '' : n + ' ');
+function equation(a, b) { const r = ratio(a, b); return `${coef(r.s)}${a} + ${coef(r.i)}${sup(b)} → ${coef(r.s)}${sup(a)} + ${coef(r.i)}${b}`; }
+function draw1() {
+  const a = $('strip').value, b = $('ion').value, t = +$('tm').value, r = run(a, b, t), s = $('s1');
+  $('tmv').textContent = t.toFixed(1);
+  s.innerHTML = '';
+  const fade = SOL[b] === '#d8e6ee' ? 0.7 : 0.25 + 0.55 * (1 - r.done);
+  s.appendChild(el('rect', { x: 90, y: 90, width: 220, height: 130, fill: SOL[b], 'fill-opacity': fade }));
+  if (r.done > 0 && SOL[a] !== '#d8e6ee') s.appendChild(el('rect', { x: 90, y: 90, width: 220, height: 130, fill: SOL[a], 'fill-opacity': 0.6 * r.done }));   // the strip metal's ions colour the solution
+  s.appendChild(el('path', { d: 'M90 50 V220 H310 V50', fill: 'none', stroke: 'var(--border-strong)', 'stroke-width': 3 }));
+  const cut = 5 * r.done;   // the dipped part gets thinner (drawing only)
+  s.appendChild(el('rect', { x: 182, y: 30, width: 36, height: 60, fill: COLOUR[a], stroke: 'var(--border-strong)' }));
+  s.appendChild(el('rect', { x: 182 + cut, y: 90, width: 36 - 2 * cut, height: 105, fill: COLOUR[a], stroke: 'var(--border-strong)' }));
+  if (r.done > 0) {
+    const w = 3 + 12 * r.done;
+    s.appendChild(el('rect', { x: 182 + cut - w, y: 100, width: w, height: 95, rx: 4, fill: COLOUR[b] }));
+    s.appendChild(el('rect', { x: 218 - cut, y: 100, width: w, height: 95, rx: 4, fill: COLOUR[b] }));
+  }
+  txt(s, 200, 20, METAL[a].name + ' strip', 'middle', 14, 'var(--text-primary)');
+  txt(s, 200, 236, sup(b) + ' in solution', 'middle', 14, 'var(--text-primary)');
+  if (r.yes) { txt(s, 40, 130, 'e⁻', 'middle', 18); s.appendChild(el('path', { d: 'M52 126 L166 126 M154 118 L168 126 L154 134', fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3 })); txt(s, 40, 150, 'to the ions', 'middle', 11); }
+  else txt(s, 50, 140, 'no flow', 'middle', 13);
+  $('c1').innerHTML = [['Reaction?', r.yes ? 'yes' : 'no'], ['Electrons moved', (r.electrons * 1000).toFixed(1) + ' mmol'], ['Metal deposited', r.gained.toFixed(2) + ' g'], ['Strip lost', r.lost.toFixed(2) + ' g']].map(card).join('');
+  const cap = x => x[0].toUpperCase() + x.slice(1);
+  $('why1').textContent = r.yes ? equation(a, b) + '. ' + cap(METAL[a].name) + ' is oxidised.'
+    : a === b ? 'A metal does not change in a solution of its own salt.'
+    : cap(METAL[a].name) + ' holds its electrons more tightly than ' + METAL[b].name + ', so nothing happens.';
+}
+function draw2() {
+  const a = $('ma').value, b = $('mb').value, s = $('s2');
+  s.innerHTML = '';
+  txt(s, 10, 14, 'loses electrons most easily', 'start', 12);
+  txt(s, 10, 244, 'loses electrons least easily', 'start', 12);
+  ORDER.forEach((m, i) => {
+    const y = 26 + i * 40, on = m === a || m === b;
+    s.appendChild(el('rect', { x: 110, y, width: 180, height: 32, rx: 8, fill: on ? 'var(--accent)' : 'var(--bg-neutral)', 'fill-opacity': on ? 0.25 : 1, stroke: on ? 'var(--accent)' : 'var(--border-strong)' }));
+    txt(s, 126, y + 21, METAL[m].name, 'start', 14, 'var(--text-primary)');
+    txt(s, 280, y + 21, (METAL[m].E > 0 ? '+' : '') + METAL[m].E.toFixed(2) + ' V', 'end', 13);
+  });
+  const hi = reacts(a, b) ? a : reacts(b, a) ? b : null, lo = hi === a ? b : a;
+  if (hi) {
+    const y1 = 42 + ORDER.indexOf(hi) * 40, y2 = 42 + ORDER.indexOf(lo) * 40;
+    s.appendChild(el('path', { d: `M294 ${y1} C 345 ${y1}, 345 ${y2}, 296 ${y2} M306 ${y2 - 8} L294 ${y2} L308 ${y2 + 6}`, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3 }));
+    txt(s, 370, (y1 + y2) / 2 + 5, 'e⁻', 'middle', 16);
+  }
+  $('c2').innerHTML = [['Gives electrons', hi ? METAL[hi].name : 'neither'], ['Gap in potential', hi ? (METAL[lo].E - METAL[hi].E).toFixed(2) + ' V' : '0.00 V']].map(card).join('');
+  $('why2').textContent = hi ? 'A strip of ' + METAL[hi].name + ' in a ' + METAL[lo].name + ' salt: ' + equation(hi, lo) : 'Choose two different metals.';
+}
+['strip', 'ion'].forEach(id => { $(id).onchange = draw1; $(id).oninput = draw1; });
+$('tm').oninput = draw1;
+['ma', 'mb'].forEach(id => { $(id).onchange = draw2; $(id).oninput = draw2; });
+$('checks').innerHTML = [
+  'A test in the repository (tests/metal-displacement.test.js) moves electrons one small packet at a time and compares the masses.',
+  'It checks every pair of metals: exactly one direction of each pair reacts, and only from the higher metal to the lower one.',
+  'It checks that atoms and charge balance in every equation shown.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

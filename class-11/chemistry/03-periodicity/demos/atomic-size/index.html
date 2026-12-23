@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sizes of atoms and ions</title>
+  <meta name="description" content="Compare atomic radii across a period and down a group, and see how ions with the same number of electrons shrink as the nucleus gets stronger.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:220px;max-width:52vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:56px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/03-periodicity/">Unit 3: Periodicity</a></div>
+  <h1>Sizes of atoms and ions</h1>
+  <p class="lede">Circles are drawn to scale. Radii are in picometres (pm).</p>
+
+  <h2>1. Across a period, down a group</h2>
+  <div class="panel">
+    <div class="ctl"><label>Row or column <select id="set"><option value="p2" selected>Period 2 (Li to F)</option><option value="p3">Period 3 (Na to Cl)</option><option value="g1">Group 1 (Li to Cs)</option><option value="g17">Group 17 (F to At)</option></select></label></div>
+    <div class="ctl"><label>Element <input type="range" id="i" min="1" max="7" step="1" value="1"> <b id="iv"></b></label></div>
+    <svg id="s1" class="pic" viewBox="0 0 440 240" role="img" aria-label="Circles to scale for the atoms of the chosen row or column"></svg>
+    <div class="sum" id="why1"></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Covalent radius for non-metals, metallic radius for metals.</p>
+  </div>
+
+  <h2>2. Ten electrons, different nuclei</h2>
+  <div class="panel">
+    <div class="ctl"><label>Ion <input type="range" id="k" min="1" max="6" step="1" value="1"> <b id="kv"></b></label></div>
+    <svg id="s2" class="pic" viewBox="0 0 440 220" role="img" aria-label="The chosen ion beside its neutral atom, drawn to scale"></svg>
+    <div class="cards" id="c2"></div>
+    <p class="note">The dashed circle is the neutral atom. All six ions have ten electrons.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: radii are rounded textbook values; different books quote slightly different numbers, but the order is the same. Noble gases are left out because their radii are of another kind.</p>
+</div>
+
+<script>
+/*MODEL*/
+const SETS = {
+  p2: { sym: ['Li', 'Be', 'B', 'C', 'N', 'O', 'F'], Z: [3, 4, 5, 6, 7, 8, 9], r: [152, 111, 88, 77, 74, 66, 64], shells: [2, 2, 2, 2, 2, 2, 2] },
+  p3: { sym: ['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl'], Z: [11, 12, 13, 14, 15, 16, 17], r: [186, 160, 143, 117, 110, 104, 99], shells: [3, 3, 3, 3, 3, 3, 3] },
+  g1: { sym: ['Li', 'Na', 'K', 'Rb', 'Cs'], Z: [3, 11, 19, 37, 55], r: [152, 186, 231, 244, 262], shells: [2, 3, 4, 5, 6] },
+  g17: { sym: ['F', 'Cl', 'Br', 'I', 'At'], Z: [9, 17, 35, 53, 85], r: [64, 99, 114, 133, 140], shells: [2, 3, 4, 5, 6] },
+};
+const IONS = [
+  { sym: 'N³⁻', el: 'N', Z: 7, q: -3, r: 171, atom: 74 },
+  { sym: 'O²⁻', el: 'O', Z: 8, q: -2, r: 140, atom: 66 },
+  { sym: 'F⁻', el: 'F', Z: 9, q: -1, r: 136, atom: 64 },
+  { sym: 'Na⁺', el: 'Na', Z: 11, q: 1, r: 95, atom: 186 },
+  { sym: 'Mg²⁺', el: 'Mg', Z: 12, q: 2, r: 65, atom: 160 },
+  { sym: 'Al³⁺', el: 'Al', Z: 13, q: 3, r: 50, atom: 143 },
+];
+const electrons = ion => ion.Z - ion.q;
+const kind = set => (set[0] === 'p' ? 'period' : 'group');
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+function draw1() {
+  const name = $('set').value, d = SETS[name];
+  $('i').max = d.sym.length;
+  const i = Math.min(+$('i').value, d.sym.length) - 1, s = $('s1');
+  $('iv').textContent = d.sym[i];
+  s.innerHTML = '';
+  const gap = 420 / d.sym.length;
+  const scale = 0.16;
+  d.sym.forEach((sym, j) => {
+    const cx = 10 + gap * (j + 0.5), cy = 110;
+    s.appendChild(el('circle', { cx, cy, r: d.r[j] * scale, fill: 'var(--accent)', 'fill-opacity': j === i ? 0.75 : 0.18, stroke: 'var(--accent)' }));
+    s.appendChild(el('text', { x: cx, y: 196, 'text-anchor': 'middle', style: `font-size:16px;fill:var(--text-primary);font-weight:${j === i ? 700 : 400}` }, sym));
+    s.appendChild(el('text', { x: cx, y: 218, 'text-anchor': 'middle', style: 'font-size:13px;fill:var(--text-secondary)' }, d.r[j]));
+  });
+  $('why1').textContent = kind(name) === 'period'
+    ? 'Along a period the nuclear charge rises while electrons join the same shell, so the atoms shrink.'
+    : 'Down a group each atom has one more shell, so the atoms grow.';
+  $('c1').innerHTML = [['Atom', d.sym[i]], ['Radius', d.r[i] + ' pm'], ['Protons', d.Z[i]], ['Shells in use', d.shells[i]]].map(card).join('');
+}
+function draw2() {
+  const ion = IONS[+$('k').value - 1], s = $('s2'), scale = 0.52;
+  $('kv').textContent = ion.sym;
+  s.innerHTML = '';
+  s.appendChild(el('circle', { cx: 220, cy: 108, r: ion.r * scale, fill: 'var(--accent)', 'fill-opacity': 0.55, stroke: 'var(--accent)' }));
+  s.appendChild(el('circle', { cx: 220, cy: 108, r: ion.atom * scale, fill: 'none', stroke: 'var(--text-secondary)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+  s.appendChild(el('text', { x: 220, y: 115, 'text-anchor': 'middle', style: 'font-size:20px;fill:var(--text-primary)' }, ion.sym));
+  s.appendChild(el('text', { x: 6, y: 20, style: 'font-size:15px;fill:var(--text-primary)' }, 'ion ' + ion.r + ' pm'));
+  s.appendChild(el('text', { x: 434, y: 20, 'text-anchor': 'end', style: 'font-size:15px;fill:var(--text-secondary)' }, ion.el + ' atom ' + ion.atom + ' pm'));
+  $('c2').innerHTML = [['Ion', ion.sym], ['Protons', ion.Z], ['Electrons', electrons(ion)], ['Ionic radius', ion.r + ' pm'], ['Against its atom', ion.r > ion.atom ? 'larger' : 'smaller']].map(card).join('');
+}
+$('set').onchange = draw1; $('i').oninput = draw1; $('k').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/atomic-size.test.js) checks the trends: radius falls along each period, rises down each group, and falls as protons are added at ten electrons.',
+  'Every ion is checked to have ten electrons, cations to be smaller and anions larger than their atoms.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

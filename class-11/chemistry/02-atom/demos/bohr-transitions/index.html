@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jumps between energy levels</title>
+  <meta name="description" content="Pick the two levels of a one-electron atom. See the energy of the jump, the wavelength of the light and its series, and every line a sample can give.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:200px;max-width:52vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:40px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/02-atom/">Unit 2: Structure of atom</a></div>
+  <h1>Jumps between energy levels</h1>
+  <p class="lede">In Bohr's model the electron has only certain energies. Light is given out or taken in when it jumps from one level to another.</p>
+
+  <h2>1. One jump</h2>
+  <div class="panel">
+    <div class="ctl"><label>Atom or ion <select id="atom"><option value="1">Hydrogen (Z = 1)</option><option value="2">He+ (Z = 2)</option><option value="3">Li2+ (Z = 3)</option></select></label></div>
+    <div class="ctl"><label>Start level <input type="range" id="ni" min="1" max="6" step="1" value="3"> <b id="niv"></b></label></div>
+    <div class="ctl"><label>End level <input type="range" id="nf" min="1" max="6" step="1" value="2"> <b id="nfv"></b></label></div>
+    <svg id="s1" class="pic" viewBox="0 0 400 430" role="img" aria-label="Energy level diagram with an arrow for the chosen jump"></svg>
+    <div class="sum" id="why1"></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">The levels are spaced to scale, so the upper ones crowd together.</p>
+  </div>
+
+  <h2>2. All the lines from a sample</h2>
+  <div class="panel">
+    <div class="ctl"><label>Highest level reached <input type="range" id="top" min="2" max="6" step="1" value="3"> <b id="topv"></b></label></div>
+    <svg id="s2" class="pic" viewBox="0 0 400 250" role="img" aria-label="Every emission line of hydrogen atoms excited up to the chosen level, on a wavelength scale"></svg>
+    <div class="sum" id="why2"></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">Hydrogen only here. On this wavelength scale, equal distances mean the wavelength is multiplied by the same number.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: E = −2.18 × 10⁻¹⁸ Z²/n² J, h = 6.626 × 10⁻³⁴ J s, c = 3.0 × 10⁸ m/s. The model ignores fine structure and the splitting of lines by fields.</p>
+</div>
+
+<script>
+/*MODEL*/
+const H = 6.626e-34, C = 3.0e8, RH = 2.18e-18, QE = 1.602e-19;
+const energy = (Z, n) => -RH * Z * Z / (n * n);
+const SERIES = { 1: 'Lyman', 2: 'Balmer', 3: 'Paschen', 4: 'Brackett', 5: 'Pfund' };
+const region = nm => nm < 400 ? 'ultraviolet' : nm <= 750 ? 'visible' : 'infrared';
+function jump(Z, ni, nf) {
+  if (ni === nf) return { dE: 0, nm: null, kind: 'none' };
+  const dE = energy(Z, nf) - energy(Z, ni), size = Math.abs(dE), nm = H * C / size * 1e9;
+  return { dE, size, nm, kind: dE < 0 ? 'emission' : 'absorption', series: SERIES[Math.min(ni, nf)] || null, region: region(nm) };
+}
+function lines(top) {
+  const out = [];
+  for (let hi = 2; hi <= top; hi++) for (let lo = 1; lo < hi; lo++) out.push({ hi, lo, ...jump(1, hi, lo) });
+  return out;
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const COL = { ultraviolet: '#8b5cf6', visible: '#2e9e57', infrared: '#d64545' };
+const sup = e => String(e).replace(/./g, ch => '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(ch)]);
+const sci = v => { const [m, e] = v.toExponential(2).split('e'); return `${m.replace('-', '−')} × 10${sup(+e)}`; };
+// visible lines take roughly their own colour
+const lineColour = nm => nm < 400 ? '#8b5cf6' : nm < 440 ? '#7c4dff' : nm < 500 ? '#2f7de1' : nm < 560 ? '#2e9e57' : nm < 590 ? '#d8b400' : nm <= 620 ? '#e8862a' : nm <= 750 ? '#d64545' : '#8f4a4a';
+const shortNm = nm => nm >= 1000 ? (nm / 1000).toFixed(2) + ' µm' : nm.toFixed(1) + ' nm';
+function draw1() {
+  const Z = +$('atom').value, ni = +$('ni').value, nf = +$('nf').value, r = jump(Z, ni, nf), s = $('s1'); s.innerHTML = '';
+  $('niv').textContent = ni; $('nfv').textContent = nf;
+  const yy = n => 26 + (1 / (n * n)) * 380;   // energy 0 at the top, n = 1 at the bottom
+  s.appendChild(el('line', { x1: 44, y1: 24, x2: 268, y2: 24, stroke: 'var(--text-secondary)', 'stroke-dasharray': '6 5' }));
+  s.appendChild(el('text', { x: 276, y: 18, style: 'font-size:14px;fill:var(--text-secondary)' }, 'n = ∞, E = 0'));
+  let last = -1e9;
+  for (let n = 1; n <= 6; n++) {
+    const y = yy(n);
+    s.appendChild(el('line', { x1: 44, y1: y, x2: 268, y2: y, stroke: 'var(--text-primary)', 'stroke-width': n === ni || n === nf ? 3 : 1 }));
+    if ((n <= 3 || n === ni || n === nf) && (last < 0 || last - y >= 15)) {
+      last = y;
+      s.appendChild(el('text', { x: 22, y: y + 5, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--text-primary)' }, 'n=' + n));
+      s.appendChild(el('text', { x: 276, y: y + 5, style: 'font-size:14px;fill:var(--text-secondary)' }, sci(energy(Z, n)) + ' J'));
+    }
+  }
+  if (ni !== nf) {
+    const x = 156, a = yy(ni), b = yy(nf), col = lineColour(r.nm), d = b > a ? 1 : -1;
+    s.appendChild(el('line', { x1: x, y1: a, x2: x, y2: b - d * 10, stroke: col, 'stroke-width': 4 }));
+    s.appendChild(el('path', { d: `M${x} ${b} L${x - 8} ${b - d * 14} L${x + 8} ${b - d * 14} Z`, fill: col }));
+  }
+  $('why1').innerHTML = ni === nf ? 'Start and end are the same level, so no light.'
+    : `ΔE = E(${nf}) − E(${ni}) = <b>${sci(r.dE)} J</b>: the atom ${r.dE < 0 ? 'gives out' : 'takes in'} a photon.`;
+  $('c1').innerHTML = ni === nf ? '' : [
+    ['Photon energy', sci(r.size) + ' J'], ['In electron volts', (r.size / QE).toFixed(2) + ' eV'], ['Wavelength', shortNm(r.nm)], ['Region', r.region],
+    ['Series (by lower level)', r.series ? r.series : 'no name'], ['Type', r.kind],
+  ].map(card).join('');
+}
+function draw2() {
+  const top = +$('top').value, list = lines(top), s = $('s2'); s.innerHTML = '';
+  $('topv').textContent = 'n = ' + top;
+  const X = nm => 14 + (Math.log10(nm) - Math.log10(80)) / (Math.log10(8000) - Math.log10(80)) * 372;
+  const bands = [[80, 400, 'ultraviolet'], [400, 750, 'visible'], [750, 8000, 'infrared']];
+  for (const [a, b, name] of bands) {
+    s.appendChild(el('rect', { x: X(a), y: 30, width: X(b) - X(a), height: 140, fill: COL[name], 'fill-opacity': .1 }));
+    s.appendChild(el('text', { x: (X(a) + X(b)) / 2, y: 22, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--text-primary)' }, name));
+  }
+  for (const L of list) s.appendChild(el('line', { x1: X(L.nm), y1: 30, x2: X(L.nm), y2: 170, stroke: lineColour(L.nm), 'stroke-width': 3 }));
+  for (const t of [100, 400, 1000, 4000]) s.appendChild(el('text', { x: X(t), y: 190, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--text-secondary)' }, t + ' nm'));
+  const groups = [1, 2, 3, 4, 5].map(lo => list.filter(l => l.lo === lo).length);
+  s.appendChild(el('text', { x: 6, y: 228, style: 'font-size:14px;fill:var(--text-primary)' }, ['Lyman', 'Balmer', 'Paschen', 'Brackett', 'Pfund'].map((n, i) => groups[i] ? `${n}: ${groups[i]}` : '').filter(Boolean).join('   ')));
+  $('why2').innerHTML = `${top} × ${top - 1} ÷ 2 = <b>${list.length}</b> different lines.`;
+  $('c2').innerHTML = [['Different lines', list.length], ['In the Balmer series', groups[1]], ['Most one atom can give', top - 1]].map(card).join('');
+}
+$('atom').onchange = draw1; $('ni').oninput = draw1; $('nf').oninput = draw1; $('top').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/bohr-transitions.test.js) checks every hydrogen line against the Rydberg formula with R = 109677 per cm, and counts lines by walking down the levels.',
+  'For He+ and Li2+ the wavelengths scale as 1 over Z squared.',
+  'Hand case: n = 3 to n = 2 in hydrogen gives about 656 nm, the red Balmer line.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

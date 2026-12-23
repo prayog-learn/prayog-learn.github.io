@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adding bond dipoles</title>
+  <meta name="description" content="Change the angle between bonds and watch the dipole arrows add up to the molecule's dipole moment.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:200px;max-width:46vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:52px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/04-bonding/">Unit 4: Chemical Bonding</a></div>
+  <h1>Adding bond dipoles</h1>
+  <p class="lede">A molecule's dipole moment is the sum of its bond dipole arrows. The shape decides the answer.</p>
+
+  <h2>1. Two equal bonds</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Bond angle <input type="range" id="ang" min="90" max="180" step="0.5" value="180"> <b id="av"></b></label>
+      <label>Each bond dipole <input type="range" id="mub" min="0.5" max="2" step="0.1" value="1.5"> <b id="mv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 420 250" role="img" aria-label="Two bond dipole arrows and their sum"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">Arrows point from the positive end to the negative end. Lone pairs also add to a real dipole moment; they are left out here.</p>
+  </div>
+
+  <h2>2. Three bonds: flat or pyramidal</h2>
+  <div class="panel">
+    <div class="ctl"><label>Angle between bonds <input type="range" id="phi" min="90" max="120" step="0.5" value="120"> <b id="pv"></b></label></div>
+    <svg id="s2" class="pic" viewBox="0 0 420 250" role="img" aria-label="Three bonds flattening into a plane"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">At 120° the three bonds lie flat and the arrows cancel. Below 120° the centre rises out of the plane and a part is left over. Each bond dipole is taken as 1.0 D.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: bond dipoles are treated as simple arrows of fixed size. Real values change with the molecule.</p>
+</div>
+
+<script>
+/*MODEL*/
+const rad = d => d * Math.PI / 180;
+// two bond dipoles of size mu, symmetric about the vertical line, at angle theta between them
+function two(theta, mu) {
+  const h = rad(theta) / 2;
+  const arrows = [[-mu * Math.sin(h), mu * Math.cos(h)], [mu * Math.sin(h), mu * Math.cos(h)]];
+  const sum = [arrows[0][0] + arrows[1][0], arrows[0][1] + arrows[1][1]];
+  return { arrows, sum, size: Math.hypot(sum[0], sum[1]) };
+}
+// three equal bonds with the same angle phi between any two: the angle of each bond from the axis
+function three(phi, mu) {
+  const axis = Math.asin(Math.min(1, Math.sin(rad(phi) / 2) / Math.sin(rad(60))));
+  const bonds = [0, 120, 240].map(a => [mu * Math.sin(axis) * Math.cos(rad(a)), mu * Math.cos(axis), mu * Math.sin(axis) * Math.sin(rad(a))]);
+  const sum = bonds.reduce((s, b) => [s[0] + b[0], s[1] + b[1], s[2] + b[2]], [0, 0, 0]);
+  return { axis: axis * 180 / Math.PI, bonds, sum, size: Math.hypot(...sum) };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+function arrow(s, x1, y1, x2, y2, colour, width) {
+  const L = Math.hypot(x2 - x1, y2 - y1);
+  if (L < 3) return;
+  const ux = (x2 - x1) / L, uy = (y2 - y1) / L, h = Math.min(12, L);
+  s.appendChild(el('line', { x1, y1, x2: x2 - ux * h * 0.8, y2: y2 - uy * h * 0.8, stroke: colour, 'stroke-width': width }));
+  s.appendChild(el('polygon', { points: `${x2},${y2} ${x2 - ux * h - uy * h * 0.5},${y2 - uy * h + ux * h * 0.5} ${x2 - ux * h + uy * h * 0.5},${y2 - uy * h - ux * h * 0.5}`, fill: colour }));
+  s.appendChild(el('line', { x1: x1 + ux * 7 - uy * 6, y1: y1 + uy * 7 + ux * 6, x2: x1 + ux * 7 + uy * 6, y2: y1 + uy * 7 - ux * 6, stroke: colour, 'stroke-width': width }));
+}
+function atom(s, x, y, letter, fill) {
+  s.appendChild(el('circle', { cx: x, cy: y, r: 17, fill }));
+  s.appendChild(el('text', { x, y: y + 6, 'text-anchor': 'middle', style: 'font-size:17px;fill:#fff' }, letter));
+}
+function draw1() {
+  const theta = +$('ang').value, mu = +$('mub').value, t = two(theta, mu), s = $('s1');
+  $('av').textContent = theta + '°'; $('mv').textContent = mu.toFixed(1) + ' D';
+  s.innerHTML = '';
+  const cx = 210, cy = 120, L = 115;
+  const h = theta / 2 * Math.PI / 180;
+  const ends = [[cx - L * Math.sin(h), cy - L * Math.cos(h)], [cx + L * Math.sin(h), cy - L * Math.cos(h)]];
+  for (const [x, y] of ends) s.appendChild(el('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: 'var(--border-strong)', 'stroke-width': 3 }));
+  // arrows drawn to the same scale for bonds and sum
+  const k = 45;
+  for (const a of t.arrows) arrow(s, cx, cy, cx + a[0] * k, cy - a[1] * k, '#3f7fd1', 3);
+  arrow(s, cx, cy, cx + t.sum[0] * k, cy - t.sum[1] * k, '#c0392b', 5);
+  atom(s, cx, cy, 'A', '#5f6b7a');
+  for (const [x, y] of ends) atom(s, x, y, 'B', '#3f7fd1');
+  s.appendChild(el('text', { x: 14, y: 236, style: 'font-size:15px;fill:#3f7fd1' }, 'blue: bond dipoles'));
+  s.appendChild(el('text', { x: 406, y: 236, 'text-anchor': 'end', style: 'font-size:15px;fill:#c0392b' }, 'red: their sum'));
+  $('c1').innerHTML = [['Sum of the two', t.size.toFixed(2) + ' D'], ['Formula', `2 × ${mu.toFixed(1)} × cos ${+(theta / 2).toFixed(2)}°`], ['Shape', theta === 180 ? 'linear' : 'bent']].map(card).join('');
+  $('why1').textContent = theta === 180 ? 'The two arrows are equal and opposite, so they cancel: no dipole moment, as in CO₂.' : theta <= 110 && theta >= 100 ? 'A bent molecule like water (104.5°): the arrows no longer cancel.' : 'The sideways parts cancel. The parts along the middle line add.';
+}
+const P3 = (x, y, z, tilt) => [x, y * Math.cos(tilt) - z * Math.sin(tilt)];
+function draw2() {
+  const phi = +$('phi').value, t = three(phi, 1), s = $('s2');
+  $('pv').textContent = phi + '°';
+  s.innerHTML = '';
+  const cx = 210, cy = 125, L = 120, tilt = 40 * Math.PI / 180;
+  const ends = t.bonds.map((b, i) => {
+    // bonds go down from the centre by cos(axis); turn a little so all three can be seen
+    const a = (i * 120 + 60) * Math.PI / 180, sa = Math.sin(t.axis * Math.PI / 180), ca = Math.cos(t.axis * Math.PI / 180);
+    const [x, y] = P3(sa * Math.cos(a), -ca, sa * Math.sin(a), tilt);
+    return [cx + x * L, cy - y * L];
+  });
+  for (const [x, y] of ends) {
+    s.appendChild(el('line', { x1: cx, y1: cy, x2: x, y2: y, stroke: 'var(--border-strong)', 'stroke-width': 3 }));
+    arrow(s, cx, cy, cx + (x - cx) * 0.6, cy + (y - cy) * 0.6, '#3f7fd1', 3);
+  }
+  for (const [x, y] of ends) atom(s, x, y, 'B', '#3f7fd1');
+  atom(s, cx, cy, 'A', '#5f6b7a');
+  arrow(s, 355, 40, 355, 40 + t.size * 55, '#c0392b', 5);   // drawn apart so it does not hide a bond arrow
+  s.appendChild(el('text', { x: 406, y: 20, 'text-anchor': 'end', style: 'font-size:15px;fill:#c0392b' }, 'red: sum of the three'));
+  $('c2').innerHTML = [['Sum of the three', t.size.toFixed(2) + ' D'], ['Bond to middle axis', t.axis.toFixed(1) + '°'], ['Shape', phi >= 120 ? 'trigonal planar' : 'trigonal pyramidal']].map(card).join('');
+  $('why2').textContent = phi >= 120 ? 'Flat: the three arrows cancel, as in BF₃.' : phi <= 108 && phi >= 106 ? 'About the angle of ammonia: a clear part is left over along the axis.' : 'The sideways parts cancel; the parts along the axis add.';
+}
+['ang', 'mub'].forEach(id => { $(id).oninput = draw1; });
+$('phi').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/bond-dipoles.test.js) compares the two-bond sum with 2μ cos(θ/2) over many angles.',
+  'For three bonds it checks that the angle between any two drawn bonds is the one chosen, and that the sum is zero when the bonds are flat.',
+  'At the tetrahedral angle the three-bond sum equals one bond dipole, as it must for CH₄ to have none.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

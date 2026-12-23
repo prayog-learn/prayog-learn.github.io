@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Removing electrons: ionisation enthalpy</title>
+  <meta name="description" content="See the first ionisation enthalpy of the first twenty elements, then remove electrons one at a time and find the big jump that shows the group.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:220px;max-width:52vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:56px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/03-periodicity/">Unit 3: Periodicity</a></div>
+  <h1>Removing electrons</h1>
+  <p class="lede">Ionisation enthalpy is the energy needed to pull an electron from a gaseous atom. Values are in kJ per mole.</p>
+
+  <h2>1. The first electron, Z = 1 to 20</h2>
+  <div class="panel">
+    <div class="ctl"><label>Atomic number <input type="range" id="z" min="1" max="20" step="1" value="3"> <b id="zv"></b></label></div>
+    <svg id="s1" class="pic" viewBox="0 0 440 250" role="img" aria-label="Bar chart of first ionisation enthalpy for the first twenty elements"></svg>
+    <div class="sum" id="why1"></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. One electron after another</h2>
+  <div class="panel">
+    <div class="ctl"><label>Element <select id="el"><option value="Li">Lithium</option><option value="Be">Beryllium</option><option value="B">Boron</option><option value="C">Carbon</option><option value="N">Nitrogen</option><option value="Na">Sodium</option><option value="Mg" selected>Magnesium</option><option value="Al">Aluminium</option><option value="Si">Silicon</option><option value="P">Phosphorus</option><option value="K">Potassium</option><option value="Ca">Calcium</option></select></label></div>
+    <div class="ctl"><label>Electrons removed <input type="range" id="k" min="1" max="6" step="1" value="1"> <b id="kv"></b></label></div>
+    <svg id="s2" class="pic" viewBox="0 0 440 260" role="img" aria-label="Bar chart of successive ionisation enthalpies on a scale of powers of ten"></svg>
+    <div class="sum" id="why2"></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">Bar heights use a logarithmic scale: each gridline is ten times the one below.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: rounded textbook values. Only up to six successive values are shown.</p>
+</div>
+
+<script>
+/*MODEL*/
+const SYM = ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar', 'K', 'Ca'];
+const FIRST = [1312, 2372, 520, 899, 801, 1086, 1402, 1314, 1681, 2081, 496, 738, 578, 786, 1012, 1000, 1251, 1521, 419, 590];
+const NEXT = {
+  Li: [520, 7298, 11815],
+  Be: [899, 1757, 14849, 21007],
+  B: [801, 2427, 3660, 25026],
+  C: [1086, 2353, 4620, 6223, 37831],
+  N: [1402, 2856, 4578, 7475, 9445, 53267],
+  Na: [496, 4562, 6910, 9543],
+  Mg: [738, 1451, 7733, 10543],
+  Al: [578, 1817, 2745, 11577],
+  Si: [786, 1577, 3232, 4356, 16091],
+  P: [1012, 1907, 2914, 4964, 6274, 21267],
+  K: [419, 3052, 4420, 5877],
+  Ca: [590, 1145, 4912, 6491],
+};
+// The biggest jump by ratio: the number of electrons taken before it is the number of outer electrons.
+function jumpAfter(list) {
+  let best = 0, at = 1;
+  for (let i = 1; i < list.length; i++) { const q = list[i] / list[i - 1]; if (q > best) { best = q; at = i; } }
+  return at;
+}
+const total = (list, k) => list.slice(0, k).reduce((a, b) => a + b, 0);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const REASON = {
+  2: 'Helium: the highest of all. Two protons hold two electrons close in, with no inner shell.',
+  3: 'Lithium: a new shell, so the value falls sharply.',
+  5: 'Boron is a little lower than beryllium: the electron leaves 2p, which is easier than 2s.',
+  8: 'Oxygen is a little lower than nitrogen: two 2p electrons share an orbital and repel.',
+  10: 'Neon: a full shell, a peak of the period.',
+  11: 'Sodium: a new shell again, so the value falls.',
+  13: 'Aluminium is lower than magnesium: the electron leaves 3p, not 3s.',
+  16: 'Sulphur is a little lower than phosphorus: a paired 3p electron leaves.',
+  18: 'Argon: a full 3p subshell, a peak of the period.',
+  19: 'Potassium: the lowest of these twenty.',
+};
+function draw1() {
+  const Z = +$('z').value, s = $('s1');
+  $('zv').textContent = Z + '  ' + SYM[Z - 1];
+  s.innerHTML = '';
+  const y = v => 212 - v / 2500 * 190;
+  for (const v of [0, 1000, 2000]) {
+    s.appendChild(el('line', { x1: 36, x2: 438, y1: y(v), y2: y(v), stroke: 'var(--text-secondary)', 'stroke-opacity': 0.3 }));
+    s.appendChild(el('text', { x: 32, y: y(v) + 4, 'text-anchor': 'end', style: 'font-size:11px;fill:var(--text-secondary)' }, v));
+  }
+  FIRST.forEach((v, i) => {
+    const x = 38 + i * 20;
+    s.appendChild(el('rect', { x, y: y(v), width: 17, height: 212 - y(v), fill: 'var(--accent)', 'fill-opacity': i === Z - 1 ? 1 : 0.35 }));
+    s.appendChild(el('text', { x: x + 8.5, y: 228, 'text-anchor': 'middle', style: `font-size:11px;fill:var(--text-primary);font-weight:${i === Z - 1 ? 700 : 400}` }, SYM[i]));
+  });
+  s.appendChild(el('text', { x: 438, y: 16, 'text-anchor': 'end', style: 'font-size:13px;fill:var(--text-secondary)' }, 'first ionisation enthalpy'));
+  $('why1').textContent = REASON[Z] || (Z === 1 ? 'Hydrogen: one electron close to one proton.' : 'Along a period the value rises as the nuclear charge grows.');
+  const prev = Z > 1 ? FIRST[Z - 1] - FIRST[Z - 2] : null;
+  $('c1').innerHTML = [['Element', SYM[Z - 1]], ['First ionisation enthalpy', FIRST[Z - 1] + ' kJ/mol'], ['Change from the one before', prev === null ? '-' : (prev > 0 ? 'up ' : 'down ') + Math.abs(prev) + ' kJ/mol']].map(card).join('');
+}
+function draw2() {
+  const name = $('el').value, list = NEXT[name], s = $('s2');
+  $('k').max = list.length;
+  const k = Math.min(+$('k').value, list.length), jump = jumpAfter(list);
+  $('kv').textContent = k;
+  s.innerHTML = '';
+  const y = v => 232 - (Math.log10(v) - 2) / 3 * 210;
+  for (const v of [100, 1000, 10000, 100000]) {
+    s.appendChild(el('line', { x1: 50, x2: 438, y1: y(v), y2: y(v), stroke: 'var(--text-secondary)', 'stroke-opacity': 0.3 }));
+    s.appendChild(el('text', { x: 46, y: y(v) + 4, 'text-anchor': 'end', style: 'font-size:11px;fill:var(--text-secondary)' }, v));
+  }
+  list.slice(0, k).forEach((v, i) => {
+    const x = 60 + i * 63;
+    s.appendChild(el('rect', { x, y: y(v), width: 46, height: 232 - y(v), fill: i < jump ? 'var(--accent)' : 'var(--text-secondary)', 'fill-opacity': i < jump ? 0.85 : 0.6 }));
+    s.appendChild(el('text', { x: x + 23, y: y(v) - 5, 'text-anchor': 'middle', style: 'font-size:13px;fill:var(--text-primary)' }, v));
+    s.appendChild(el('text', { x: x + 23, y: 250, 'text-anchor': 'middle', style: 'font-size:13px;fill:var(--text-primary)' }, ['1st', '2nd', '3rd', '4th', '5th', '6th'][i]));
+  });
+  $('why2').textContent = k <= jump
+    ? (k < jump ? 'Each electron costs more than the last, but they still come from the outer shell.' : 'That was the last outer electron. Try removing one more.')
+    : 'The big jump: after it, electrons come from a filled inner core.';
+  $('c2').innerHTML = [['Removed', k], ['Energy used', total(list, k) + ' kJ/mol'], ['Outer electrons', k > jump ? jump : 'not yet clear']].map(card).join('');
+}
+$('z').oninput = draw1; $('el').onchange = draw2; $('k').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/ionisation-enthalpy.test.js) finds each element’s outer electrons by filling shells and checks that the big jump comes right after them.',
+  'The dips at boron, oxygen, aluminium and sulphur, and the rise of each successive value, are checked.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

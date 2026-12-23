@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find an element's place</title>
+  <meta name="description" content="Slide through the elements and watch each one's place in the periodic table: period, group and block. Name new elements from their atomic numbers.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:220px;max-width:52vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:56px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/03-periodicity/">Unit 3: Periodicity</a></div>
+  <h1>Find an element's place</h1>
+  <p class="lede">The atomic number alone fixes where an element sits. The colours show the four blocks.</p>
+
+  <h2>1. Where does it sit?</h2>
+  <div class="panel">
+    <div class="ctl"><label>Atomic number <input type="range" id="z" min="1" max="118" step="1" value="26"> <b id="zv"></b></label></div>
+    <svg id="s1" class="pic" viewBox="0 0 440 266" role="img" aria-label="Periodic table with the chosen element marked"></svg>
+    <div class="sum" id="why1"></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">The configuration follows the usual filling order. Some atoms differ slightly; the note above the cards says when.</p>
+  </div>
+
+  <h2>2. Naming a new element</h2>
+  <div class="panel">
+    <div class="ctl"><label>Atomic number <input type="range" id="w" min="101" max="199" step="1" value="120"> <b id="wv"></b></label></div>
+    <svg id="s2" class="pic" viewBox="0 0 440 130" role="img" aria-label="The digits of the atomic number turned into roots"></svg>
+    <div class="cards" id="c2"></div>
+    <p class="note">Temporary IUPAC names, used until a permanent name is agreed. Elements 101 to 118 already have permanent names.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: groups are numbered 1 to 18; lanthanoids are 58 to 71 and actinoids 90 to 103, with lanthanum and actinium in group 3.</p>
+</div>
+
+<script>
+/*MODEL*/
+const SYM = ('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe ' +
+  'Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og').split(' ');
+const ENDS = [2, 10, 18, 36, 54, 86, 118];
+const periodOf = Z => ENDS.findIndex(e => Z <= e) + 1;
+const fblock = Z => (Z >= 58 && Z <= 71) || (Z >= 90 && Z <= 103);
+function place(Z) {
+  const period = periodOf(Z), start = period === 1 ? 0 : ENDS[period - 2], i = Z - start, len = ENDS[period - 1] - start;
+  if (fblock(Z)) return { period, group: null, block: 'f', col: i - 1, row: period === 6 ? 'lan' : 'act' };
+  let group;
+  if (len === 2) group = i === 1 ? 1 : 18;
+  else if (len === 8) group = i <= 2 ? i : i + 10;
+  else if (len === 18) group = i;
+  else group = i <= 3 ? i : i - 14;
+  const block = Z === 2 ? 's' : group <= 2 ? 's' : group >= 13 ? 'p' : 'd';
+  return { period, group, block, col: group, row: period };
+}
+const ORDER = [[1, 's'], [2, 's'], [2, 'p'], [3, 's'], [3, 'p'], [4, 's'], [3, 'd'], [4, 'p'], [5, 's'], [4, 'd'], [5, 'p'], [6, 's'], [4, 'f'], [5, 'd'], [6, 'p'], [7, 's'], [5, 'f'], [6, 'd'], [7, 'p']];
+const CAP = { s: 2, p: 6, d: 10, f: 14 };
+const NOBLE = [2, 10, 18, 36, 54, 86];
+const ODD = [41, 42, 44, 45, 46, 47, 57, 58, 64, 78, 79, 89, 90, 91, 92, 93, 96, 103];
+function config(Z) {
+  const c = {}; let left = Z;
+  for (const [n, l] of ORDER) { if (!left) break; const k = Math.min(CAP[l], left); c[n + l] = k; left -= k; }
+  if (Z === 24) { c['4s'] = 1; c['3d'] = 5; }
+  if (Z === 29) { c['4s'] = 1; c['3d'] = 10; }
+  return c;
+}
+function written(Z) {
+  const c = config(Z), core = [...NOBLE].reverse().find(x => x < Z) || 0, inner = core ? config(core) : {};
+  const rest = ORDER.map(([n, l]) => n + l).filter(k => c[k] && !(k in inner)).sort((a, b) => a[0] - b[0] || 'spdf'.indexOf(a[1]) - 'spdf'.indexOf(b[1]));
+  return (core ? '[' + SYM[core - 1] + '] ' : '') + rest.map(k => k + '^' + c[k]).join(' ');
+}
+const ROOT = ['nil', 'un', 'bi', 'tri', 'quad', 'pent', 'hex', 'sept', 'oct', 'enn'];
+const LETTER = 'nubtqphsoe';
+const OFFICIAL = { 101: 'Mendelevium', 102: 'Nobelium', 103: 'Lawrencium', 104: 'Rutherfordium', 105: 'Dubnium', 106: 'Seaborgium', 107: 'Bohrium', 108: 'Hassium', 109: 'Meitnerium', 110: 'Darmstadtium', 111: 'Roentgenium', 112: 'Copernicium', 113: 'Nihonium', 114: 'Flerovium', 115: 'Moscovium', 116: 'Livermorium', 117: 'Tennessine', 118: 'Oganesson' };
+function systematic(Z) {
+  const digits = String(Z).split('').map(Number);
+  const name = (digits.map(d => ROOT[d]).join('') + 'ium').replace(/ennnil/g, 'ennil').replace(/(bi|tri)ium$/, '$1um');
+  const symbol = digits.map(d => LETTER[d]).join('').replace(/^./, x => x.toUpperCase());
+  return { digits, name, symbol };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const pretty = t => t.replace(/\^(\d+)/g, '<sup>$1</sup>');
+const FILL = { s: '#e8a33d', p: '#3f9d6b', d: '#4a7fd1', f: '#9a6cc4' };
+const W = 23.5, X0 = 14, Y0 = 50, H = 22;
+const cell = p => p.row === 'lan' || p.row === 'act'
+  ? { x: X0 + (p.col - 1 + 2) * W, y: Y0 + 7 * H + 10 + (p.row === 'act' ? H : 0) }
+  : { x: X0 + (p.col - 1) * W, y: Y0 + (p.row - 1) * H };
+function draw1() {
+  const Z = +$('z').value, me = place(Z), s = $('s1');
+  $('zv').textContent = Z + '  ' + SYM[Z - 1];
+  s.innerHTML = '';
+  for (let g = 1; g <= 18; g++) if (g === 1 || g === 18 || g === me.group) s.appendChild(el('text', { x: X0 + (g - 1) * W + 11, y: Y0 - 6, 'text-anchor': 'middle', style: 'font-size:12px;fill:var(--text-secondary)' }, g));
+  for (let p = 1; p <= 7; p++) s.appendChild(el('text', { x: 6, y: Y0 + (p - 1) * H + 15, 'text-anchor': 'middle', style: 'font-size:12px;fill:var(--text-secondary)' }, p));
+  for (let k = 1; k <= 118; k++) {
+    const p = place(k), c = cell(p);
+    s.appendChild(el('rect', { x: c.x, y: c.y, width: 21.5, height: 20, rx: 3, fill: FILL[p.block], 'fill-opacity': k === Z ? 1 : 0.35 }));
+  }
+  const c = cell(me);
+  s.appendChild(el('rect', { x: c.x - 2, y: c.y - 2, width: 25.5, height: 24, rx: 4, fill: 'none', stroke: 'var(--text-primary)', 'stroke-width': 2.5 }));
+  s.appendChild(el('text', { x: 140, y: 22, 'text-anchor': 'middle', style: 'font-size:22px;fill:var(--text-primary)' }, SYM[Z - 1]));
+  ['s', 'p', 'd', 'f'].forEach((b, i) => {
+    s.appendChild(el('rect', { x: 200 + i * 44, y: 10, width: 14, height: 14, rx: 3, fill: FILL[b] }));
+    s.appendChild(el('text', { x: 219 + i * 44, y: 22, style: 'font-size:14px;fill:var(--text-secondary)' }, b));
+  });
+  const note = Z === 2 ? 'Helium is an s² atom, but its full shell puts it in group 18 with the noble gases.'
+    : Z === 1 ? 'Hydrogen is a special case: it is placed on its own at the top, here above group 1.'
+    : Z === 24 || Z === 29 ? 'One 4s electron is in 3d here, giving a half-filled or full d subshell.'
+    : ODD.includes(Z) || Z >= 104 ? 'The real configuration of this atom differs, or is not firmly known. The place in the table does not change.'
+    : me.block === 'f' ? 'Drawn in the separate rows below the table.' : 'The period is the largest n in the atom.';
+  $('why1').textContent = note;
+  $('c1').innerHTML = [['Period', me.period], ['Group', me.group === null ? 'none (f-block)' : me.group], ['Block', me.block], ['Configuration', pretty(written(Z))]].map(card).join('');
+}
+function draw2() {
+  const Z = +$('w').value, t = systematic(Z), s = $('s2');
+  $('wv').textContent = Z;
+  s.innerHTML = '';
+  t.digits.forEach((d, i) => {
+    const x = 75 + i * 145;
+    s.appendChild(el('text', { x, y: 34, 'text-anchor': 'middle', style: 'font-size:32px;fill:var(--text-primary)' }, d));
+    s.appendChild(el('text', { x, y: 62, 'text-anchor': 'middle', style: 'font-size:18px;fill:var(--text-secondary)' }, '↓'));
+    s.appendChild(el('text', { x, y: 90, 'text-anchor': 'middle', style: 'font-size:22px;fill:var(--accent)' }, ROOT[d]));
+    s.appendChild(el('text', { x, y: 118, 'text-anchor': 'middle', style: 'font-size:18px;fill:var(--text-secondary)' }, 'letter ' + LETTER[d]));
+  });
+  $('c2').innerHTML = [['Temporary name', t.name], ['Temporary symbol', t.symbol], ['Permanent name', OFFICIAL[Z] ? OFFICIAL[Z] + ' (' + SYM[Z - 1] + ')' : 'not yet given']].map(card).join('');
+}
+$('z').oninput = draw1; $('w').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/element-address.test.js) rebuilds the table row by row from the period lengths and compares every element’s period, group and block.',
+  'The written configurations are checked to add up to the atomic number.',
+  'Names are checked against hand cases such as 101, 109, 120 and 190.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Light on a metal: the photoelectric effect</title>
+  <meta name="description" content="Shine light of any colour and brightness on a metal. See whether electrons come out, how many and how fast, and plot the energy against frequency.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:220px;max-width:52vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:64px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/02-atom/">Unit 2: Structure of atom</a></div>
+  <h1>Light on a metal</h1>
+  <p class="lede">Light arrives in packets called photons. One photon can knock out one electron, but only if it carries enough energy.</p>
+
+  <h2>1. Colour and brightness</h2>
+  <div class="panel">
+    <div class="ctl"><label>Metal <select id="metal"><option value="K">Potassium</option><option value="Na" selected>Sodium</option><option value="Mg">Magnesium</option><option value="Cu">Copper</option></select></label></div>
+    <div class="ctl"><label>Wavelength <input type="range" id="wl" min="200" max="700" step="5" value="600"> <b id="wlv"></b></label></div>
+    <div class="ctl"><label>Brightness <input type="range" id="bright" min="1" max="10" step="1" value="4"> <b id="brv"></b></label></div>
+    <svg id="s1" class="pic" viewBox="0 0 400 300" role="img" aria-label="Photons hitting a metal plate and the electrons that leave it"></svg>
+    <div class="sum" id="why1"></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Each arrow of light stands for many photons. A longer electron arrow means a faster electron. Brightness changes only how many.</p>
+  </div>
+
+  <h2>2. Energy against frequency</h2>
+  <div class="panel">
+    <div class="ctl"><label>Metal <select id="metal2"><option value="K">Potassium</option><option value="Na" selected>Sodium</option><option value="Mg">Magnesium</option><option value="Cu">Copper</option></select></label></div>
+    <div class="ctl"><label>Frequency <input type="range" id="f" min="3" max="16" step="0.5" value="5"> <b id="fv"></b></label></div>
+    <svg id="s2" class="pic" viewBox="0 0 400 340" role="img" aria-label="Maximum kinetic energy of the electrons against the frequency of the light"></svg>
+    <div class="sum" id="why2"></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">The slope of every line is the same: Planck's constant. Only where the line starts depends on the metal. The stopping voltage is beyond your textbook, asked in exams.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: h = 6.626 × 10⁻³⁴ J s, c = 3.0 × 10⁸ m/s, rounded work functions, maximum energy only (most electrons lose some on the way out). The number of electrons is shown only as a relative amount.</p>
+</div>
+
+<script>
+/*MODEL*/
+const H = 6.626e-34, C = 3.0e8, QE = 1.602e-19, ME = 9.11e-31;
+// work function in eV
+const METALS = { K: ['potassium', 2.25], Na: ['sodium', 2.3], Mg: ['magnesium', 3.7], Cu: ['copper', 4.8] };
+function shine(metal, nm, bright) {
+  const W = METALS[metal][1], nu = C / (nm * 1e-9), E = H * nu / QE, K = E - W;
+  const out = K > 0;
+  return { W, nu, E, K: out ? K : 0, out, speed: out ? Math.sqrt(2 * K * QE / ME) : 0, rate: out ? bright : 0, threshold: C / (W * QE / H) * 1e9 };
+}
+function kinetic(metal, f14) {   // f in units of 10^14 Hz
+  const W = METALS[metal][1], nu = f14 * 1e14, E = H * nu / QE, K = E - W, f0 = W * QE / H;
+  return { W, E, K: K > 0 ? K : 0, out: K > 0, f0 };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const colour = nm => nm < 380 ? '#8b5cf6' : nm < 440 ? '#7c4dff' : nm < 490 ? '#2f7de1' : nm < 560 ? '#2e9e57' : nm < 590 ? '#d8b400' : nm < 630 ? '#e8862a' : '#d64545';
+function arrow(s, x1, y1, x2, y2, col, w) {
+  s.appendChild(el('line', { x1, y1, x2, y2, stroke: col, 'stroke-width': w }));
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 10;
+  s.appendChild(el('path', { d: `M${x2} ${y2} L${x2 - L * Math.cos(a - .45)} ${y2 - L * Math.sin(a - .45)} L${x2 - L * Math.cos(a + .45)} ${y2 - L * Math.sin(a + .45)} Z`, fill: col }));
+}
+function draw1() {
+  const m = $('metal').value, nm = +$('wl').value, br = +$('bright').value, r = shine(m, nm, br);
+  $('wlv').textContent = nm + ' nm'; $('brv').textContent = br + ' of 10';
+  const s = $('s1'); s.innerHTML = '';
+  s.appendChild(el('rect', { x: 20, y: 230, width: 360, height: 40, fill: 'var(--text-secondary)', 'fill-opacity': .35, rx: 4 }));
+  s.appendChild(el('text', { x: 200, y: 256, 'text-anchor': 'middle', style: 'font-size:18px;fill:var(--text-primary)' }, METALS[m][0] + ' plate'));
+  for (let i = 0; i < br; i++) { const x = 30 + i * 33; arrow(s, x, 20, x + 30, 215, colour(nm), 3); }
+  const len = Math.min(190, r.speed / 1.2e6 * 190);
+  for (let i = 0; i < r.rate; i++) {
+    const x = 62 + i * 33;
+    arrow(s, x, 226, x + len * .3, 226 - len, 'var(--text-primary)', 2);
+    s.appendChild(el('circle', { cx: x, cy: 226, r: 5, fill: 'var(--text-primary)' }));
+  }
+  $('why1').innerHTML = r.out
+    ? `A photon carries <b>${r.E.toFixed(2)} eV</b>, more than the ${r.W} eV needed. Electrons come out.`
+    : `A photon carries only <b>${r.E.toFixed(2)} eV</b>, less than the ${r.W} eV needed. <b>No electrons</b>, however bright the light.`;
+  $('c1').innerHTML = [
+    ['Photon energy', r.E.toFixed(2) + ' eV'], ['Work function', r.W + ' eV'], ['Longest working wavelength', r.threshold.toFixed(0) + ' nm'],
+    ['Max kinetic energy', r.out ? r.K.toFixed(2) + ' eV' : 'none'], ['Max speed', r.out ? (r.speed / 1e5).toFixed(2) + ' × 10⁵ m/s' : 'none'], ['Electrons each second', r.out ? br + ' (relative)' : '0'],
+  ].map(card).join('');
+}
+function draw2() {
+  const m = $('metal2').value, f = +$('f').value, r = kinetic(m, f), s = $('s2'); s.innerHTML = '';
+  $('fv').textContent = f + ' × 10¹⁴ Hz';
+  const X = v => 40 + v / 16 * 345, Y = k => 290 - k / 5 * 260;
+  s.appendChild(el('line', { x1: 40, y1: 290, x2: 392, y2: 290, stroke: 'var(--text-secondary)' }));
+  s.appendChild(el('line', { x1: 40, y1: 20, x2: 40, y2: 290, stroke: 'var(--text-secondary)' }));
+  for (let v = 0; v <= 16; v += 4) s.appendChild(el('text', { x: X(v), y: 310, 'text-anchor': 'middle', style: 'font-size:15px;fill:var(--text-secondary)' }, v));
+  for (let k = 0; k <= 5; k++) s.appendChild(el('text', { x: 32, y: Y(k) + 5, 'text-anchor': 'end', style: 'font-size:15px;fill:var(--text-secondary)' }, k));
+  s.appendChild(el('text', { x: 215, y: 332, 'text-anchor': 'middle', style: 'font-size:15px;fill:var(--text-primary)' }, 'frequency (10¹⁴ Hz)'));
+  s.appendChild(el('text', { x: 46, y: 16, style: 'font-size:15px;fill:var(--text-primary)' }, 'max kinetic energy (eV)'));
+  const f0 = r.f0 / 1e14, end = Math.min(16, f0 + 5 / kinetic(m, 10).E * 10);
+  s.appendChild(el('line', { x1: X(0), y1: Y(0), x2: X(f0), y2: Y(0), stroke: 'var(--accent)', 'stroke-width': 4 }));
+  s.appendChild(el('line', { x1: X(f0), y1: Y(0), x2: X(end), y2: Y(kinetic(m, end).K), stroke: 'var(--accent)', 'stroke-width': 4 }));
+  s.appendChild(el('line', { x1: X(f), y1: 20, x2: X(f), y2: 290, stroke: 'var(--text-secondary)', 'stroke-dasharray': '4 5' }));
+  s.appendChild(el('circle', { cx: X(f), cy: Y(Math.min(r.K, 5)), r: 8, fill: 'var(--text-primary)' }));
+  $('why2').innerHTML = r.out ? `K = hν − work function = ${r.E.toFixed(2)} − ${r.W} = <b>${r.K.toFixed(2)} eV</b>` : `Below the threshold frequency: no electrons, so the line stays on zero.`;
+  $('c2').innerHTML = [
+    ['Threshold frequency', f0.toFixed(2) + ' × 10¹⁴ Hz'], ['Photon energy', r.E.toFixed(2) + ' eV'],
+    ['Max kinetic energy', r.out ? r.K.toFixed(2) + ' eV' : 'none'], ['Stopping voltage', r.out ? r.K.toFixed(2) + ' V' : 'none'],
+  ].map(card).join('');
+}
+$('metal').onchange = draw1; $('wl').oninput = draw1; $('bright').oninput = draw1;
+$('metal2').onchange = draw2; $('f').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/photoelectric.test.js) finds the threshold by searching for the first frequency that frees an electron, and checks the energy balance for many colours and metals.',
+  'Speed and energy are checked against each other (half m v squared gives back the kinetic energy).',
+  'Hand case: light of 310 nm on sodium (2.3 eV) gives about 4.0 eV photons and about 1.7 eV electrons.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

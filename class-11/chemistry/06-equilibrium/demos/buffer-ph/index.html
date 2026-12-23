@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pH of weak acids and buffers</title>
+  <meta name="description" content="See how the pH and degree of ionisation of a weak acid change on dilution, and how a buffer holds its pH when acid or base is added.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:160px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:64px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/06-equilibrium/">Unit 6: Equilibrium</a></div>
+  <h1>pH of weak acids and buffers</h1>
+  <p class="lede">A weak acid ionises only partly. With its salt beside it, it becomes a buffer.</p>
+
+  <h2>1. A weak acid on its own</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>pKa <input type="range" id="pka" min="3" max="7" step="0.1" value="4.8"> <b id="pkav"></b></label>
+      <label>Concentration <input type="range" id="lc" min="-4" max="0" step="0.5" value="-1"> <b id="lcv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 130" role="img" aria-label="pH scale and share of acid ionised"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">298 K. The page solves the full equations, water included.</p>
+  </div>
+
+  <h2>2. Buffer against water</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Acid <input type="range" id="ha" min="0.01" max="0.2" step="0.01" value="0.1"> <b id="hav"></b></label>
+      <label>Salt <input type="range" id="salt" min="0.01" max="0.2" step="0.01" value="0.1"> <b id="saltv"></b></label>
+      <label>Add HCl or NaOH <input type="range" id="add" min="-0.05" max="0.05" step="0.005" value="0"> <b id="addv"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 250" role="img" aria-label="pH of the buffer and of water as acid or base is added"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">1 L of each. The acid has pKa 4.8. Volume changes are ignored.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: ideal solutions, no activity corrections, 298 K.</p>
+</div>
+
+<script>
+/*MODEL*/
+const KW = 1e-14;
+// [H+] of a solution holding total weak acid ca (acid plus its salt), Na+ concentration na and Cl- concentration cl
+// Charge balance: [H+] + na = [A-] + [OH-] + cl. Solved by halving on a log scale.
+function solveH(Ka, ca, na, cl) {
+  let lo = -16, hi = 1;
+  for (let i = 0; i < 90; i++) {
+    const m = (lo + hi) / 2, h = Math.pow(10, m);
+    const f = h + na - (ca * Ka / (Ka + h) + KW / h + cl);
+    if (f > 0) hi = m; else lo = m;
+  }
+  return Math.pow(10, (lo + hi) / 2);
+}
+function weak(pKa, c) {
+  const Ka = Math.pow(10, -pKa), h = solveH(Ka, c, 0, 0);
+  return { pH: -Math.log10(h), alpha: Ka / (Ka + h), short: -Math.log10(Math.sqrt(Ka * c)) };
+}
+// add > 0 adds NaOH (mol in 1 L), add < 0 adds HCl
+function buffer(ha, salt, add) {
+  const Ka = Math.pow(10, -4.8), na = salt + Math.max(add, 0), cl = Math.max(-add, 0);
+  const h = solveH(Ka, ha + salt, na, cl);
+  const water = solveH(1e-30, 0, Math.max(add, 0), cl);
+  return { pH: -Math.log10(h), water: -Math.log10(water), acid: Math.max(0, ha + salt - (ha + salt) * Ka / (Ka + h)), base: (ha + salt) * Ka / (Ka + h) };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const txt = (s, x, y, t, anchor, size, fill) => s.appendChild(el('text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-secondary)'}` }, t));
+const f2 = v => v.toFixed(2);
+const conc = c => c >= 0.0001 ? String(+c.toPrecision(2)) : c.toExponential(1);
+const pct = a => (100 * a < 1 ? (100 * a).toFixed(2) : (100 * a).toFixed(1)) + ' %';
+function draw1() {
+  const pKa = +$('pka').value, c = Math.pow(10, +$('lc').value), r = weak(pKa, c), s = $('s1');
+  $('pkav').textContent = pKa.toFixed(1); $('lcv').textContent = conc(c) + ' M';
+  s.innerHTML = '';
+  const X = p => 20 + p / 14 * 360;
+  const grad = [['#c0392b', 0], ['#e0a030', 3], ['#2e8b57', 7], ['#3f7fd1', 10], ['#6a4fb0', 14]];
+  for (let p = 0; p < 14; p++) { const g = grad.filter(x => x[1] <= p).pop(); s.appendChild(el('rect', { x: X(p), y: 30, width: 360 / 14 + 0.5, height: 20, fill: g[0], 'fill-opacity': 0.55 })); }
+  [0, 7, 14].forEach(p => txt(s, X(p), 68, String(p), 'middle', 13));
+  s.appendChild(el('circle', { cx: X(r.pH), cy: 40, r: 8, fill: 'var(--text-primary)' }));
+  txt(s, Math.min(350, Math.max(50, X(r.pH))), 20, 'pH ' + f2(r.pH), 'middle', 15, 'var(--text-primary)');
+  s.appendChild(el('rect', { x: 20, y: 90, width: 360, height: 16, fill: 'none', stroke: 'var(--border-strong)' }));
+  s.appendChild(el('rect', { x: 20, y: 90, width: 360 * r.alpha, height: 16, fill: '#3f7fd1' }));
+  txt(s, 200, 124, pct(r.alpha) + ' of the acid is ionised', 'middle', 14, 'var(--text-primary)');
+  $('c1').innerHTML = [['pH', f2(r.pH)], ['Degree of ionisation', pct(r.alpha)], ['Short formula pH', f2(r.short)]].map(card).join('');
+  $('why1').textContent = Math.abs(r.short - r.pH) < 0.02 ? 'Here √(Ka·c) is a good approximation.' : 'Here the short formula √(Ka·c) is noticeably wrong: the acid is too dilute or too strong for it.';
+}
+function draw2() {
+  const ha = +$('ha').value, salt = +$('salt').value, add = +$('add').value, r = buffer(ha, salt, add), s = $('s2');
+  $('hav').textContent = ha.toFixed(2) + ' M'; $('saltv').textContent = salt.toFixed(2) + ' M';
+  $('addv').textContent = add === 0 ? 'none' : Math.abs(add).toFixed(3) + ' mol ' + (add > 0 ? 'NaOH' : 'HCl');
+  s.innerHTML = '';
+  const X = v => 215 + v / 0.05 * 165, Y = p => 215 - p / 14 * 200;
+  s.appendChild(el('line', { x1: 40, y1: 215, x2: 390, y2: 215, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  s.appendChild(el('line', { x1: 40, y1: 10, x2: 40, y2: 215, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  [2, 7, 12].forEach(p => { txt(s, 34, Y(p) + 5, String(p), 'end', 12); });
+  txt(s, 48, 18, 'pH', 'start', 13); txt(s, 70, 232, 'HCl added', 'middle', 12); txt(s, 360, 232, 'NaOH added', 'middle', 12);
+  const curve = (key, colour, dash) => { const pts = []; for (let i = -50; i <= 50; i++) { const v = i / 1000; pts.push(X(v) + ',' + Y(buffer(ha, salt, v)[key])); } s.appendChild(el('polyline', { points: pts.join(' '), fill: 'none', stroke: colour, 'stroke-width': 3, 'stroke-dasharray': dash || '' })); };
+  curve('water', '#8a96a3', '7 4'); curve('pH', '#2e8b57');
+  s.appendChild(el('circle', { cx: X(add), cy: Y(r.water), r: 6, fill: '#8a96a3' }));
+  s.appendChild(el('circle', { cx: X(add), cy: Y(r.pH), r: 6, fill: '#2e8b57' }));
+  txt(s, 215, 248, 'green: buffer;  grey dashed: water', 'middle', 12);
+  $('c2').innerHTML = [['Buffer pH', f2(r.pH)], ['Water pH', f2(r.water)], ['Acid left', f2(r.acid) + ' M'], ['Salt left', f2(r.base) + ' M']].map(card).join('');
+  $('why2').textContent = add === 0 ? 'Nothing added. The buffer pH depends on the ratio of salt to acid.'
+    : -add >= salt || add >= ha ? 'More has been added than the buffer can take: one of the pair is used up.'
+    : add > 0 ? 'The added base turns some acid into salt.' : 'The added acid turns some salt into acid.';
+}
+['pka', 'lc'].forEach(id => { $(id).oninput = draw1; });
+['ha', 'salt', 'add'].forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = [
+  'A test in the repository (tests/buffer-ph.test.js) solves the weak acid by repeated substitution, a different method, and compares.',
+  'For buffers it compares with pH = pKa + log(salt/acid) from the amounts left after neutralisation.',
+  'It checks that the short formula agrees only when the degree of ionisation is small.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

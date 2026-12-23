@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How a charge is eased</title>
+  <meta name="description" content="Turn a methyl group beside a carbocation and move a chlorine along an acid to see how charge is spread.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:160px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);overflow-wrap:anywhere}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/08-organic-basics/">Unit 8: Organic Basics</a></div>
+  <h1>How a charge is eased</h1>
+  <p class="lede">A charged atom is calmer when its neighbours share the load. Two ways this happens.</p>
+
+  <h2>1. Hyperconjugation</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Cation <select id="cat"><option value="0">methyl</option><option value="1" selected>ethyl</option><option value="2">isopropyl</option><option value="3">tert-butyl</option></select></label>
+      <label>Turn one methyl group (degrees) <input type="range" id="th" min="0" max="360" step="5" value="0"> <b id="thv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 250" role="img" aria-label="View along the bond from a positive carbon to a methyl group, with its three C-H bonds and the empty p orbital"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">You look along the C–C bond. The empty p orbital of the positive carbon stands upright in front. The longer a bar, the better that C–H bond lines up with it.</p>
+  </div>
+
+  <h2>2. Inductive effect</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Chlorine on <select id="pos"><option value="0" selected>no carbon</option><option value="2">carbon 2</option><option value="3">carbon 3</option><option value="4">carbon 4</option></select></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 190" role="img" aria-label="Butanoate ion with a chlorine on one carbon; shading shows the pull fading along the chain"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">Butanoic acid after it has lost H⁺. Carbon 1 is the COO⁻ carbon.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: the overlap bars show only how the angle matters, not energies; the shading in panel 2 is illustrative. The pKa values are rounded book data.</p>
+</div>
+
+<script>
+/*MODEL*/
+const CATIONS = [{ name: 'methyl', formula: 'CH3+', methyls: 0 }, { name: 'ethyl', formula: 'CH3CH2+', methyls: 1 }, { name: 'isopropyl', formula: '(CH3)2CH+', methyls: 2 }, { name: 'tert-butyl', formula: '(CH3)3C+', methyls: 3 }];
+// Overlap of each C-H bond of one methyl with the empty p orbital: cos^2 of the angle between them.
+const overlaps = (theta) => [0, 120, 240].map((a) => Math.cos((theta + a) * Math.PI / 180) ** 2);
+const alphaH = (i) => 3 * CATIONS[i].methyls;
+const PKA = { 0: 4.82, 2: 2.86, 3: 4.05, 4: 4.52 };
+const timesStronger = (pos) => Math.pow(10, PKA[0] - PKA[pos]);
+/*END MODEL*/
+
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (s, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; s.appendChild(e); return e; };
+const cards = (id, list) => { $(id).innerHTML = list.map(([k, v]) => '<div class="card"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>').join(''); };
+const line = (s, x1, y1, x2, y2, col, w) => el(s, 'line', { x1, y1, x2, y2, stroke: col || 'var(--text-secondary)', 'stroke-width': w || 2, 'stroke-linecap': 'round' });
+const txt = (s, x, y, t, size, fill, anchor) => el(s, 'text', { x, y, 'text-anchor': anchor || 'middle', style: 'font-size:' + (size || 14) + 'px;fill:' + (fill || 'var(--text-primary)') }, t);
+const BLUE = '#2f7fd0', RED = '#c4543c', GREEN = '#2a9d5c';
+function draw1() {
+  const i = +$('cat').value, th = +$('th').value, c = CATIONS[i], s = $('s1');
+  $('thv').textContent = th;
+  s.innerHTML = '';
+  const cx = 140, cy = 125;
+  for (const dy of [-52, 52]) el(s, 'ellipse', { cx, cy: cy + dy, rx: 22, ry: 40, fill: 'none', stroke: BLUE, 'stroke-width': 2, 'stroke-dasharray': '5 4' });
+  const o = overlaps(th);
+  if (c.methyls) {
+    [0, 120, 240].forEach((a, k) => {
+      const r = (th + a) * Math.PI / 180, x = cx + 95 * Math.sin(r), y = cy - 95 * Math.cos(r);
+      line(s, cx, cy, x, y, RED, 3);
+      el(s, 'circle', { cx: x, cy: y, r: 11, fill: RED });
+      txt(s, x, y + 4, 'H' + (k + 1), 11, '#fff');
+    });
+    o.forEach((v, k) => { txt(s, 292, 70 + k * 45, 'H' + (k + 1), 13); el(s, 'rect', { x: 308, y: 59 + k * 45, width: 80 * v + 1, height: 14, fill: RED }); });
+    txt(s, 340, 40, 'line-up', 13);
+  } else txt(s, 310, 125, 'no neighbour carbon', 13);
+  [-70, 70].forEach((dx, k) => { line(s, cx, cy, cx + dx, cy, 'var(--text-primary)', 3); txt(s, cx + dx * 1.3, cy + 5, c.methyls > 2 - k ? 'CH₃' : 'H', 13); });
+  if (!c.methyls) txt(s, cx, 238, 'the third H lies behind the carbon', 12);
+  el(s, 'circle', { cx, cy, r: 18, fill: 'var(--bg-neutral)', stroke: 'var(--text-primary)' });
+  txt(s, cx, cy + 5, 'C+', 15);
+  cards('c1', [['Cation', c.formula], ['Neighbouring C–H bonds', alphaH(i)], ['Total line-up, one methyl', c.methyls ? (o[0] + o[1] + o[2]).toFixed(1) : 'none']]);
+  $('why1').textContent = c.methyls ? 'As the group turns, one bond lines up less and another more. The total for the group stays the same.' : 'The methyl cation has no carbon next to it, so no C–H bond can help.';
+}
+function draw2() {
+  const pos = +$('pos').value, s = $('s2');
+  s.innerHTML = '';
+  const xy = [[70, 110], [150, 80], [230, 110], [310, 80]];
+  // Illustrative: the pull fades by a factor at each bond further from the COO- carbon.
+  const pull = pos ? Math.pow(0.4, pos - 2) : 0;
+  for (let i = 1; i < 4; i++) line(s, ...xy[i - 1], ...xy[i], 'var(--text-secondary)', 3);
+  el(s, 'circle', { cx: xy[0][0], cy: xy[0][1], r: 32, fill: RED, opacity: (0.75 - 0.5 * pull).toFixed(2) });
+  xy.forEach((p, i) => { el(s, 'circle', { cx: p[0], cy: p[1], r: 13, fill: BLUE }); txt(s, p[0], p[1] + 4, i + 1, 12, '#fff'); });
+  txt(s, xy[0][0], 160, 'COO⁻', 15);
+  if (pos) {
+    const p = xy[pos - 1], y = p[1] + (pos % 2 ? 55 : -45);
+    line(s, p[0], p[1], p[0], y, GREEN, 3);
+    txt(s, p[0], y + (pos % 2 ? 18 : -6), 'Cl', 16, GREEN);
+    for (let i = pos - 1; i >= 1; i--) txt(s, (xy[i][0] + xy[i - 1][0]) / 2, (xy[i][1] + xy[i - 1][1]) / 2 - 8, '→', 14 + 6 * Math.pow(0.4, pos - 1 - i), GREEN);
+  }
+  cards('c2', [['pKa', PKA[pos].toFixed(2)], ['Times stronger than butanoic acid', pos ? timesStronger(pos).toFixed(0) : '1']]);
+  $('why2').textContent = !pos ? 'No chlorine: the charge stays on the COO⁻ end.' : pos === 2 ? 'Chlorine is close, so it pulls charge away strongly and the acid is much stronger.' : 'Chlorine is further away, so its pull has faded.';
+}
+$('cat').onchange = draw1; $('th').oninput = draw1; $('pos').onchange = draw2;
+$('checks').innerHTML = ["A test in the repository (tests/electron-effects.test.js) counts the neighbouring C-H bonds again from each formula.","It checks that the three overlaps of one methyl group add to the same total at every angle.","It checks the acid strength ratios against the pKa values."].map((t) => '<li>' + t + '</li>').join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filling the orbitals</title>
+  <meta name="description" content="Add electrons one at a time from hydrogen to krypton, see them fill the orbitals by the rules, and make ions.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:220px;max-width:52vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:56px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/02-atom/">Unit 2: Structure of atom</a></div>
+  <h1>Filling the orbitals</h1>
+  <p class="lede">Each box is one orbital and holds at most two electrons with opposite spins (up and down arrows). Lowest energy fills first.</p>
+
+  <h2>1. Atom by atom</h2>
+  <div class="panel">
+    <div class="ctl"><label>Atomic number <input type="range" id="z" min="1" max="36" step="1" value="7"> <b id="zv"></b></label></div>
+    <svg id="s1" class="pic" viewBox="0 0 450 420" role="img" aria-label="Orbital boxes of the chosen atom, lowest energy at the bottom"></svg>
+    <div class="sum" id="why1"></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Ground state of a single atom. Chromium and copper break the usual order.</p>
+  </div>
+
+  <h2>2. Making ions</h2>
+  <div class="panel">
+    <div class="ctl"><label>Element <select id="el"><option value="8">Oxygen</option><option value="11">Sodium</option><option value="17">Chlorine</option><option value="20">Calcium</option><option value="24">Chromium</option><option value="25">Manganese</option><option value="26" selected>Iron</option><option value="27">Cobalt</option><option value="29">Copper</option><option value="30">Zinc</option></select></label></div>
+    <div class="ctl"><label>Charge <input type="range" id="q" min="-2" max="3" step="1" value="0"> <b id="qv"></b></label></div>
+    <svg id="s2" class="pic" viewBox="0 0 450 420" role="img" aria-label="Orbital boxes of the chosen ion"></svg>
+    <div class="sum" id="why2"></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">Electrons leave the shell with the highest n first, so 4s empties before 3d. Not every charge shown is a common ion.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: up to krypton. Real orbital energies are close together and can change in ions, so this gives the usual ground states, not every case.</p>
+</div>
+
+<script>
+/*MODEL*/
+const ORDER = [[1, 0], [2, 0], [2, 1], [3, 0], [3, 1], [4, 0], [3, 2], [4, 1], [5, 0], [4, 2], [5, 1]];
+const LETTER = 'spdf';
+const SYM = ['', 'H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar', 'K', 'Ca', 'Sc', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr'];
+const key = ([n, l]) => n + LETTER[l];
+function neutral(Z) {
+  const c = {}; let left = Z;
+  for (const s of ORDER) { if (!left) break; const k = Math.min(2 * (2 * s[1] + 1), left); c[key(s)] = k; left -= k; }
+  if (Z === 24) { c['4s'] = 1; c['3d'] = 5; }
+  if (Z === 29) { c['4s'] = 1; c['3d'] = 10; }
+  return c;
+}
+function ion(Z, q) {
+  const c = neutral(Z);
+  for (let i = 0; i < q; i++) {   // take from the highest n, then the highest l
+    const k = Object.keys(c).sort((a, b) => (+b[0] - +a[0]) || (LETTER.indexOf(b[1]) - LETTER.indexOf(a[1])))[0];
+    if (!k) break; c[k]--; if (!c[k]) delete c[k];
+  }
+  for (let i = 0; i < -q; i++) {  // add to the first subshell in the order that has room
+    const s = ORDER.find(s => (c[key(s)] || 0) < 2 * (2 * s[1] + 1));
+    c[key(s)] = (c[key(s)] || 0) + 1;
+  }
+  return c;
+}
+function boxes(count, l) {   // Hund: one up in each box first, then pair
+  const m = 2 * l + 1, up = Math.min(count, m), down = count - up;
+  return Array.from({ length: m }, (_, i) => [i < up, i < down]);
+}
+const unpaired = c => ORDER.reduce((s, x) => { const k = c[key(x)] || 0; return s + boxes(k, x[1]).filter(b => b[0] && !b[1]).length; }, 0);
+const electrons = c => Object.values(c).reduce((a, b) => a + b, 0);
+function written(c) {
+  return ORDER.filter(s => c[key(s)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(s => key(s) + '^' + c[key(s)]).join(' ');
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const pretty = t => t.replace(/\^(\d+)/g, '<sup>$1</sup>');
+function picture(s, c) {
+  s.innerHTML = '';
+  const shown = ORDER.filter(x => (c[key(x)] || 0) > 0 || ORDER.indexOf(x) <= Math.max(0, ...ORDER.map((o, i) => c[key(o)] ? i : -1)) + 1);
+  const H = shown.length * 44 + 34;   // room for the label above the top row
+  s.setAttribute('viewBox', `0 0 450 ${H}`);
+  shown.forEach((x, i) => {
+    const y = H - 44 - i * 44, k = c[key(x)] || 0;
+    s.appendChild(el('text', { x: 30, y: y + 27, style: 'font-size:20px;fill:var(--text-primary)' }, key(x)));
+    boxes(k, x[1]).forEach((b, j) => {
+      const bx = 90 + j * 70;
+      s.appendChild(el('rect', { x: bx, y, width: 58, height: 36, rx: 5, fill: 'none', stroke: 'var(--text-secondary)' }));
+      if (b[0]) s.appendChild(el('text', { x: bx + 20, y: y + 26, 'text-anchor': 'middle', style: 'font-size:24px;fill:var(--accent)' }, '↑'));
+      if (b[1]) s.appendChild(el('text', { x: bx + 40, y: y + 26, 'text-anchor': 'middle', style: 'font-size:24px;fill:var(--accent)' }, '↓'));
+    });
+  });
+  s.appendChild(el('text', { x: 446, y: 16, 'text-anchor': 'end', style: 'font-size:13px;fill:var(--text-secondary)' }, 'bottom fills first'));
+}
+function draw1() {
+  const Z = +$('z').value, c = neutral(Z);
+  $('zv').textContent = Z + '  ' + SYM[Z];
+  picture($('s1'), c);
+  const note = Z === 24 ? 'Chromium: one 4s electron moves to 3d, giving a half-filled d subshell.' : Z === 29 ? 'Copper: one 4s electron moves to 3d, giving a full d subshell.' : 'Electrons fill from the lowest energy up, singly first in each subshell.';
+  $('why1').textContent = note;
+  $('c1').innerHTML = [['Configuration', pretty(written(c))], ['Unpaired electrons', unpaired(c)], ['Electrons', electrons(c)]].map(card).join('');
+}
+function draw2() {
+  const Z = +$('el').value, q = +$('q').value, c = ion(Z, q);
+  const label = q === 0 ? 'neutral' : (Math.abs(q) > 1 ? Math.abs(q) : '') + (q > 0 ? '+' : '−');
+  $('qv').textContent = q === 0 ? '0' : label;
+  picture($('s2'), c);
+  $('why2').textContent = q > 0 ? `Removing ${q} electron${q > 1 ? 's' : ''}: from the highest shell first.` : q < 0 ? `Adding ${-q} electron${q < -1 ? 's' : ''}: into the next free place.` : 'The neutral atom. Slide the charge to make an ion.';
+  $('c2').innerHTML = [['Species', SYM[Z] + (q === 0 ? '' : ' ' + label)], ['Configuration', pretty(written(c))], ['Unpaired electrons', unpaired(c)], ['Electrons', electrons(c)]].map(card).join('');
+}
+$('z').oninput = draw1; $('el').onchange = draw2; $('q').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/orbital-filling.test.js) rebuilds every atom by placing electrons one at a time into quantum-number states ordered by n + l, and compares the unpaired count and subshell totals.',
+  'Electron numbers always equal Z minus the charge.',
+  'Hand cases: iron 2+ has four unpaired electrons, chromium six.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

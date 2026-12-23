@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filling molecular orbitals</title>
+  <meta name="description" content="Pick a diatomic molecule or ion, watch its electrons fill the molecular orbitals, and read the bond order and magnetism.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:180px;max-width:46vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:44px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/04-bonding/">Unit 4: Chemical Bonding</a></div>
+  <h1>Filling molecular orbitals</h1>
+  <p class="lede">Add the electrons from the bottom up. Count bonding and antibonding, and look for unpaired ones.</p>
+
+  <h2>1. Fill the diagram</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Atom <input type="range" id="z" min="3" max="10" step="1" value="7"> <b id="zv"></b></label>
+      <label>Charge <input type="range" id="q" min="-2" max="2" step="1" value="0"> <b id="qv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 420 340" role="img" aria-label="Molecular orbital energy levels with electrons as arrows"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">Only the outer (2s and 2p) electrons are drawn. Level spacing is not to scale.</p>
+  </div>
+
+  <h2>2. Bond order and bond length in oxygen</h2>
+  <div class="panel">
+    <div class="ctl"><label>Species <input type="range" id="ox" min="0" max="3" step="1" value="1"> <b id="ov"></b></label></div>
+    <svg id="s2" class="pic" viewBox="0 0 420 200" role="img" aria-label="Bond length of four oxygen species against their bond order"></svg>
+    <div class="cards" id="c2"></div>
+    <p class="note">Bond lengths are rounded measured values: higher bond order, shorter bond.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: the same order of levels is used for an ion as for its neutral molecule, which is the usual Class 11 treatment.</p>
+</div>
+
+<script>
+/*MODEL*/
+const ATOMS = { 3: 'Li', 4: 'Be', 5: 'B', 6: 'C', 7: 'N', 8: 'O', 9: 'F', 10: 'Ne' };
+// each level: name, orbitals in it, +1 bonding or -1 antibonding
+const S2 = ['σ2s', 1, 1], S2s = ['σ*2s', 1, -1], PI = ['π2p', 2, 1], SZ = ['σ2p', 1, 1], PIs = ['π*2p', 2, -1], SZs = ['σ*2p', 1, -1];
+const levels = Z => (Z <= 7 ? [S2, S2s, PI, SZ, PIs, SZs] : [S2, S2s, SZ, PI, PIs, SZs]);
+function molecule(Z, charge) {
+  const electrons = Math.max(0, Math.min(16, 2 * (Z - 2) - charge));
+  let left = electrons;
+  const filled = levels(Z).map(([name, orbitals, kind]) => {
+    const n = Math.min(left, 2 * orbitals); left -= n;
+    // Hund: one electron in each orbital before any pair
+    const occ = Array(orbitals).fill(0);
+    for (let i = 0; i < n; i++) occ[i % orbitals]++;
+    return { name, kind, occ, n };
+  });
+  const bonding = filled.filter(l => l.kind > 0).reduce((s, l) => s + l.n, 0);
+  const anti = filled.filter(l => l.kind < 0).reduce((s, l) => s + l.n, 0);
+  const unpaired = filled.reduce((s, l) => s + l.occ.filter(x => x === 1).length, 0);
+  return { electrons, levels: filled, bonding, anti, order: (bonding - anti) / 2, unpaired };
+}
+const OXY = [
+  { name: 'O₂⁺', charge: 1, pm: 112 },
+  { name: 'O₂', charge: 0, pm: 121 },
+  { name: 'O₂⁻', charge: -1, pm: 128 },
+  { name: 'O₂²⁻', charge: -2, pm: 149 },
+];
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const chargeText = q => (q === 0 ? '' : q === 1 ? '⁺' : q === -1 ? '⁻' : q === 2 ? '²⁺' : '²⁻');
+function electron(s, x, y, up) {
+  const top = y - 20, bot = y - 3;
+  s.appendChild(el('line', { x1: x, y1: top + 2, x2: x, y2: bot, stroke: 'var(--text-primary)', 'stroke-width': 2 }));
+  s.appendChild(el('polygon', { points: up ? `${x},${top} ${x - 4},${top + 8} ${x + 4},${top + 8}` : `${x},${bot + 1} ${x - 4},${bot - 7} ${x + 4},${bot - 7}`, fill: 'var(--text-primary)' }));
+}
+function draw1() {
+  const Z = +$('z').value, q = +$('q').value, m = molecule(Z, q), s = $('s1');
+  $('zv').textContent = ATOMS[Z]; $('qv').textContent = (q > 0 ? '+' : '') + q;
+  s.innerHTML = '';
+  s.appendChild(el('text', { x: 210, y: 22, 'text-anchor': 'middle', style: 'font-size:19px;fill:var(--text-primary)' }, `${ATOMS[Z]}₂${chargeText(q)}: ${m.electrons} outer electrons`));
+  m.levels.forEach((l, i) => {
+    const y = 315 - i * 50;
+    s.appendChild(el('text', { x: 130, y: y + 4, 'text-anchor': 'end', style: `font-size:16px;fill:${l.kind > 0 ? '#3f7fd1' : '#c0392b'}` }, l.name));
+    const w = l.occ.length;
+    l.occ.forEach((n, j) => {
+      const x = w === 1 ? 210 : 180 + j * 60;
+      s.appendChild(el('line', { x1: x - 18, x2: x + 18, y1: y, y2: y, stroke: l.kind > 0 ? '#3f7fd1' : '#c0392b', 'stroke-width': 3 }));
+      if (n >= 1) electron(s, n > 1 ? x - 6 : x, y, true);
+      if (n >= 2) electron(s, x + 6, y, false);
+    });
+  });
+  s.appendChild(el('text', { x: 300, y: 200, style: 'font-size:14px;fill:#3f7fd1' }, 'blue: bonding'));
+  s.appendChild(el('text', { x: 300, y: 222, style: 'font-size:14px;fill:#c0392b' }, 'red: antibonding'));
+  $('c1').innerHTML = [['Bonding electrons', m.bonding], ['Antibonding electrons', m.anti], ['Bond order', m.order], ['Unpaired', m.unpaired], ['Magnetism', m.electrons === 0 ? 'none' : m.unpaired ? 'paramagnetic' : 'diamagnetic']].map(card).join('');
+  $('why1').textContent = m.order <= 0 ? 'Bond order zero or less: this molecule is not expected to exist.' : `(${m.bonding} − ${m.anti}) ÷ 2 = ${m.order}. ${Z >= 8 ? 'For O, F and Ne the σ2p level lies below the π2p pair.' : 'Up to nitrogen the π2p pair lies below σ2p.'}`;
+}
+function draw2() {
+  const i = +$('ox').value, s = $('s2');
+  $('ov').textContent = OXY[i].name;
+  s.innerHTML = '';
+  OXY.forEach((o, k) => {
+    const x = 50 + k * 100, h = (o.pm - 80) * 2.2, m = molecule(8, o.charge);
+    s.appendChild(el('rect', { x, y: 170 - h, width: 56, height: h, rx: 4, fill: k === i ? '#3f7fd1' : 'var(--border-strong)' }));
+    s.appendChild(el('text', { x: x + 28, y: 170 - h - 6, 'text-anchor': 'middle', style: 'font-size:14px;fill:var(--text-primary)' }, o.pm + ' pm'));
+    s.appendChild(el('text', { x: x + 28, y: 190, 'text-anchor': 'middle', style: 'font-size:15px;fill:var(--text-secondary)' }, o.name + ': ' + m.order));
+  });
+  const m = molecule(8, OXY[i].charge);
+  $('c2').innerHTML = [['Bond order', m.order], ['Bond length', OXY[i].pm + ' pm'], ['Unpaired electrons', m.unpaired]].map(card).join('');
+}
+['z', 'q'].forEach(id => { $(id).oninput = draw1; });
+$('ox').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/mo-filling.test.js) compares bond order and unpaired electrons with a hand table for the diatomic species in the book.',
+  'It checks that every filling holds exactly the electron count, with at most two in an orbital.',
+  'In the oxygen chart it checks that the bond gets longer as the bond order falls.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

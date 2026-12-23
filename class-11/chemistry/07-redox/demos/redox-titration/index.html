@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watching a redox titration</title>
+  <meta name="description" content="Run permanganate into iron(II), or thiosulphate into iodine, and find the end point by the colour.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:160px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:52px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/07-redox/">Unit 7: Redox Reactions</a></div>
+  <h1>Watching a redox titration</h1>
+  <p class="lede">Add a solution from the burette a little at a time. The colour of the flask tells you when to stop.</p>
+
+  <h2>1. Permanganate into iron(II)</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Fe²⁺ in flask <input type="range" id="cfe" min="0.04" max="0.12" step="0.02" value="0.1"> <b id="cfev"></b></label>
+      <label>KMnO₄ added <input type="range" id="v1" min="0" max="40" step="0.5" value="0"> <b id="v1v"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 260" role="img" aria-label="Burette over a flask, colour changing at the end point"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">25.0 mL of iron(II) solution in dilute sulphuric acid; 0.0200 M KMnO₄ in the burette. MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O.</p>
+  </div>
+
+  <h2>2. Thiosulphate into iodine</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Iodine in flask <input type="range" id="ni" min="0.5" max="2" step="0.25" value="1.25"> <b id="niv"></b></label>
+      <label><input type="checkbox" id="starch"> add starch</label>
+      <label>Na₂S₂O₃ added <input type="range" id="v2" min="0" max="45" step="0.5" value="0"> <b id="v2v"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 260" role="img" aria-label="Burette over a flask of iodine solution"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note" id="eq2">0.100 M thiosulphate. I₂ + 2S₂O₃²⁻ → 2I⁻ + S₄O₆²⁻. Iodine amounts are in millimoles. The colours are only illustrative.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: instant, complete reactions; the faint pink and the starch colour are drawn, not measured.</p>
+</div>
+
+<script>
+/*MODEL*/
+const C_MN = 0.0200, V_FE = 25.0, C_S = 0.100;
+// millimoles after v mL of permanganate: each MnO4- takes 5 Fe2+
+function permanganate(cFe, v) {
+  const fe0 = cFe * V_FE, mnIn = C_MN * v;
+  const mnUsed = Math.min(mnIn, fe0 / 5);
+  return { fe2: fe0 - 5 * mnUsed, fe3: 5 * mnUsed, mnLeft: mnIn - mnUsed, end: fe0 / 5 / C_MN, pink: mnIn - mnUsed > 1e-9 };
+}
+// millimoles after v mL of thiosulphate: each I2 takes 2 thiosulphate
+function iodine(nI2, v) {
+  const sIn = C_S * v, used = Math.min(sIn, 2 * nI2);
+  return { i2: nI2 - used / 2, iodide: used, sLeft: sIn - used, end: 2 * nI2 / C_S };
+}
+function colour(i2, starch) {
+  if (i2 <= 1e-9) return { name: 'colourless', fill: '#e8eef2', op: 0.8 };
+  if (starch) return { name: 'deep blue', fill: '#233b8c', op: 0.9 };
+  return i2 > 0.3 ? { name: 'brown', fill: '#8a4b14', op: Math.min(0.9, 0.35 + i2 / 3) } : { name: 'pale yellow', fill: '#d9b23a', op: 0.6 };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const txt = (s, x, y, t, anchor, size, fill) => s.appendChild(el('text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-secondary)'}` }, t));
+function rig(s, v, max, burette, burFill, flask, flaskOp) {
+  s.innerHTML = '';
+  s.appendChild(el('rect', { x: 184, y: 14 + v / max * 100, width: 32, height: 100 - v / max * 100, fill: burFill, 'fill-opacity': 0.75 }));
+  s.appendChild(el('rect', { x: 184, y: 10, width: 32, height: 108, fill: 'none', stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  s.appendChild(el('path', { d: 'M196 118 L204 118 L202 136 L198 136 Z', fill: 'var(--border-strong)' }));
+  s.appendChild(el('path', { d: 'M180 150 H220 V172 L262 232 Q266 244 252 244 H148 Q134 244 138 232 L180 172 Z', fill: flask, 'fill-opacity': flaskOp, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  txt(s, 232, 60, burette, 'start', 13, 'var(--text-primary)');
+  txt(s, 232, 80, v.toFixed(1) + ' mL used', 'start', 13);
+}
+function draw1() {
+  const c = +$('cfe').value, v = +$('v1').value, r = permanganate(c, v), s = $('s1');
+  $('cfev').textContent = c.toFixed(2) + ' M'; $('v1v').textContent = v.toFixed(1) + ' mL';
+  const atEnd = Math.abs(v - r.end) < 0.25;
+  rig(s, v, 40, 'KMnO₄ (purple)', '#7a2e8e', r.pink ? '#c9509a' : '#e8eef2', r.pink ? Math.min(0.85, 0.25 + r.mnLeft * 3) : 0.8);
+  txt(s, 200, 258, r.pink ? 'pink' : 'colourless', 'middle', 14, 'var(--text-primary)');
+  $('c1').innerHTML = [['Fe²⁺ left', r.fe2.toFixed(2) + ' mmol'], ['Fe³⁺ formed', r.fe3.toFixed(2) + ' mmol'], ['MnO₄⁻ spare', r.mnLeft.toFixed(2) + ' mmol'], ['Equivalence point', r.end.toFixed(1) + ' mL']].map(card).join('');
+  $('why1').textContent = r.pink ? 'Permanganate is left over, so the flask is pink: you have passed the end point.'
+    : atEnd ? 'The equivalence point: all the Fe²⁺ has gone. The very next drop gives the first lasting pink, which shows the end point.'
+    : 'Each drop of purple permanganate is used up by Fe²⁺, so the flask stays colourless.';
+}
+function draw2() {
+  const n = +$('ni').value, st = $('starch').checked, v = +$('v2').value, r = iodine(n, v), k = colour(r.i2, st), s = $('s2');
+  $('niv').textContent = n.toFixed(2) + ' mmol'; $('v2v').textContent = v.toFixed(1) + ' mL';
+  rig(s, v, 45, 'Na₂S₂O₃', '#9db7c9', k.fill, k.op);
+  txt(s, 200, 258, k.name, 'middle', 14, 'var(--text-primary)');
+  $('c2').innerHTML = [['I₂ left', r.i2.toFixed(2) + ' mmol'], ['I⁻ formed', r.iodide.toFixed(2) + ' mmol'], ['End point', r.end.toFixed(1) + ' mL']].map(card).join('');
+  $('why2').textContent = r.i2 <= 1e-9 ? (st ? 'No iodine is left, so the blue has gone.' : 'No iodine is left and the flask is colourless.')
+    : st ? 'Starch stays deep blue while any iodine remains.'
+    : r.i2 > 0.3 ? 'Iodine makes the solution brown. Add starch only near the end, when it is pale yellow.' : 'Pale yellow: this is the time to add starch, so the end point is easy to see.';
+}
+['cfe', 'v1'].forEach(id => { $(id).oninput = draw1; });
+['ni', 'v2'].forEach(id => { $(id).oninput = draw2; });
+$('starch').onchange = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/redox-titration.test.js) adds each solution one tiny drop at a time, lets it react, and compares.',
+  'It checks the end point against electrons given equal to electrons taken.',
+  'It checks that iron atoms and iodine atoms are never lost.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

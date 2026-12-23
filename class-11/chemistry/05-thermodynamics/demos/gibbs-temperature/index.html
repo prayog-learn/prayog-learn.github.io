@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gibbs energy, temperature and K</title>
+  <meta name="description" content="Move the enthalpy change, the entropy change and the temperature and watch the sign of the Gibbs energy change and the size of K.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:170px;max-width:42vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:76px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/05-thermodynamics/">Unit 5: Thermodynamics</a></div>
+  <h1>Gibbs energy, temperature and K</h1>
+  <p class="lede">ΔG = ΔH − TΔS. Change the three numbers and see when the change can go on its own.</p>
+
+  <h2>1. When is it spontaneous?</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>ΔH <input type="range" id="h" min="-200" max="200" step="10" value="100"> <b id="hv"></b></label>
+      <label>ΔS <input type="range" id="sv" min="-300" max="300" step="10" value="200"> <b id="ssv"></b></label>
+      <label>T <input type="range" id="t" min="100" max="1500" step="10" value="300"> <b id="tv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 260" role="img" aria-label="Gibbs energy change against temperature"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">ΔH and ΔS are taken as the same at every temperature.</p>
+  </div>
+
+  <h2>2. From ΔG° to K</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>ΔG° <input type="range" id="g" min="-20" max="20" step="1" value="0"> <b id="gv"></b></label>
+      <label>T <input type="range" id="t2" min="200" max="1000" step="50" value="300"> <b id="t2v"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 120" role="img" aria-label="Share of product in an A to B equilibrium"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">The bar is for the simplest case, A ⇌ B, with K = amount of B ÷ amount of A.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: ΔG here is the change for standard states. A real mixture away from standard states has another value.</p>
+</div>
+
+<script>
+/*MODEL*/
+const R = 8.314;
+function gibbs(dH, dS, T) {   // kJ, J/K, K -> kJ
+  const dG = dH - T * dS / 1000;
+  const cross = dS !== 0 && dH / dS > 0 ? dH * 1000 / dS : null;
+  return { dG, TdS: T * dS / 1000, cross };
+}
+function equilibrium(dG, T) {   // kJ, K
+  const K = Math.exp(-dG * 1000 / (R * T));
+  return { K, product: K / (1 + K) };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const signed = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x);
+const txt = (s, x, y, t, anchor, size, fill) => s.appendChild(el('text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-secondary)'}` }, t));
+function draw1() {
+  const dH = +$('h').value, dS = +$('sv').value, T = +$('t').value, r = gibbs(dH, dS, T), s = $('s1');
+  $('hv').textContent = signed(dH) + ' kJ'; $('ssv').textContent = signed(dS) + ' J/K'; $('tv').textContent = T + ' K';
+  s.innerHTML = '';
+  const X = t => 50 + t / 1500 * 340, Y = g => 120 - g / 650 * 110;
+  s.appendChild(el('rect', { x: 50, y: 120, width: 340, height: 110, fill: '#2e8b57', 'fill-opacity': 0.12 }));
+  s.appendChild(el('line', { x1: 50, y1: 120, x2: 390, y2: 120, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  s.appendChild(el('line', { x1: 50, y1: 10, x2: 50, y2: 230, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  [500, 1000, 1500].forEach(t => txt(s, X(t) - (t === 1500 ? 14 : 0), 248, t + ' K'));
+  txt(s, 44, 125, '0', 'end'); txt(s, 8, 18, 'ΔG', 'start');
+  txt(s, 384, 224, 'spontaneous', 'end', 14, '#2e8b57');
+  s.appendChild(el('line', { x1: X(0), y1: Y(dH), x2: X(1500), y2: Y(gibbs(dH, dS, 1500).dG), stroke: '#3f7fd1', 'stroke-width': 3 }));
+  if (r.cross !== null && r.cross <= 1500) {
+    s.appendChild(el('line', { x1: X(r.cross), y1: 120, x2: X(r.cross), y2: 232, stroke: 'var(--text-secondary)', 'stroke-dasharray': '4 3' }));
+    s.appendChild(el('circle', { cx: X(r.cross), cy: 120, r: 4, fill: 'var(--text-primary)' }));
+  }
+  s.appendChild(el('circle', { cx: X(T), cy: Y(r.dG), r: 7, fill: r.dG < 0 ? '#2e8b57' : '#c0392b' }));
+  const verdict = Math.abs(r.dG) < 1e-9 ? 'at equilibrium' : r.dG < 0 ? 'spontaneous' : 'not spontaneous';
+  $('c1').innerHTML = [['TΔS', signed(+r.TdS.toFixed(1)) + ' kJ'], ['ΔG', signed(+r.dG.toFixed(1)) + ' kJ'], ['At this T', verdict], ['Sign changes at', r.cross === null ? 'never' : Math.round(r.cross) + ' K']].map(card).join('');
+  $('why1').textContent = dH < 0 && dS > 0 ? 'ΔH negative and ΔS positive: spontaneous at every temperature.'
+    : dH > 0 && dS < 0 ? 'ΔH positive and ΔS negative: spontaneous at no temperature.'
+    : dH < 0 && dS < 0 ? 'Both negative: spontaneous only at low temperature.'
+    : dH > 0 && dS > 0 ? 'Both positive: spontaneous only at high temperature.'
+    : 'One of ΔH or ΔS is zero: the other alone decides the sign.';
+}
+const sci = K => { if (K >= 0.01 && K < 1000) return String(+K.toPrecision(2)); const e = Math.floor(Math.log10(K)); return (K / 10 ** e).toFixed(1) + ' × 10^' + e; };
+function draw2() {
+  const g = +$('g').value, T = +$('t2').value, r = equilibrium(g, T), s = $('s2');
+  $('gv').textContent = signed(g) + ' kJ'; $('t2v').textContent = T + ' K';
+  s.innerHTML = '';
+  const w = 360 * r.product;
+  s.appendChild(el('rect', { x: 20, y: 40, width: 360, height: 34, fill: '#c0392b', 'fill-opacity': 0.35 }));
+  s.appendChild(el('rect', { x: 20, y: 40, width: w, height: 34, fill: '#2e8b57', 'fill-opacity': 0.75 }));
+  txt(s, 20, 28, 'B (product) ' + Math.round(100 * r.product) + ' %', 'start', 15, 'var(--text-primary)');
+  txt(s, 380, 28, 'A ' + Math.round(100 * (1 - r.product)) + ' %', 'end', 15, 'var(--text-primary)');
+  txt(s, 200, 100, 'mixture at equilibrium');
+  $('c2').innerHTML = [['K', sci(r.K)], ['log K', +Math.log10(r.K).toFixed(2)], ['Favoured', g < 0 ? 'products' : g > 0 ? 'reactants' : 'neither']].map(card).join('');
+  $('why2').textContent = g < 0 ? 'ΔG° negative: K is bigger than 1.' : g > 0 ? 'ΔG° positive: K is smaller than 1, but not zero.' : 'ΔG° zero: K is exactly 1.';
+}
+['h', 'sv', 't'].forEach(id => { $(id).oninput = draw1; });
+['g', 't2'].forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = [
+  'A test in the repository (tests/gibbs-temperature.test.js) finds the change-over temperature by halving an interval and compares it with the page.',
+  'It finds K for A ⇌ B by searching for the amount of B where the total Gibbs energy of the mixture is lowest, without using the K formula, and compares.',
+  'It checks the four sign cases.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

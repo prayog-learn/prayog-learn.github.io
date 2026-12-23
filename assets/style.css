@@ -21,6 +21,9 @@ h2 { font-size: 1.25rem; margin: 1.4em 0 .4em; }
 h3 { font-size: 1.05rem; }
 footer.site { border-top: 1px solid var(--line); padding: 16px 14px 28px; font-size: 13px; color: var(--muted); text-align: center; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+details.subject { margin: 8px 0; }
+details.subject summary { cursor: pointer; background: var(--accent); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-weight: 700; color: var(--brand-dark); }
+details.subject summary .meta { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 8px; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { margin: 8px 0; }
 .list a.row { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; text-decoration: none; color: inherit; }

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work in one step, many steps and reversibly</title>
+  <meta name="description" content="Expand and compress an ideal gas in steps at constant temperature and compare the work with the reversible path.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:180px;max-width:46vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:44px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/05-thermodynamics/">Unit 5: Thermodynamics</a></div>
+  <h1>Work in one step, many steps and reversibly</h1>
+  <p class="lede">A fixed amount of ideal gas at constant temperature. The outside pressure changes in steps. The shaded boxes are the work.</p>
+
+  <h2>1. Expansion: the gas pushes out</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Steps <input type="range" id="n" min="1" max="30" step="1" value="1"> <b id="nv"></b></label>
+      <label>Final pressure <input type="range" id="p2" min="1" max="4" step="0.5" value="1"> <b id="p2v"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 300" role="img" aria-label="Pressure against volume: the step boxes under the isotherm"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">Start: 8 bar and 1 L. The curve is the reversible path, pV = 8 L bar. 1 L bar = 100 J.</p>
+  </div>
+
+  <h2>2. Compression: the outside pushes in</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Steps <input type="range" id="m" min="1" max="30" step="1" value="1"> <b id="mv"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 300" role="img" aria-label="Pressure against volume: compression steps above the isotherm"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">The gas goes from 1 bar and 8 L back to 8 bar and 1 L.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: ideal gas, constant temperature, frictionless piston. Each step changes the outside pressure by the same ratio.</p>
+</div>
+
+<script>
+/*MODEL*/
+const PV = 8;   // p V in L bar: the gas starts at 8 bar, 1 L
+// outside pressures of the steps, equal ratios from a to b
+function stepPressures(a, b, n) { return Array.from({ length: n }, (_, k) => a * Math.pow(b / a, (k + 1) / n)); }
+// each step: the outside pressure is set to p and the gas moves until its pressure is p
+function path(a, b, n) {
+  let v = PV / a;
+  const boxes = stepPressures(a, b, n).map(p => { const v2 = PV / p; const box = { p, from: v, to: v2 }; v = v2; return box; });
+  const workOn = boxes.reduce((s, x) => s - x.p * (x.to - x.from), 0) * 100;   // J, on the gas
+  const reversibleOn = -PV * Math.log((PV / b) / (PV / a)) * 100;
+  return { boxes, workOn, reversibleOn };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const J = x => Math.round(x) + ' J';
+const X = v => 44 + v * 42, Y = p => 260 - p * 29;
+const txt = (s, x, y, t, anchor, size, fill) => s.appendChild(el('text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-secondary)'}` }, t));
+function plot(s, r, colour) {
+  s.innerHTML = '';
+  r.boxes.forEach(b => {
+    const x = X(Math.min(b.from, b.to)), w = Math.abs(X(b.to) - X(b.from));
+    s.appendChild(el('rect', { x, y: Y(b.p), width: w, height: Y(0) - Y(b.p), fill: colour, 'fill-opacity': 0.28, stroke: colour, 'stroke-width': r.boxes.length > 12 ? 0.6 : 1.5 }));
+  });
+  let d = '';
+  for (let v = 1; v <= 8.001; v += 0.1) d += (d ? ' L' : 'M') + X(v).toFixed(1) + ' ' + Y(PV / v).toFixed(1);
+  s.appendChild(el('path', { d, fill: 'none', stroke: 'var(--text-primary)', 'stroke-width': 2.5 }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(0), x2: 392, y2: Y(0), stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(0), x2: X(0), y2: 12, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  [2, 4, 6, 8].forEach(v => txt(s, X(v), Y(0) + 17, v + ' L'));
+  [2, 4, 6, 8].forEach(p => txt(s, X(0) - 5, Y(p) + 5, p, 'end'));
+  txt(s, 14, 16, 'bar', 'start');
+  txt(s, 280, 60, 'curve: reversible', 'middle', 14, 'var(--text-primary)');
+}
+function draw1() {
+  const n = +$('n').value, p2 = +$('p2').value, r = path(PV, p2, n);
+  $('nv').textContent = n; $('p2v').textContent = p2 + ' bar';
+  plot($('s1'), r, '#3f7fd1');
+  const by = -r.workOn, rev = -r.reversibleOn;
+  $('c1').innerHTML = [['Work done by the gas', J(by)], ['Reversible value', J(rev)], ['Share of reversible', Math.round(100 * by / rev) + ' %']].map(card).join('');
+  $('why1').textContent = n === 1 ? 'One step: the outside pressure drops at once to the final value, so the box is low.' : `${n} steps: the earlier boxes are taller than the single low one, so more work is taken out.`;
+}
+function draw2() {
+  const m = +$('m').value, r = path(1, PV, m);
+  $('mv').textContent = m;
+  plot($('s2'), r, '#c0392b');
+  $('c2').innerHTML = [['Work done on the gas', J(r.workOn)], ['Reversible value', J(r.reversibleOn)], ['Extra paid', J(r.workOn - r.reversibleOn)]].map(card).join('');
+  $('why2').textContent = m === 1 ? 'One step: the full 8 bar pushes from the start, so the box reaches far above the curve.' : `${m} steps: the boxes sit closer to the curve, so less extra work is paid.`;
+}
+['n', 'p2'].forEach(id => { $(id).oninput = draw1; });
+$('m').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/work-in-steps.test.js) adds up each step by moving a piston in many small slices against the step pressure and compares the total with the page.',
+  'It checks that expansion work rises with more steps and compression work falls, both towards the reversible value.',
+  'It checks two hand numbers: one step to 1 bar gives 700 J, and two steps give 1034 J.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

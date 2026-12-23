@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balancing by matching electrons</title>
+  <meta name="description" content="Multiply two half reactions until the electrons match, and balance a half reaction one step at a time in acid or base.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:160px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius);overflow-wrap:anywhere}
+.eq{font-size:15px;color:var(--text-primary);margin:6px 0;overflow-wrap:anywhere}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/07-redox/">Unit 7: Redox Reactions</a></div>
+  <h1>Balancing by matching electrons</h1>
+  <p class="lede">The electrons given by one half must be exactly the electrons taken by the other.</p>
+
+  <h2>1. Match the electrons</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Reaction <select id="rx"><option value="0">Fe²⁺ with MnO₄⁻</option><option value="1">Sn²⁺ with Cr₂O₇²⁻</option><option value="2">I⁻ with NO₂⁻</option><option value="3">C₂O₄²⁻ with MnO₄⁻</option></select></label>
+      <label>× oxidation <input type="range" id="a" min="1" max="6" step="1" value="1"> <b id="av"></b></label>
+      <label>× reduction <input type="range" id="b" min="1" max="6" step="1" value="1"> <b id="bv"></b></label>
+    </div>
+    <div class="eq" id="e1"></div>
+    <div class="eq" id="e2"></div>
+    <svg id="s1" class="pic" viewBox="0 0 400 130" role="img" aria-label="Electrons given compared with electrons taken"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">All in acidic solution. The smallest whole multipliers give the usual equation.</p>
+  </div>
+
+  <h2>2. Balance one half, step by step</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Change <select id="hx"><option value="0">MnO₄⁻ to MnO₂</option><option value="1">CrO₂⁻ to CrO₄²⁻</option><option value="2">NO₃⁻ to NH₄⁺</option><option value="3">Cr₂O₇²⁻ to Cr³⁺</option></select></label>
+      <label><input type="checkbox" id="base"> basic solution</label>
+      <label>Step <input type="range" id="st" min="0" max="5" step="1" value="0"> <b id="stv"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 150" role="img" aria-label="Charge on each side of the half reaction"></svg>
+    <div class="eq" id="e3"></div>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">Dichromate belongs to acid and CrO₂⁻ to base. Some other combinations, such as nitrate to ammonium in base, only practise the method.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: a few common half reactions; they show the method, not whether a reaction is fast.</p>
+</div>
+
+<script>
+/*MODEL*/
+// each species: [name, atoms, charge]
+const SP = {
+  'Fe²⁺': [{ Fe: 1 }, 2], 'Fe³⁺': [{ Fe: 1 }, 3], 'Sn²⁺': [{ Sn: 1 }, 2], 'Sn⁴⁺': [{ Sn: 1 }, 4],
+  'I⁻': [{ I: 1 }, -1], 'I₂': [{ I: 2 }, 0], 'C₂O₄²⁻': [{ C: 2, O: 4 }, -2], 'CO₂': [{ C: 1, O: 2 }, 0],
+  'MnO₄⁻': [{ Mn: 1, O: 4 }, -1], 'Mn²⁺': [{ Mn: 1 }, 2], 'Cr₂O₇²⁻': [{ Cr: 2, O: 7 }, -2], 'Cr³⁺': [{ Cr: 1 }, 3],
+  'NO₂⁻': [{ N: 1, O: 2 }, -1], 'NO': [{ N: 1, O: 1 }, 0], 'MnO₂': [{ Mn: 1, O: 2 }, 0], 'CrO₂⁻': [{ Cr: 1, O: 2 }, -1],
+  'CrO₄²⁻': [{ Cr: 1, O: 4 }, -2], 'NO₃⁻': [{ N: 1, O: 3 }, -1], 'NH₄⁺': [{ N: 1, H: 4 }, 1],
+  'H⁺': [{ H: 1 }, 1], 'H₂O': [{ H: 2, O: 1 }, 0], 'OH⁻': [{ O: 1, H: 1 }, -1], 'e⁻': [{}, -1],
+};
+// half reaction as [reactant, coefficient, product, coefficient] of the main element only
+const PAIR = [
+  { ox: ['Fe²⁺', 1, 'Fe³⁺', 1], red: ['MnO₄⁻', 1, 'Mn²⁺', 1] },
+  { ox: ['Sn²⁺', 1, 'Sn⁴⁺', 1], red: ['Cr₂O₇²⁻', 1, 'Cr³⁺', 2] },
+  { ox: ['I⁻', 2, 'I₂', 1], red: ['NO₂⁻', 1, 'NO', 1] },
+  { ox: ['C₂O₄²⁻', 1, 'CO₂', 2], red: ['MnO₄⁻', 1, 'Mn²⁺', 1] },
+];
+const HALF = [['MnO₄⁻', 1, 'MnO₂', 1], ['CrO₂⁻', 1, 'CrO₄²⁻', 1], ['NO₃⁻', 1, 'NH₄⁺', 1], ['Cr₂O₇²⁻', 1, 'Cr³⁺', 2]];
+const atoms = (side, el) => side.reduce((n, [s, c]) => n + c * (SP[s][0][el] || 0), 0);
+const charge = side => side.reduce((n, [s, c]) => n + c * SP[s][1], 0);
+const add = (side, s, c) => { if (!c) return; const i = side.find(x => x[0] === s); if (i) i[1] += c; else side.push([s, c]); };
+// steps: 0 bare, 1 main atoms, 2 water for O, 3 H+ for H, 4 electrons, 5 basic (OH- added and water cancelled)
+function halfSteps(spec, step, basic) {
+  const [r, rc, p, pc] = spec;
+  const L = [[r, step >= 1 ? rc : 1]], R = [[p, step >= 1 ? pc : 1]];
+  if (step >= 2) { const d = atoms(L, 'O') - atoms(R, 'O'); if (d > 0) add(R, 'H₂O', d); else add(L, 'H₂O', -d); }
+  if (step >= 3) { const d = atoms(L, 'H') - atoms(R, 'H'); if (d > 0) add(R, 'H⁺', d); else add(L, 'H⁺', -d); }
+  if (step >= 4) { const d = charge(L) - charge(R); if (d > 0) add(L, 'e⁻', d); else add(R, 'e⁻', -d); }
+  if (step >= 5 && basic) {
+    for (const [side, other] of [[L, R], [R, L]]) {
+      const i = side.findIndex(x => x[0] === 'H⁺');
+      if (i < 0) continue;
+      const n = side[i][1];
+      side.splice(i, 1); add(side, 'H₂O', n); add(other, 'OH⁻', n);
+    }
+    const lw = L.find(x => x[0] === 'H₂O'), rw = R.find(x => x[0] === 'H₂O');
+    if (lw && rw) { const m = Math.min(lw[1], rw[1]); lw[1] -= m; rw[1] -= m; }
+    for (const side of [L, R]) for (let i = side.length - 1; i >= 0; i--) if (!side[i][1]) side.splice(i, 1);
+  }
+  return { L, R };
+}
+function full(spec) { return halfSteps(spec, 4, false); }
+const eCount = h => [...h.L, ...h.R].filter(x => x[0] === 'e⁻').reduce((n, x) => n + x[1], 0);
+// add a times the oxidation half and b times the reduction half, cancelling what appears on both sides
+function combine(i, a, b) {
+  const ox = full(PAIR[i].ox), red = full(PAIR[i].red);
+  const eOx = eCount(ox) * a, eRed = eCount(red) * b;
+  const L = [], R = [];
+  ox.L.forEach(([s, c]) => add(L, s, c * a)); ox.R.forEach(([s, c]) => add(R, s, c * a));
+  red.L.forEach(([s, c]) => add(L, s, c * b)); red.R.forEach(([s, c]) => add(R, s, c * b));
+  for (const x of L) { const y = R.find(z => z[0] === x[0]); if (y) { const m = Math.min(x[1], y[1]); x[1] -= m; y[1] -= m; } }
+  return { L: L.filter(x => x[1]), R: R.filter(x => x[1]), eOx, eRed, ox, red };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const txt = (s, x, y, t, anchor, size, fill) => s.appendChild(el('text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-secondary)'}` }, t));
+const side = list => list.map(([s, c]) => (c === 1 ? '' : c + ' ') + s).join(' + ');
+const line = (h, tag) => `${tag}: ${side(h.L)} → ${side(h.R)}`;
+function draw1() {
+  const i = +$('rx').value, a = +$('a').value, b = +$('b').value, r = combine(i, a, b), s = $('s1');
+  $('av').textContent = a; $('bv').textContent = b;
+  $('e1').textContent = line(r.ox, 'Oxidation × ' + a);
+  $('e2').textContent = line(r.red, 'Reduction × ' + b);
+  s.innerHTML = '';
+  const top = Math.max(r.eOx, r.eRed, 1), w = n => n / top * 250;
+  [['given', r.eOx, 20, 'var(--accent)'], ['taken', r.eRed, 70, '#9a4f1c']].forEach(([name, n, y, fill]) => {
+    txt(s, 60, y + 22, name, 'end', 14, 'var(--text-primary)');
+    s.appendChild(el('rect', { x: 70, y, width: w(n), height: 32, fill }));
+    txt(s, 78 + w(n), y + 22, n + ' e⁻', 'start', 14, 'var(--text-primary)');
+  });
+  const ok = r.eOx === r.eRed;
+  $('c1').innerHTML = [['Given', r.eOx], ['Taken', r.eRed], ['Balanced?', ok ? 'yes' : 'not yet']].map(card).join('');
+  const g = gcd(a, b);
+  $('why1').textContent = ok ? side(r.L) + ' → ' + side(r.R) + (g > 1 ? '. Now divide both multipliers by ' + g + ' to get the smallest numbers.' : '') : (r.eOx > r.eRed ? 'Electrons are left over. Multiply the reduction half more, or the oxidation half less.' : 'Electrons are missing. Multiply the oxidation half more, or the reduction half less.');
+}
+const gcd = (m, n) => (n ? gcd(n, m % n) : m);
+const STEPS = ['the two species only', 'balance the main atom', 'balance O with water', 'balance H with H⁺', 'balance charge with electrons', 'for base, turn H⁺ into water with OH⁻'];
+function draw2() {
+  const spec = HALF[+$('hx').value], st = +$('st').value, basic = $('base').checked, h = halfSteps(spec, st, basic), s = $('s2');
+  $('stv').textContent = st;
+  $('e3').textContent = side(h.L) + ' → ' + side(h.R);
+  const cl = charge(h.L), cr = charge(h.R), top = Math.max(Math.abs(cl), Math.abs(cr), 6);
+  s.innerHTML = '';
+  s.appendChild(el('line', { x1: 20, y1: 80, x2: 380, y2: 80, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  [['left charge', cl, 110], ['right charge', cr, 290]].forEach(([name, q, x]) => {
+    const h2 = Math.abs(q) / top * 55;
+    s.appendChild(el('rect', { x: x - 30, y: q >= 0 ? 80 - h2 : 80, width: 60, height: h2, fill: q >= 0 ? 'var(--accent)' : '#9a4f1c' }));
+    txt(s, x, 144, name + ' ' + (q > 0 ? '+' : '') + q, 'middle', 14, 'var(--text-primary)');
+  });
+  const atomsOk = ['Mn', 'Cr', 'N', 'O', 'H'].every(e => atoms(h.L, e) === atoms(h.R, e));
+  $('c2').innerHTML = [['Atoms', atomsOk ? 'balanced' : 'not yet'], ['Charge', cl === cr ? 'balanced' : 'not yet']].map(card).join('');
+  $('why2').textContent = st === 5 && !basic ? 'Step 5 changes nothing in acid. Tick basic solution to see it.' : 'Step ' + st + ': ' + STEPS[st] + '.';
+}
+['rx'].forEach(id => { $(id).onchange = draw1; $(id).oninput = draw1; });
+['a', 'b'].forEach(id => { $(id).oninput = draw1; });
+['hx'].forEach(id => { $(id).onchange = draw2; $(id).oninput = draw2; });
+$('st').oninput = draw2; $('base').onchange = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/electron-balance.test.js) counts every atom and every charge again for each combined equation and each finished half reaction.',
+  'It checks that the matched equations agree with the standard balanced equations written out separately.',
+  'It checks that no H⁺ remains in a finished basic half reaction.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The mole: from grams to particles</title>
+  <meta name="description" content="Weigh out a substance and see how many moles, molecules and atoms it holds. Then mix two isotopes and watch the average atomic mass change.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:200px;max-width:52vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:56px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;height:auto}
+:root{--ca:#4a86e8;--cb:#e8963a}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/01-basic-concepts/">Unit 1: Some basic concepts</a></div>
+  <h1>The mole: from grams to particles</h1>
+  <p class="lede">Atoms are too small to count one by one, so chemists count them in moles. Put some of a substance on the balance and follow the chain: grams, then moles, then particles.</p>
+
+  <h2>1. Weigh it, then count it</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Substance <select id="sub"><option value="water">Water, H2O</option><option value="carbon">Carbon, C</option><option value="salt">Sodium chloride, NaCl</option><option value="oxygen">Oxygen gas, O2</option><option value="co2">Carbon dioxide, CO2</option></select></label>
+    </div>
+    <div class="ctl">
+      <label>Mass <input type="range" id="mass" min="0.5" max="90" step="0.5" value="18"> <b id="massv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 700 170" role="img" aria-label="Moles shown as blocks, one block for each tenth of a mole"></svg>
+    <div class="sum" id="chain1"></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Each small block is 0.1 mol. N<sub>A</sub> = 6.022 × 10<sup>23</sup> per mole. Gas volume is at STP (273.15 K, 1 bar), 22.7 L per mole.</p>
+  </div>
+
+  <h2>2. Average atomic mass</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Element <select id="elem"><option value="cl">Chlorine</option><option value="b">Boron</option><option value="cu">Copper</option></select></label>
+      <button id="natural">Natural mix</button>
+    </div>
+    <div class="ctl">
+      <label>Lighter isotope <input type="range" id="light" min="0" max="100" step="0.1" value="75.8"> <b id="lightv"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 700 210" role="img" aria-label="One hundred atoms coloured by isotope"></svg>
+    <div class="sum" id="chain2"></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">One hundred atoms, coloured by isotope. The count in the picture is rounded to whole atoms; the average uses the exact percentage. Isotope masses and natural abundances are rounded.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: atomic masses are rounded (H 1, C 12, O 16, Na 23, Cl 35.5). The gas volume assumes an ideal gas.</p>
+</div>
+
+<script>
+/*MODEL*/
+const NA = 6.022e23, VM = 22.7;
+const SUBS = {
+  water:  { name: 'water', M: 18,   unit: 'molecules', atoms: 3, gas: false },
+  carbon: { name: 'carbon', M: 12,  unit: 'atoms',     atoms: 1, gas: false },
+  salt:   { name: 'sodium chloride', M: 58.5, unit: 'formula units', atoms: 2, gas: false },
+  oxygen: { name: 'oxygen gas', M: 32, unit: 'molecules', atoms: 2, gas: true },
+  co2:    { name: 'carbon dioxide', M: 44, unit: 'molecules', atoms: 3, gas: true },
+};
+const ELEMENTS = {
+  cl: { name: 'chlorine', light: 'Cl-35', heavy: 'Cl-37', ml: 34.97, mh: 36.97, natural: 75.8 },
+  b:  { name: 'boron',    light: 'B-10',  heavy: 'B-11',  ml: 10.01, mh: 11.01, natural: 19.9 },
+  cu: { name: 'copper',   light: 'Cu-63', heavy: 'Cu-65', ml: 62.93, mh: 64.93, natural: 69.2 },
+};
+function count(subId, mass) {
+  const s = SUBS[subId], n = mass / s.M;
+  return { n, particles: n * NA, atoms: n * NA * s.atoms, litres: s.gas ? n * VM : null };
+}
+function average(elemId, lightPct) {
+  const e = ELEMENTS[elemId], f = lightPct / 100;
+  return { avg: f * e.ml + (1 - f) * e.mh, lightAtoms: Math.round(lightPct) };
+}
+function sci(x) {
+  if (x === 0) return '0';
+  let p = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, p);
+  if (+m.toFixed(2) >= 10) { m /= 10; p += 1; }
+  return `${m.toFixed(2)} × 10^${p}`;
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const pow = s => s.replace(/10\^(-?\d+)/, '10<sup>$1</sup>');
+
+function draw1() {
+  const id = $('sub').value, m = +$('mass').value, s = SUBS[id], r = count(id, m);
+  $('massv').textContent = m.toFixed(1) + ' g';
+  const g = $('s1'); g.innerHTML = '';
+  // one block per 0.1 mol, 25 to a row, the last one partly filled
+  const tenths = r.n * 10, full = Math.floor(tenths + 1e-9), part = tenths - full, total = Math.ceil(tenths - 1e-9);
+  const cols = 25, w = 700 / cols, h = Math.min(26, 150 / Math.max(1, Math.ceil(total / cols)));
+  for (let i = 0; i < total; i++) {
+    const x = (i % cols) * w + 2, y = Math.floor(i / cols) * h + 2;
+    g.appendChild(el('rect', { x, y, width: w - 4, height: h - 4, rx: 3, fill: 'none', stroke: 'var(--border-strong)' }));
+    g.appendChild(el('rect', { x, y, width: (w - 4) * (i < full ? 1 : part), height: h - 4, rx: 3, fill: 'var(--ca)' }));
+  }
+  g.appendChild(el('text', { x: 4, y: 166, class: 'ts' }, `${r.n.toFixed(3)} mol of ${s.name}`));
+  $('chain1').innerHTML = `${m.toFixed(1)} g ÷ ${s.M} g per mole = <b>${r.n.toFixed(3)} mol</b>. Then × N<sub>A</sub> = <b>${pow(sci(r.particles))}</b> ${s.unit}.`;
+  $('c1').innerHTML = [
+    ['Molar mass', s.M + ' g/mol'], ['Moles', r.n.toFixed(3)], [s.unit[0].toUpperCase() + s.unit.slice(1), pow(sci(r.particles))],
+    ['Atoms in all', pow(sci(r.atoms))], ['Gas volume at STP', r.litres === null ? 'not a gas' : r.litres.toFixed(2) + ' L'],
+  ].map(card).join('');
+}
+function draw2() {
+  const id = $('elem').value, e = ELEMENTS[id], p = +$('light').value, r = average(id, p);
+  $('lightv').textContent = p.toFixed(1) + ' %';
+  const g = $('s2'); g.innerHTML = '';
+  for (let i = 0; i < 100; i++) {
+    const x = (i % 20) * 35 + 17, y = Math.floor(i / 20) * 35 + 17;
+    g.appendChild(el('circle', { cx: x, cy: y, r: 13, fill: i < r.lightAtoms ? 'var(--ca)' : 'var(--cb)' }));
+  }
+  g.appendChild(el('text', { x: 4, y: 200, class: 'ts' }, `blue: ${e.light}    orange: ${e.heavy}`));
+  $('chain2').innerHTML = `${(p / 100).toFixed(3)} × ${e.ml} + ${(1 - p / 100).toFixed(3)} × ${e.mh} = <b>${r.avg.toFixed(2)} u</b>`;
+  $('c2').innerHTML = [
+    [`${e.light} mass`, e.ml + ' u'], [`${e.heavy} mass`, e.mh + ' u'], ['Average atomic mass', r.avg.toFixed(2) + ' u'], ['Plain mean, not weighted', ((e.ml + e.mh) / 2).toFixed(2) + ' u'],
+  ].map(card).join('');
+}
+$('sub').onchange = draw1;
+$('mass').oninput = draw1;
+$('elem').onchange = () => { $('light').value = ELEMENTS[$('elem').value].natural; draw2(); };
+$('light').oninput = draw2;
+$('natural').onclick = () => { $('light').value = ELEMENTS[$('elem').value].natural; draw2(); };
+
+$('checks').innerHTML = [
+  'A test in the repository (tests/mole-counter.test.js) recomputes moles, particles, atoms and gas volume for many masses by a second route (counting in grams per particle).',
+  'The average atomic mass is checked against adding up 1000 separate atoms one by one.',
+  'Hand case: 18 g of water is 1 mol, 6.02 × 10^23 molecules and 1.81 × 10^24 atoms.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A cell made from two half reactions</title>
+  <meta name="description" content="Join two half cells and watch electrons in the wire and ions in the salt bridge; compare electrode potentials.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:160px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/07-redox/">Unit 7: Redox Reactions</a></div>
+  <h1>A cell made from two half reactions</h1>
+  <p class="lede">Keep oxidation and reduction in two beakers, and the electrons have to travel through the wire.</p>
+
+  <h2>1. Join two half cells</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Left metal <select id="ml"><option value="Mg">magnesium</option><option value="Zn" selected>zinc</option><option value="Fe">iron</option><option value="Ni">nickel</option><option value="Cu">copper</option><option value="Ag">silver</option></select></label>
+      <label>Right metal <select id="mr"><option value="Mg">magnesium</option><option value="Zn">zinc</option><option value="Fe">iron</option><option value="Ni">nickel</option><option value="Cu" selected>copper</option><option value="Ag">silver</option></select></label>
+      <label><input type="checkbox" id="bridge" checked> salt bridge</label>
+      <label>Time <input type="range" id="tm" min="0" max="10" step="0.5" value="0"> <b id="tmv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 260" role="img" aria-label="Two beakers joined by a wire and a salt bridge"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">Standard solutions at 298 K are assumed for the voltage. The time and the change in rods are only illustrative.</p>
+  </div>
+
+  <h2>2. Will the reaction go?</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Takes electrons <select id="ox"><option value="F2">F₂</option><option value="Cl2">Cl₂</option><option value="Br2">Br₂</option><option value="Ag">Ag⁺</option><option value="Fe3">Fe³⁺</option><option value="I2">I₂</option><option value="Cu" selected>Cu²⁺</option><option value="Zn">Zn²⁺</option></select></label>
+      <label>Gives electrons <select id="red"><option value="Cl2">Cl⁻</option><option value="Br2">Br⁻</option><option value="Ag">Ag</option><option value="Fe3">Fe²⁺</option><option value="I2">I⁻</option><option value="Cu">Cu</option><option value="Zn" selected>Zn</option><option value="Mg">Mg</option></select></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 270" role="img" aria-label="Standard electrode potentials on a number line"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">Potentials are taken from common data tables. Subtracting them is a little beyond the chapter text.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: standard conditions, no internal resistance, and no side reactions.</p>
+</div>
+
+<script>
+/*MODEL*/
+const E = { F2: 2.87, Cl2: 1.36, Br2: 1.09, Ag: 0.80, Fe3: 0.77, I2: 0.54, Cu: 0.34, Ni: -0.25, Fe: -0.44, Zn: -0.76, Mg: -2.36 };
+const Z = { Mg: 2, Zn: 2, Fe: 2, Ni: 2, Cu: 2, Ag: 1 };
+const M = { Mg: 24.3, Zn: 65.4, Fe: 55.8, Ni: 58.7, Cu: 63.5, Ag: 107.9 };
+const NAME = { Mg: 'magnesium', Zn: 'zinc', Fe: 'iron', Ni: 'nickel', Cu: 'copper', Ag: 'silver' };
+// the cell: the lower potential is the anode (negative); electrons go from it to the other
+function cell(left, right, bridge, t) {
+  if (left === right) return { anode: null, emf: 0, flow: false, nE: 0, lost: 0, gained: 0 };
+  const anode = E[left] < E[right] ? left : right, cathode = anode === left ? right : left;
+  const emf = E[cathode] - E[anode];
+  const nE = bridge ? 0.002 * t : 0;                 // moles of electrons passed (illustrative)
+  return { anode, cathode, emf, flow: !!bridge, nE, lost: nE / Z[anode] * M[anode], gained: nE / Z[cathode] * M[cathode] };
+}
+// does the oxidised form of couple ox take electrons from the reduced form of couple red?
+function goes(ox, red) { const emf = E[ox] - E[red]; return { emf, yes: ox !== red && emf > 1e-9 }; }
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const txt = (s, x, y, t, anchor, size, fill) => s.appendChild(el('text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-secondary)'}` }, t));
+const sup = m => (Z[m] === 1 ? m + '⁺' : m + '²⁺');
+const SOL = { Mg: '#d8e6ee', Zn: '#d8e6ee', Fe: '#9cc58b', Ni: '#63b58a', Cu: '#4a97d8', Ag: '#d8e6ee' };
+const COLOUR = { Mg: '#b9c0c6', Zn: '#98a4ad', Fe: '#6d6a66', Ni: '#a9a58f', Cu: '#b4633a', Ag: '#cfd3d6' };
+function draw1() {
+  const l = $('ml').value, r = $('mr').value, br = $('bridge').checked, t = +$('tm').value, c = cell(l, r, br, t), s = $('s1');
+  $('tmv').textContent = t.toFixed(1);
+  s.innerHTML = '';
+  const beaker = (x, m) => {
+    s.appendChild(el('rect', { x, y: 130, width: 130, height: 100, fill: SOL[m], 'fill-opacity': SOL[m] === '#d8e6ee' ? 0.7 : 0.35 }));
+    s.appendChild(el('path', { d: `M${x} 110 V230 H${x + 130} V110`, fill: 'none', stroke: 'var(--border-strong)', 'stroke-width': 3 }));
+    const change = c.anode === m ? -c.nE * 500 : c.cathode === m ? c.nE * 500 : 0;   // drawn width
+    const w = Math.max(8, 22 + change);
+    s.appendChild(el('rect', { x: x + 65 - w / 2, y: 80, width: w, height: 130, fill: COLOUR[m], stroke: 'var(--border-strong)' }));
+    txt(s, x + 65, 248, NAME[m] + ' in ' + sup(m), 'middle', 13, 'var(--text-primary)');
+  };
+  beaker(30, l); beaker(240, r);
+  s.appendChild(el('path', { d: 'M95 80 V34 H305 V80', fill: 'none', stroke: 'var(--text-secondary)', 'stroke-width': 2 }));
+  if (br) { s.appendChild(el('path', { d: 'M135 165 V100 H265 V165', fill: 'none', stroke: '#c9a24a', 'stroke-width': 14, 'stroke-opacity': 0.8 })); txt(s, 200, 90, 'salt bridge', 'middle', 12); }
+  else txt(s, 200, 110, 'no bridge', 'middle', 13);
+  if (c.anode && br) {
+    const right = c.anode === l;
+    s.appendChild(el('path', { d: right ? 'M140 22 H260 M250 14 L262 22 L250 30' : 'M260 22 H140 M150 14 L138 22 L150 30', fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3 }));
+    txt(s, 200, 14, 'e⁻', 'middle', 15, 'var(--text-primary)');
+    txt(s, right ? 185 : 215, 130, '− ions', 'middle', 12);
+    txt(s, right ? 215 : 185, 160, '+ ions', 'middle', 12);
+    s.appendChild(el('path', { d: right ? 'M175 146 H225 M217 140 L227 146 L217 152' : 'M225 146 H175 M183 140 L173 146 L183 152', fill: 'none', stroke: 'var(--text-secondary)', 'stroke-width': 2 }));
+    s.appendChild(el('path', { d: right ? 'M225 118 H175 M183 112 L173 118 L183 124' : 'M175 118 H225 M217 112 L227 118 L217 124', fill: 'none', stroke: 'var(--text-secondary)', 'stroke-width': 2 }));
+  }
+  if (c.anode) { txt(s, 70, 70, c.anode === l ? '− anode' : '+ cathode', 'middle', 12, 'var(--text-primary)'); txt(s, 330, 70, c.anode === r ? '− anode' : '+ cathode', 'middle', 12, 'var(--text-primary)'); }
+  $('c1').innerHTML = [['Standard voltage (emf)', c.emf.toFixed(2) + ' V'], ['Electrons passed', (c.nE * 1000).toFixed(1) + ' mmol'], ['Anode lost', c.lost.toFixed(2) + ' g'], ['Cathode gained', c.gained.toFixed(2) + ' g']].map(card).join('');
+  $('why1').textContent = !c.anode ? 'Two identical half cells give no voltage here.'
+    : !br ? 'Without the bridge charge builds up at once, so no lasting current flows.'
+    : NAME[c.anode][0].toUpperCase() + NAME[c.anode].slice(1) + ' gives electrons (oxidation). ' + sup(c.cathode) + ' takes them (reduction).';
+}
+const OXN = { F2: 'F₂', Cl2: 'Cl₂', Br2: 'Br₂', Ag: 'Ag⁺', Fe3: 'Fe³⁺', I2: 'I₂', Cu: 'Cu²⁺', Zn: 'Zn²⁺' };
+const REDN = { Cl2: 'Cl⁻', Br2: 'Br⁻', Ag: 'Ag', Fe3: 'Fe²⁺', I2: 'I⁻', Cu: 'Cu', Zn: 'Zn', Mg: 'Mg' };
+function draw2() {
+  const o = $('ox').value, d = $('red').value, r = goes(o, d), s = $('s2');
+  s.innerHTML = '';
+  const Y = v => 20 + (3 - v) / 5.5 * 235;
+  s.appendChild(el('line', { x1: 200, y1: 12, x2: 200, y2: 262, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  for (const v of [-2, -1, 0, 1, 2, 3]) { s.appendChild(el('line', { x1: 196, y1: Y(v), x2: 204, y2: Y(v), stroke: 'var(--border-strong)' })); txt(s, 214, Y(v) + 4, (v > 0 ? '+' : '') + v + ' V', 'start', 11); }
+  const mark = (key, label, x, anchor, fill) => {
+    s.appendChild(el('circle', { cx: 200, cy: Y(E[key]), r: 7, fill }));
+    txt(s, x, Y(E[key]) + 5, label + ' ' + (E[key] > 0 ? '+' : '') + E[key].toFixed(2), anchor, 14, 'var(--text-primary)');
+  };
+  mark(o, 'takes: ' + OXN[o], 186, 'end', 'var(--accent)');
+  mark(d, 'gives: ' + REDN[d], 250, 'start', '#9a4f1c');
+  $('c2').innerHTML = [['Difference', (r.emf > 0 ? '+' : '') + r.emf.toFixed(2) + ' V'], ['Goes on its own?', r.yes ? 'yes' : 'no']].map(card).join('');
+  $('why2').textContent = o === d ? 'This is one couple with itself: nothing changes.'
+    : r.yes ? OXN[o] + ' has the higher potential, so it takes electrons from ' + REDN[d] + '.'
+    : OXN[o] + ' cannot take electrons from ' + REDN[d] + ' under standard conditions.';
+}
+['ml', 'mr'].forEach(id => { $(id).onchange = draw1; $(id).oninput = draw1; });
+$('bridge').onchange = () => { $('tm').value = 0; draw1(); };   // a new run: nothing is seen to be undone
+$('tm').oninput = draw1;
+['ox', 'red'].forEach(id => { $(id).onchange = draw2; $(id).oninput = draw2; });
+$('checks').innerHTML = [
+  'A test in the repository (tests/daniell-cell.test.js) passes electrons through the cell in small packets and compares the metal lost and gained.',
+  'It checks that electrons always leave the metal with the lower potential, whichever side it is on.',
+  'It checks the voltages of well-known cells against hand-worked values.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

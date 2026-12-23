@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hess's law on an enthalpy ladder</title>
+  <meta name="description" content="Turn, multiply and add combustion equations to find the enthalpy of hydrogenating ethene.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:34px}
+.eqn{font-size:14px;color:var(--text-primary);margin:12px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/05-thermodynamics/">Unit 5: Thermodynamics</a></div>
+  <h1>Hess's law on an enthalpy ladder</h1>
+  <p class="lede">Goal: the enthalpy of <b>C₂H₄ + H₂ → C₂H₆</b>, using only burning data. Set how many times each equation is used. A minus sign turns it round.</p>
+
+  <h2>1. Build the equation</h2>
+  <div class="panel" id="s1">
+    <p class="eqn">(1) C₂H₄ + 3O₂ → 2CO₂ + 2H₂O &nbsp; −1411 kJ</p>
+    <div class="ctl"><label>Use (1) <input type="range" id="m1" min="-2" max="2" step="1" value="0"> <b id="v1"></b></label></div>
+    <p class="eqn">(2) H₂ + ½O₂ → H₂O &nbsp; −286 kJ</p>
+    <div class="ctl"><label>Use (2) <input type="range" id="m2" min="-2" max="2" step="1" value="0"> <b id="v2"></b></label></div>
+    <p class="eqn">(3) C₂H₆ + 3½O₂ → 2CO₂ + 3H₂O &nbsp; −1560 kJ</p>
+    <div class="ctl"><label>Use (3) <input type="range" id="m3" min="-2" max="2" step="1" value="0"> <b id="v3"></b></label></div>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">Water is liquid. Values are rounded.</p>
+  </div>
+
+  <h2>2. Two routes, one answer</h2>
+  <div class="panel">
+    <div class="ctl"><label>Steps shown <input type="range" id="stage" min="0" max="3" step="1" value="0"> <b id="stv"></b></label></div>
+    <svg id="s2" class="pic" viewBox="0 0 400 300" role="img" aria-label="Enthalpy levels of the reactants, the product and the burnt gases"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">Level heights are not to scale.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: one worked target. The same method works for any set of equations.</p>
+</div>
+
+<script>
+/*MODEL*/
+const EQS = [
+  { h: -1411, n: { C2H4: -1, O2: -3, CO2: 2, H2O: 2 } },
+  { h: -286, n: { H2: -1, O2: -0.5, H2O: 1 } },
+  { h: -1560, n: { C2H6: -1, O2: -3.5, CO2: 2, H2O: 3 } },
+];
+const TARGET = { C2H4: -1, H2: -1, C2H6: 1 };
+function combine(mult) {
+  const net = {};
+  let h = 0;
+  EQS.forEach((e, i) => { h += mult[i] * e.h; for (const k in e.n) net[k] = (net[k] || 0) + mult[i] * e.n[k]; });
+  for (const k in net) if (Math.abs(net[k]) < 1e-9) delete net[k];
+  const keys = new Set([...Object.keys(net), ...Object.keys(TARGET)]);
+  const done = [...keys].every(k => Math.abs((net[k] || 0) - (TARGET[k] || 0)) < 1e-9);
+  return { net, h, done };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const NAME = { C2H4: 'C₂H₄', H2: 'H₂', C2H6: 'C₂H₆', O2: 'O₂', CO2: 'CO₂', H2O: 'H₂O' };
+const num = x => (x === 1 ? '' : x === 0.5 ? '½' : x % 1 ? Math.floor(x) + '½' : String(x));
+const side = (net, sign) => Object.keys(NAME).filter(k => sign * (net[k] || 0) > 0).map(k => num(Math.abs(net[k])) + NAME[k]).join(' + ') || 'nothing';
+const kJ = h => (h > 0 ? '+' : h < 0 ? '−' : '') + Math.abs(h) + ' kJ';
+function draw1() {
+  const mult = [1, 2, 3].map(i => +$('m' + i).value), r = combine(mult);
+  mult.forEach((x, i) => { $('v' + (i + 1)).textContent = (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x); });
+  $('c1').innerHTML = [['Left side', side(r.net, -1)], ['Right side', side(r.net, 1)], ['Total ΔH', kJ(r.h)]].map(card).join('');
+  $('why1').textContent = r.done ? `Done: C₂H₄ + H₂ → C₂H₆, ΔH = ${kJ(r.h)}.` : 'Not yet. You want C₂H₄ and H₂ on the left and only C₂H₆ on the right.';
+}
+function draw2() {
+  const k = +$('stage').value, s = $('s2');
+  $('stv').textContent = k;
+  s.innerHTML = '';
+  const txt = (x, y, t, anchor, size, fill) => s.appendChild(el('text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-primary)'}` }, t));
+  const level = (x1, x2, y, t) => { s.appendChild(el('line', { x1, x2, y1: y, y2: y, stroke: 'var(--text-primary)', 'stroke-width': 3 })); txt((x1 + x2) / 2, y - 8, t); };
+  const arrow = (x, y1, y2, c) => {
+    const d = y2 > y1 ? 1 : -1;
+    s.appendChild(el('line', { x1: x, x2: x, y1, y2: y2 - 9 * d, stroke: c, 'stroke-width': 3 }));
+    s.appendChild(el('polygon', { points: `${x},${y2} ${x - 6},${y2 - 10 * d} ${x + 6},${y2 - 10 * d}`, fill: c }));
+  };
+  level(20, 180, 45, 'C₂H₄ + H₂ + 3½O₂');
+  level(220, 380, 105, 'C₂H₆ + 3½O₂');
+  level(20, 380, 270, '2CO₂ + 3H₂O');
+  if (k >= 1) { arrow(70, 49, 243, '#3f7fd1'); txt(78, 170, 'burn: −1697', 'start', 14, '#3f7fd1'); }
+  if (k >= 2) { arrow(330, 245, 109, '#c0392b'); txt(322, 185, 'undo: +1560', 'end', 14, '#c0392b'); }
+  if (k >= 3) {
+    s.appendChild(el('line', { x1: 184, y1: 45, x2: 232, y2: 92, stroke: '#2e8b57', 'stroke-width': 3 }));
+    s.appendChild(el('polygon', { points: '240,101 225,93 234,84', fill: '#2e8b57' }));
+    txt(246, 60, 'direct: −137', 'start', 14, '#2e8b57');
+  }
+  $('c2').innerHTML = [['Route by burning', k >= 2 ? '−1697 + 1560 = −137 kJ' : '–'], ['Direct route', k >= 3 ? '−137 kJ' : '–']].map(card).join('');
+  $('why2').textContent = ['Start: the reactants sit at the top, the product below them.', 'Burning both reactants gives out 1411 + 286 = 1697 kJ.', 'Turning the burning of ethane round takes in 1560 kJ.', 'Both routes start and end at the same places, so they give the same change.'][k];
+}
+['m1', 'm2', 'm3'].forEach(id => { $(id).oninput = draw1; });
+$('stage').oninput = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/hess-cycle.test.js) tries all 125 choices of the three multipliers: only (+1, +1, −1) gives the target.',
+  'It recounts carbon, hydrogen and oxygen atoms on both sides of every choice.',
+  'It checks the answer against formation enthalpies, which the page does not use.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

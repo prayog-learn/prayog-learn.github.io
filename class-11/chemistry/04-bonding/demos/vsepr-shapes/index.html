@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Electron pairs and molecular shapes</title>
+  <meta name="description" content="Set the bonded atoms and lone pairs around a central atom, turn the shape, and see its name, angles and hybridisation.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:180px;max-width:46vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/04-bonding/">Unit 4: Chemical Bonding</a></div>
+  <h1>Electron pairs and molecular shapes</h1>
+  <p class="lede">Electron pairs stay as far apart as they can. The shape is what the atoms alone make.</p>
+
+  <h2>1. Build a shape and turn it</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Bonded atoms <input type="range" id="bonds" min="2" max="6" step="1" value="4"> <b id="bv"></b></label>
+      <label>Lone pairs <input type="range" id="lone" min="0" max="3" step="1" value="0"> <b id="lv"></b></label>
+      <label>Turn <input type="range" id="turn" min="0" max="360" step="5" value="25"> <b id="tv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 420 300" role="img" aria-label="The shape made by the atoms and lone pairs"></svg>
+    <div class="sum" id="why1"></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Teal lobes are lone pairs. The drawing keeps the ideal shape. Real angles shrink a little when there are lone pairs.</p>
+  </div>
+
+  <h2>2. From a formula to a shape</h2>
+  <div class="panel">
+    <div class="ctl"><label>Molecule or ion <select id="mol"></select></label></div>
+    <svg id="s2" class="pic" viewBox="0 0 420 130" role="img" aria-label="Electrons of the central atom sorted into bonds and lone pairs"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">Each double bond counts as one group. The hybridisation shown is the usual textbook picture.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: one central atom, and the common cases taught in Class 11.</p>
+</div>
+
+<script>
+/*MODEL*/
+const S = Math.sqrt;
+const ring = (y, r, n, start) => Array.from({ length: n }, (_, i) => { const a = (start + i * 360 / n) * Math.PI / 180; return [r * Math.cos(a), y, r * Math.sin(a)]; });
+// sites for each number of groups, listed so that lone pairs take the first ones
+const SITES = {
+  2: [[1, 0, 0], [-1, 0, 0]],
+  3: [[0, 1, 0], [S(3) / 2, -0.5, 0], [-S(3) / 2, -0.5, 0]],
+  4: [[0, 1, 0], ...ring(-1 / 3, S(8) / 3, 3, 90)],
+  5: [...ring(0, 1, 3, 180), [0, 1, 0], [0, -1, 0]],
+  6: [[0, 1, 0], [0, -1, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]],
+};
+const SHAPES = {
+  '2,0': ['Linear', '180°', 'BeCl₂, CO₂'],
+  '3,0': ['Trigonal planar', '120°', 'BF₃'],
+  '2,1': ['Bent', 'a little under 120°', 'SO₂'],
+  '4,0': ['Tetrahedral', '109.5°', 'CH₄, NH₄⁺'],
+  '3,1': ['Trigonal pyramidal', 'about 107°', 'NH₃'],
+  '2,2': ['Bent', 'about 104.5°', 'H₂O'],
+  '5,0': ['Trigonal bipyramidal', '90°, 120°, 180°', 'PCl₅'],
+  '4,1': ['See-saw', 'near 90° and 120°', 'SF₄'],
+  '3,2': ['T-shaped', 'near 90°', 'ClF₃'],
+  '2,3': ['Linear', '180°', 'XeF₂, ICl₂⁻'],
+  '6,0': ['Octahedral', '90°, 180°', 'SF₆'],
+  '5,1': ['Square pyramidal', 'near 90°', 'BrF₅'],
+  '4,2': ['Square planar', '90°, 180°', 'XeF₄'],
+};
+const HYB = { 2: 'sp', 3: 'sp²', 4: 'sp³', 5: 'sp³d', 6: 'sp³d²' };
+const ARR = { 2: 'linear', 3: 'trigonal planar', 4: 'tetrahedral', 5: 'trigonal bipyramidal', 6: 'octahedral' };
+// lone pairs allowed with this many atoms: the nearest choice that exists
+function fixLone(bonds, lone) { let l = Math.min(lone, 6 - bonds); while (l > 0 && !SHAPES[bonds + ',' + l]) l--; return l; }
+function build(bonds, lone) {
+  const n = bonds + lone, sites = SITES[n];
+  const [name, angle, example] = SHAPES[bonds + ',' + lone];
+  return { n, name, angle, example, hybrid: HYB[n], arrangement: ARR[n], lonePairs: sites.slice(0, lone), atoms: sites.slice(lone) };
+}
+// central atom: valence electrons, charge, electrons it shares, atoms attached
+const MOLS = {
+  'BeCl₂': { centre: 'Be', valence: 2, charge: 0, atoms: 2, used: 2 },
+  'BF₃': { centre: 'B', valence: 3, charge: 0, atoms: 3, used: 3 },
+  'SO₂': { centre: 'S', valence: 6, charge: 0, atoms: 2, used: 4 },
+  'CH₄': { centre: 'C', valence: 4, charge: 0, atoms: 4, used: 4 },
+  'NH₃': { centre: 'N', valence: 5, charge: 0, atoms: 3, used: 3 },
+  'H₂O': { centre: 'O', valence: 6, charge: 0, atoms: 2, used: 2 },
+  'NH₄⁺': { centre: 'N', valence: 5, charge: 1, atoms: 4, used: 4 },
+  'PCl₅': { centre: 'P', valence: 5, charge: 0, atoms: 5, used: 5 },
+  'SF₄': { centre: 'S', valence: 6, charge: 0, atoms: 4, used: 4 },
+  'ClF₃': { centre: 'Cl', valence: 7, charge: 0, atoms: 3, used: 3 },
+  'XeF₂': { centre: 'Xe', valence: 8, charge: 0, atoms: 2, used: 2 },
+  'SF₆': { centre: 'S', valence: 6, charge: 0, atoms: 6, used: 6 },
+  'BrF₅': { centre: 'Br', valence: 7, charge: 0, atoms: 5, used: 5 },
+  'XeF₄': { centre: 'Xe', valence: 8, charge: 0, atoms: 4, used: 4 },
+  'ICl₄⁻': { centre: 'I', valence: 7, charge: -1, atoms: 4, used: 4 },
+};
+function analyse(key) {
+  const m = MOLS[key], left = m.valence - m.charge - m.used, lone = left / 2;
+  return { ...m, left, lone, shape: build(m.atoms, lone) };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const TILT = 20 * Math.PI / 180;
+function project(v, turn) {
+  const a = turn * Math.PI / 180, x = v[0] * Math.cos(a) + v[2] * Math.sin(a), z = -v[0] * Math.sin(a) + v[2] * Math.cos(a);
+  return { x, y: v[1] * Math.cos(TILT) - z * Math.sin(TILT), depth: v[1] * Math.sin(TILT) + z * Math.cos(TILT) };
+}
+function draw1() {
+  const bonds = +$('bonds').value;
+  const lone = fixLone(bonds, +$('lone').value);
+  if (lone !== +$('lone').value) $('lone').value = lone;
+  const turn = +$('turn').value, b = build(bonds, lone), s = $('s1');
+  $('bv').textContent = bonds; $('lv').textContent = lone; $('tv').textContent = turn + '°';
+  s.innerHTML = '';
+  const cx = 210, cy = 150, R = 105;
+  const items = [
+    ...b.atoms.map(v => ({ v, atom: true, p: project(v, turn) })),
+    ...b.lonePairs.map(v => ({ v, atom: false, p: project(v, turn) })),
+    { centre: true, p: { depth: 0 } },
+  ].sort((a, c) => a.p.depth - c.p.depth);
+  for (const it of items) {
+    if (it.centre) {
+      s.appendChild(el('circle', { cx, cy, r: 19, fill: '#5f6b7a' }));
+      s.appendChild(el('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', style: 'font-size:18px;fill:#fff' }, 'A'));
+      continue;
+    }
+    const x = cx + it.p.x * R, y = cy - it.p.y * R;
+    if (it.atom) {
+      const r = 15 + 3 * it.p.depth;
+      // start at the edge of the centre circle so a front bond does not cross out the letter A
+      const d = Math.hypot(x - cx, y - cy), f = d > 19 ? 19 / d : 0;
+      if (d > 19) s.appendChild(el('line', { x1: cx + (x - cx) * f, y1: cy + (y - cy) * f, x2: x, y2: y, stroke: 'var(--text-secondary)', 'stroke-width': 3 + 2 * it.p.depth, 'stroke-linecap': 'round' }));
+      s.appendChild(el('circle', { cx: x, cy: y, r, fill: '#3f7fd1' }));
+      s.appendChild(el('text', { x, y: y + 5, 'text-anchor': 'middle', style: 'font-size:15px;fill:#fff' }, 'B'));
+    } else {
+      const ex = cx + it.p.x * R * 0.5, ey = cy - it.p.y * R * 0.5, len = Math.max(14, 34 * Math.hypot(it.p.x, it.p.y));
+      const deg = Math.atan2(-it.p.y, it.p.x) * 180 / Math.PI;
+      s.appendChild(el('ellipse', { cx: ex, cy: ey, rx: len, ry: 16, transform: `rotate(${deg} ${ex} ${ey})`, fill: '#2f9d80', 'fill-opacity': 0.5, stroke: '#1f6f5c' }));
+      s.appendChild(el('circle', { cx: ex - 5, cy: ey, r: 3, fill: 'var(--text-primary)' }));
+      s.appendChild(el('circle', { cx: ex + 5, cy: ey, r: 3, fill: 'var(--text-primary)' }));
+    }
+  }
+  $('why1').textContent = lone === 0
+    ? `${b.n} groups spread into a ${b.arrangement} arrangement, so the atoms make the same shape.`
+    : `${b.n} groups give a ${b.arrangement} arrangement. ${lone === 1 ? 'One place holds a lone pair' : lone + ' places hold lone pairs'}, so the atoms make a ${b.name.toLowerCase()} shape.`;
+  $('c1').innerHTML = [['Shape', b.name], ['Bond angle', b.angle], ['Hybridisation', b.hybrid], ['Example', b.example]].map(card).join('');
+}
+function draw2() {
+  const key = $('mol').value, m = analyse(key), s = $('s2');
+  s.innerHTML = '';
+  const total = m.valence - m.charge;
+  const startX = 210 - (total * 26) / 2 + 13;
+  s.appendChild(el('text', { x: 210, y: 22, 'text-anchor': 'middle', style: 'font-size:16px;fill:var(--text-primary)' }, `Electrons of ${m.centre}${m.charge ? ' (after the charge)' : ''}: ${total}`));
+  for (let i = 0; i < total; i++) s.appendChild(el('circle', { cx: startX + i * 26, cy: 55, r: 10, fill: i < m.used ? '#3f7fd1' : '#2f9d80' }));
+  s.appendChild(el('text', { x: 210, y: 92, 'text-anchor': 'middle', style: 'font-size:15px;fill:#3f7fd1' }, `${m.used} shared in bonds`));
+  s.appendChild(el('text', { x: 210, y: 118, 'text-anchor': 'middle', style: 'font-size:15px;fill:#2f9d80' }, `${m.left} left: ${m.lone} lone pair${m.lone === 1 ? '' : 's'}`));
+  $('c2').innerHTML = [['Atoms attached', m.atoms], ['Lone pairs', m.lone], ['Groups', m.shape.n], ['Hybridisation', m.shape.hybrid], ['Shape', m.shape.name]].map(card).join('');
+  $('why2').textContent = `${m.atoms} atoms + ${m.lone} lone pair${m.lone === 1 ? '' : 's'} = ${m.shape.n} groups, so ${m.shape.arrangement}.`;
+}
+$('mol').innerHTML = Object.keys(MOLS).map(k => `<option value="${k}">${k}</option>`).join('');
+$('mol').value = 'NH₃';
+['bonds', 'lone', 'turn'].forEach(id => { $(id).oninput = draw1; });
+$('mol').oninput = draw2; $('mol').onchange = draw2;
+$('checks').innerHTML = [
+  'A test in the repository (tests/vsepr-shapes.test.js) measures the angles between the drawn atoms for every shape and compares them with the textbook angles.',
+  'It checks that square planar and T shapes are flat and that see-saw and pyramidal shapes are not.',
+  'The lone pair count of every listed molecule is counted again from its valence electrons.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

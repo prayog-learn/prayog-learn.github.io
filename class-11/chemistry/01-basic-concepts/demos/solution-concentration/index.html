@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Making and diluting a solution</title>
+  <meta name="description" content="Dissolve a solute and compare molarity, molality, mass per cent and mole fraction. Then dilute a stock solution and see that the moles of solute stay the same.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:200px;max-width:44vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:64px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+:root{--ca:#4a86e8;--cb:#e8963a}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/01-basic-concepts/">Unit 1: Some basic concepts</a></div>
+  <h1>Making and diluting a solution</h1>
+  <p class="lede">How strong is a solution? It depends on what you divide by: the litres of solution, the kilograms of water, or the total moles. Change the amounts and compare.</p>
+
+  <h2>1. Four ways to say how strong</h2>
+  <div class="panel">
+    <div class="ctl"><label>Solute <select id="solute"><option value="nacl">Sodium chloride, NaCl</option><option value="glucose">Glucose</option><option value="naoh">Sodium hydroxide, NaOH</option></select></label></div>
+    <div class="ctl"><label>Solute mass <input type="range" id="grams" min="1" max="60" step="1" value="30"> <b id="gramsv"></b></label></div>
+    <div class="ctl"><label>Solution volume <input type="range" id="vol" min="100" max="1000" step="10" value="500"> <b id="volv"></b></label></div>
+    <div class="ctl"><label>Solution density <input type="range" id="dens" min="1" max="1.2" step="0.01" value="1.04"> <b id="densv"></b></label></div>
+    <div class="sum" id="water1"></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">The density is a measured value in a real laboratory; here you choose it. Mass of water = volume × density − mass of solute.</p>
+  </div>
+
+  <h2>2. Dilution</h2>
+  <div class="panel">
+    <div class="ctl"><label>Stock molarity <input type="range" id="m1" min="1" max="12" step="0.5" value="6"> <b id="m1v"></b></label></div>
+    <div class="ctl"><label>Stock taken <input type="range" id="v1" min="10" max="200" step="5" value="50"> <b id="v1v"></b></label></div>
+    <div class="ctl"><label>Final volume <input type="range" id="v2" min="200" max="1000" step="10" value="300"> <b id="v2v"></b></label></div>
+    <svg id="s2" class="pic" viewBox="0 0 520 230" role="img" aria-label="Two beakers: the stock taken and the diluted solution, with the same number of solute dots"></svg>
+    <div class="sum" id="eq2"></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">Each dot stands for 0.01 mol of solute. Diluting adds water only, so the dots do not change in number; they spread out.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: volumes of stock and water are treated as adding up, which is only nearly true for real liquids. Heat given out on mixing is ignored.</p>
+</div>
+
+<script>
+/*MODEL*/
+const SOLUTES = { nacl: { name: 'sodium chloride', M: 58.5 }, glucose: { name: 'glucose', M: 180 }, naoh: { name: 'sodium hydroxide', M: 40 } };
+const M_WATER = 18;
+function solution(id, grams, volMl, density) {
+  const s = SOLUTES[id], total = volMl * density, water = total - grams, n = grams / s.M, nw = water / M_WATER;
+  return { n, total, water, molarity: n / (volMl / 1000), molality: n / (water / 1000), massPct: (grams / total) * 100, x: n / (n + nw) };
+}
+function dilute(m1, v1, v2) {
+  const vf = Math.max(v1, v2), n = (m1 * v1) / 1000;
+  return { n, m2: n / (vf / 1000), water: vf - v1, vf };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+function draw1() {
+  const id = $('solute').value, g = +$('grams').value, v = +$('vol').value, d = +$('dens').value, r = solution(id, g, v, d);
+  $('gramsv').textContent = g + ' g'; $('volv').textContent = v + ' mL'; $('densv').textContent = d.toFixed(2) + ' g/mL';
+  $('water1').innerHTML = `Solution ${r.total.toFixed(1)} g = ${g} g of ${SOLUTES[id].name} + <b>${r.water.toFixed(1)} g of water</b>. Moles of solute: ${g} ÷ ${SOLUTES[id].M} = <b>${r.n.toFixed(3)} mol</b>.`;
+  $('c1').innerHTML = [
+    ['Molarity (per L of solution)', r.molarity.toFixed(3) + ' M'], ['Molality (per kg of water)', r.molality.toFixed(3) + ' m'],
+    ['Mass per cent', r.massPct.toFixed(2) + ' %'], ['Mole fraction of solute', r.x.toFixed(4)],
+  ].map(card).join('');
+}
+// dots are placed on a fixed scatter so that the picture does not jump when a slider moves
+function dots(g, n, x, w, yTop, yBottom) {
+  for (let i = 0; i < n; i++) {
+    const u = (i * 0.618034 + 0.13) % 1, v = (i * 0.754878 + 0.37) % 1;
+    g.appendChild(el('circle', { cx: x + 8 + u * (w - 16), cy: yTop + 2.5 + v * Math.max(0, yBottom - yTop - 5), r: 2.5, fill: 'var(--cb)' }));
+  }
+}
+function draw2() {
+  const m1 = +$('m1').value, v1 = +$('v1').value, v2 = +$('v2').value, r = dilute(m1, v1, v2);
+  $('m1v').textContent = m1 + ' M'; $('v1v').textContent = v1 + ' mL'; $('v2v').textContent = v2 + ' mL';
+  const s = $('s2'); s.innerHTML = '';
+  const bottom = 200, hOf = ml => (ml / Math.max(600, r.vf)) * 180;
+  [[60, v1, 'stock taken'], [300, r.vf, 'after dilution']].forEach(([x, ml, label]) => {
+    s.appendChild(el('rect', { x, y: bottom - hOf(ml), width: 160, height: hOf(ml), fill: 'var(--ca)', 'fill-opacity': .25 }));
+    s.appendChild(el('path', { d: `M${x} 15V${bottom}H${x + 160}V15`, fill: 'none', stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+    dots(s, Math.round(r.n * 100), x, 160, bottom - hOf(ml), bottom);
+    s.appendChild(el('text', { x: x + 80, y: 222, class: 'ts', 'text-anchor': 'middle' }, `${label}: ${ml} mL`));
+  });
+  $('eq2').innerHTML = `M1 × V1 = M2 × V2: ${m1} × ${v1} = <b>${r.m2.toFixed(3)}</b> × ${r.vf}`;
+  $('c2').innerHTML = [
+    ['Moles of solute', r.n.toFixed(3) + ' mol'], ['New molarity', r.m2.toFixed(3) + ' M'], ['Water added', r.water + ' mL'],
+  ].map(card).join('');
+}
+for (const id of ['solute', 'grams', 'vol', 'dens']) $(id).oninput = draw1;
+$('solute').onchange = draw1;
+for (const id of ['m1', 'v1', 'v2']) $(id).oninput = draw2;
+
+$('checks').innerHTML = [
+  'A test in the repository (tests/solution-concentration.test.js) rebuilds each concentration from the others for hundreds of random solutions.',
+  'Dilution is checked by adding the water in small steps and following the concentration.',
+  'Hand case: 6 M stock, 50 mL made up to 300 mL, gives 1 M with 0.3 mol of solute.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

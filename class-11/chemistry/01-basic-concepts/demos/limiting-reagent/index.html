@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which reactant runs out first?</title>
+  <meta name="description" content="Choose a reaction and the amounts of two reactants, in moles or grams. See which one is the limiting reagent, how much product forms and what is left over.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:200px;max-width:52vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:56px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.eq{font-size:18px;color:var(--text-primary);margin:4px 0 8px}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;height:auto}
+:root{--ca:#4a86e8;--cb:#e8963a;--cp:#3ca370}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/01-basic-concepts/">Unit 1: Some basic concepts</a></div>
+  <h1>Which reactant runs out first?</h1>
+  <p class="lede">A reaction follows its recipe. When one ingredient is used up, the reaction stops, however much of the other is left. That ingredient is the limiting reagent.</p>
+
+  <h2>1. In moles</h2>
+  <div class="panel">
+    <div class="ctl"><label>Reaction <select id="rx"><option value="water">Hydrogen and oxygen</option><option value="ammonia">Nitrogen and hydrogen</option><option value="alcl3">Aluminium and chlorine</option><option value="burn">Methane and oxygen</option></select></label></div>
+    <div class="eq" id="eq1"></div>
+    <div class="ctl"><label><span id="na1">A</span> <input type="range" id="a" min="0" max="12" step="0.5" value="6"> <b id="av"></b></label></div>
+    <div class="ctl"><label><span id="nb1">B</span> <input type="range" id="b" min="0" max="12" step="0.5" value="2"> <b id="bv"></b></label></div>
+    <svg id="s1" class="pic" viewBox="0 0 700 230" role="img" aria-label="Bars for the moles of each substance before and after the reaction"></svg>
+    <div class="sum" id="why1"></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Pale part of a reactant bar: used up. Solid part: left over. The reaction is taken to go to completion.</p>
+  </div>
+
+  <h2>2. In grams</h2>
+  <div class="panel">
+    <div class="ctl"><label>Reaction <select id="rx2"><option value="water">Hydrogen and oxygen</option><option value="ammonia">Nitrogen and hydrogen</option><option value="alcl3">Aluminium and chlorine</option><option value="burn">Methane and oxygen</option></select></label></div>
+    <div class="eq" id="eq2"></div>
+    <div class="ctl"><label><span id="na2">A</span> <input type="range" id="ga" min="1" max="100" step="1" value="10"> <b id="gav"></b></label></div>
+    <div class="ctl"><label><span id="nb2">B</span> <input type="range" id="gb" min="1" max="100" step="1" value="10"> <b id="gbv"></b></label></div>
+    <div class="sum" id="why2"></div>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="mass2"></div>
+    <p class="note">Turn grams into moles first, then divide by the coefficient in the equation. The smallest result is the limiting reagent.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: every reaction here goes to completion, with no side reactions. Molar masses are rounded (H2 2, N2 28, O2 32, Al 27, Cl2 71).</p>
+</div>
+
+<script>
+/*MODEL*/
+// Each reaction: two reactants (coefficient, molar mass) and one or two products.
+const RX = {
+  water:   { eq: '2 H2 + O2 → 2 H2O', r: [['H2', 2, 2], ['O2', 1, 32]], p: [['H2O', 2, 18]] },
+  ammonia: { eq: 'N2 + 3 H2 → 2 NH3', r: [['N2', 1, 28], ['H2', 3, 2]], p: [['NH3', 2, 17]] },
+  alcl3:   { eq: '2 Al + 3 Cl2 → 2 AlCl3', r: [['Al', 2, 27], ['Cl2', 3, 71]], p: [['AlCl3', 2, 133.5]] },
+  burn:    { eq: 'CH4 + 2 O2 → CO2 + 2 H2O', r: [['CH4', 1, 16], ['O2', 2, 32]], p: [['CO2', 1, 44], ['H2O', 2, 18]] },
+};
+// moles of the two reactants -> how many times the equation can run, what is used, left and made
+function react(id, nA, nB) {
+  const x = RX[id], tA = nA / x.r[0][1], tB = nB / x.r[1][1], t = Math.min(tA, tB);
+  const used = [t * x.r[0][1], t * x.r[1][1]], left = [nA - used[0], nB - used[1]];
+  const limiting = Math.abs(tA - tB) < 1e-9 ? null : tA < tB ? 0 : 1;
+  return { tA, tB, t, used, left: left.map(v => (Math.abs(v) < 1e-9 ? 0 : v)), limiting, made: x.p.map(p => t * p[1]) };
+}
+function reactGrams(id, gA, gB) {
+  const x = RX[id], r = react(id, gA / x.r[0][2], gB / x.r[1][2]);
+  return { ...r, nA: gA / x.r[0][2], nB: gB / x.r[1][2], madeG: r.made.map((n, i) => n * x.p[i][2]), leftG: r.left.map((n, i) => n * x.r[i][2]) };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const num = v => +v.toFixed(2);
+const verdict = (x, r) => (r.limiting === null ? (r.t === 0 ? 'Nothing can react.' : 'Both run out together: neither is left over.') : `<b>${x.r[r.limiting][0]}</b> runs out first: it is the limiting reagent.`);
+
+function draw1() {
+  const id = $('rx').value, x = RX[id], nA = +$('a').value, nB = +$('b').value, r = react(id, nA, nB);
+  $('eq1').textContent = x.eq;
+  $('na1').textContent = x.r[0][0]; $('nb1').textContent = x.r[1][0];
+  $('av').textContent = nA + ' mol'; $('bv').textContent = nB + ' mol';
+  const rows = [
+    { name: x.r[0][0], total: nA, left: r.left[0], col: 'var(--ca)' },
+    { name: x.r[1][0], total: nB, left: r.left[1], col: 'var(--cb)' },
+    ...x.p.map((p, i) => ({ name: p[0] + ' made', total: r.made[i], left: r.made[i], col: 'var(--cp)' })),
+  ];
+  const max = Math.max(12, ...rows.map(q => q.total)), k = 500 / max, s = $('s1'); s.innerHTML = '';
+  s.setAttribute('viewBox', `0 0 700 ${rows.length * 56 + 6}`);
+  rows.forEach((q, i) => {
+    const y = i * 56 + 8;
+    s.appendChild(el('text', { x: 4, y: y + 24, style: 'font-size:18px;fill:var(--text-primary)' }, q.name));
+    s.appendChild(el('rect', { x: 120, y, width: q.total * k, height: 36, fill: q.col, 'fill-opacity': .25 }));
+    s.appendChild(el('rect', { x: 120, y, width: q.left * k, height: 36, fill: q.col }));
+    s.appendChild(el('text', { x: 128 + q.total * k, y: y + 24, style: 'font-size:15px;fill:var(--text-primary)' }, i < 2 ? `${num(q.left)} left` : `${num(q.left)} mol`));
+  });
+  $('why1').innerHTML = `${x.r[0][0]}: ${num(nA)} ÷ ${x.r[0][1]} = <b>${num(r.tA)}</b> &nbsp;·&nbsp; ${x.r[1][0]}: ${num(nB)} ÷ ${x.r[1][1]} = <b>${num(r.tB)}</b>. ${verdict(x, r)}`;
+  $('c1').innerHTML = [
+    [`${x.r[0][0]} used`, num(r.used[0]) + ' mol'], [`${x.r[1][0]} used`, num(r.used[1]) + ' mol'],
+    ...x.p.map((p, i) => [`${p[0]} made`, num(r.made[i]) + ' mol']),
+  ].map(card).join('');
+}
+function draw2() {
+  const id = $('rx2').value, x = RX[id], gA = +$('ga').value, gB = +$('gb').value, r = reactGrams(id, gA, gB);
+  $('eq2').textContent = x.eq;
+  $('na2').textContent = x.r[0][0]; $('nb2').textContent = x.r[1][0];
+  $('gav').textContent = gA + ' g'; $('gbv').textContent = gB + ' g';
+  $('why2').innerHTML = `${x.r[0][0]}: ${gA} g ÷ ${x.r[0][2]} = ${num(r.nA)} mol, ÷ ${x.r[0][1]} = <b>${num(r.tA)}</b><br>${x.r[1][0]}: ${gB} g ÷ ${x.r[1][2]} = ${num(r.nB)} mol, ÷ ${x.r[1][1]} = <b>${num(r.tB)}</b><br>${verdict(x, r)}`;
+  $('c2').innerHTML = [
+    ...x.p.map((p, i) => [`${p[0]} made`, num(r.madeG[i]) + ' g']),
+    [`${x.r[0][0]} left`, num(r.leftG[0]) + ' g'], [`${x.r[1][0]} left`, num(r.leftG[1]) + ' g'],
+  ].map(card).join('');
+  const out = r.madeG.reduce((s, v) => s + v, 0) + r.leftG[0] + r.leftG[1];
+  $('mass2').innerHTML = `Mass before: ${num(gA + gB)} g. Products plus leftovers: ${num(out)} g. Mass is conserved.`;
+}
+$('rx').onchange = draw1; $('a').oninput = draw1; $('b').oninput = draw1;
+$('rx2').onchange = draw2; $('ga').oninput = draw2; $('gb').oninput = draw2;
+
+$('checks').innerHTML = [
+  'A test in the repository (tests/limiting-reagent.test.js) runs each reaction one small step at a time until a reactant is gone, for hundreds of random amounts, and compares.',
+  'Atoms of each element and total mass are counted before and after.',
+  'Hand case: 6 mol of hydrogen and 2 mol of oxygen give 4 mol of water, with 2 mol of hydrogen left.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From weighings to percentages</title>
+  <meta name="description" content="Burn a sample and titrate the acid from a Kjeldahl run, and watch the percentages come out.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:160px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);overflow-wrap:anywhere}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/08-organic-basics/">Unit 8: Organic Basics</a></div>
+  <h1>From weighings to percentages</h1>
+  <p class="lede">Nothing here counts atoms directly. Masses and volumes give the percentages.</p>
+
+  <h2>1. Carbon and hydrogen</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Sample <select id="cmp"><option value="glucose" selected>glucose</option><option value="ethanol">ethanol</option><option value="benzoic">benzoic acid</option><option value="hexane">hexane</option></select></label>
+      <label>Mass taken (g) <input type="range" id="ms" min="0.1" max="0.5" step="0.05" value="0.2"> <b id="msv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 200" role="img" aria-label="A burning sample, a water absorbing tube and a carbon dioxide absorbing tube"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">Oxygen is found by difference.</p>
+  </div>
+
+  <h2>2. Nitrogen by Kjeldahl</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>Sample <select id="nc"><option value="urea" selected>urea</option><option value="glycine">glycine</option><option value="ethanamide">ethanamide</option></select></label>
+      <label>Mass taken (g) <input type="range" id="nm" min="0.1" max="0.25" step="0.01" value="0.15"> <b id="nmv"></b></label>
+      <label>NaOH added (mL of 0.2 M) <input type="range" id="na" min="0" max="50" step="0.1" value="0"> <b id="nav"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 230" role="img" aria-label="A flask of left over acid with sodium hydroxide dripping in"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+    <p class="note">The ammonia went into 25 mL of 0.2 M H₂SO₄. The left over acid is titrated with 0.2 M NaOH, using methyl orange.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: complete burning and complete collection are assumed. Atomic masses are H 1, C 12, N 14, O 16.</p>
+</div>
+
+<script>
+/*MODEL*/
+const BURN = { glucose: { c: 6, h: 12, o: 6 }, ethanol: { c: 2, h: 6, o: 1 }, benzoic: { c: 7, h: 6, o: 2 }, hexane: { c: 6, h: 14, o: 0 } };
+function burn(key, m) {
+  const f = BURN[key], mol = m / (12 * f.c + f.h + 16 * f.o);
+  const co2 = mol * f.c * 44, water = (mol * f.h / 2) * 18;
+  const C = (12 / 44) * (co2 / m) * 100, H = (2 / 18) * (water / m) * 100;
+  return { co2, water, C, H, O: 100 - C - H };
+}
+const NITRO = { urea: { M: 60, n: 2 }, glycine: { M: 75, n: 1 }, ethanamide: { M: 59, n: 1 } };
+const ACID_H = 25 * 0.2 * 2; // millimoles of H+
+function kjeldahl(key, m, added) {
+  const f = NITRO[key], nh3 = (m / f.M) * f.n * 1000, end = (ACID_H - nh3) / 0.2;
+  const reading = ((ACID_H - 0.2 * added) * 14) / 1000 / m * 100;
+  const state = added < end - 0.05 ? 'acid' : added <= end + 0.05 ? 'end' : 'past';
+  return { nh3, end, state, reading, trueN: (f.n * 14 / f.M) * 100 };
+}
+/*END MODEL*/
+
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (s, tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; s.appendChild(e); return e; };
+const cards = (id, list) => { $(id).innerHTML = list.map(([k, v]) => '<div class="card"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>').join(''); };
+const line = (s, x1, y1, x2, y2, col, w) => el(s, 'line', { x1, y1, x2, y2, stroke: col || 'var(--text-secondary)', 'stroke-width': w || 2, 'stroke-linecap': 'round' });
+const txt = (s, x, y, t, size, fill, anchor) => el(s, 'text', { x, y, 'text-anchor': anchor || 'middle', style: 'font-size:' + (size || 14) + 'px;fill:' + (fill || 'var(--text-primary)') }, t);
+const BLUE = '#2f7fd0', RED = '#c4543c', GREEN = '#2a9d5c';
+function draw1() {
+  const key = $('cmp').value, m = +$('ms').value, r = burn(key, m), s = $('s1');
+  $('msv').textContent = m.toFixed(2);
+  s.innerHTML = '';
+  el(s, 'rect', { x: 20, y: 80, width: 90, height: 40, rx: 8, fill: '#f3c9a0', stroke: 'var(--text-primary)' });
+  txt(s, 65, 104, 'sample', 13, '#111');
+  txt(s, 65, 145, 'burn in O₂', 12);
+  const tube = (x, label, g, max, col) => {
+    el(s, 'rect', { x, y: 40, width: 60, height: 110, rx: 10, fill: 'none', stroke: 'var(--text-primary)' });
+    const h = 100 * Math.min(1, g / max);
+    el(s, 'rect', { x: x + 4, y: 146 - h, width: 52, height: h, fill: col, opacity: 0.7 });
+    txt(s, x + 30, 170, label, 13); txt(s, x + 30, 188, '+' + g.toFixed(3) + ' g', 13);
+  };
+  line(s, 110, 100, 160, 100, null, 3); line(s, 220, 100, 270, 100, null, 3);
+  tube(160, 'CaCl₂: water', r.water, 0.8, BLUE);
+  tube(270, 'KOH: CO₂', r.co2, 1.6, GREEN);
+  cards('c1', [['Carbon', r.C.toFixed(1) + '%'], ['Hydrogen', r.H.toFixed(1) + '%'], ['Oxygen', Math.max(0, r.O).toFixed(1) + '%']]);
+  $('why1').textContent = 'Take more sample and both tubes gain more, but the percentages stay the same.';
+}
+function draw2() {
+  const key = $('nc').value, m = +$('nm').value, a = +$('na').value, r = kjeldahl(key, m, a), s = $('s2');
+  $('nmv').textContent = m.toFixed(2); $('nav').textContent = a.toFixed(1);
+  s.innerHTML = '';
+  el(s, 'rect', { x: 188, y: 10, width: 24, height: 90, fill: 'none', stroke: 'var(--text-primary)' });
+  const left = 90 * (1 - a / 50);
+  el(s, 'rect', { x: 190, y: 100 - left, width: 20, height: left, fill: BLUE, opacity: 0.35 });
+  txt(s, 225, 30, 'NaOH', 13, null, 'start');
+  el(s, 'path', { d: 'M180 120 L180 150 L130 220 L270 220 L220 150 L220 120', fill: 'none', stroke: 'var(--text-primary)', 'stroke-width': 2 });
+  el(s, 'path', { d: 'M158 181 L131 219 L269 219 L242 181 Z', fill: r.state === 'acid' ? '#d8453a' : r.state === 'end' ? '#ee8a2b' : '#efc52b', opacity: 0.85 });
+  cards('c2', [['Colour', r.state === 'acid' ? 'red: acid left' : r.state === 'end' ? 'orange: end point' : 'yellow: too far'], ['%N if you stop here', r.reading.toFixed(1) + '%']]);
+  $('why2').textContent = r.state === 'end' ? 'Stop here. This reading is the nitrogen percentage of the sample.' : r.state === 'acid' ? 'Stopping early makes the left over acid look small, so nitrogen reads too high.' : 'Past the end point the left over acid looks large, so nitrogen reads too low.';
+}
+$('cmp').onchange = draw1; $('ms').oninput = draw1; $('nc').onchange = draw2; $('nm').oninput = draw2; $('na').oninput = draw2;
+$('checks').innerHTML = ["A test in the repository (tests/organic-estimation.test.js) gets each percentage a second way, from the formula alone."].map((t) => '<li>' + t + '</li>').join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

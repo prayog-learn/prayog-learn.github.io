@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reaching equilibrium from either side</title>
+  <meta name="description" content="Start with reactant, product or both and watch concentrations and rates settle. Compare Q with K to see which way a mixture will move.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:160px;max-width:40vw}
+.ctl b{color:var(--text-primary);font-variant-numeric:tabular-nums;min-width:56px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius)}
+.note{font-size:13px;margin:8px 0 0}
+svg.pic{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Chemistry / <a href="../../../../../class-11/chemistry/06-equilibrium/">Unit 6: Equilibrium</a></div>
+  <h1>Reaching equilibrium from either side</h1>
+  <p class="lede">A reaction runs both ways. Watch it settle, then compare Q with K.</p>
+
+  <h2>1. A ⇌ B over time</h2>
+  <div class="panel">
+    <div class="ctl">
+      <label>K <input type="range" id="k" min="0.25" max="4" step="0.25" value="3"> <b id="kv"></b></label>
+      <label>A at start <input type="range" id="a0" min="0" max="1" step="0.1" value="1"> <b id="a0v"></b></label>
+      <label>B at start <input type="range" id="b0" min="0" max="1" step="0.1" value="0"> <b id="b0v"></b></label>
+      <label>Time <input type="range" id="tm" min="0" max="6" step="0.1" value="0"> <b id="tmv"></b></label>
+    </div>
+    <svg id="s1" class="pic" viewBox="0 0 400 330" role="img" aria-label="Concentrations and rates against time"></svg>
+    <div class="cards" id="c1"></div>
+    <div class="sum" id="why1"></div>
+    <p class="note">The time unit is chosen so that the two rate constants add up to 1.</p>
+  </div>
+
+  <h2>2. Which way will it go?</h2>
+  <div class="panel">
+    <p class="note">A + B ⇌ 2C, concentrations in mol/L.</p>
+    <div class="ctl">
+      <label>[A] <input type="range" id="qa" min="0.1" max="2" step="0.1" value="1"> <b id="qav"></b></label>
+      <label>[B] <input type="range" id="qb" min="0.1" max="2" step="0.1" value="1"> <b id="qbv"></b></label>
+      <label>[C] <input type="range" id="qc" min="0" max="4" step="0.1" value="0.5"> <b id="qcv"></b></label>
+      <label>K <input type="range" id="qk" min="1" max="16" step="1" value="4"> <b id="qkv"></b></label>
+    </div>
+    <svg id="s2" class="pic" viewBox="0 0 400 230" role="img" aria-label="Q compared with K and the mixture before and after"></svg>
+    <div class="cards" id="c2"></div>
+    <div class="sum" id="why2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: simple one-step rate laws, ideal solutions, constant temperature.</p>
+</div>
+
+<script>
+/*MODEL*/
+// A <=> B with kf + kr = 1 and kf / kr = K
+function approach(K, a0, b0, t) {
+  const kf = K / (1 + K), kr = 1 / (1 + K), total = a0 + b0;
+  const aEq = total / (1 + K);
+  const a = aEq + (a0 - aEq) * Math.exp(-t);
+  const b = total - a;
+  return { a, b, aEq, bEq: total - aEq, rf: kf * a, rr: kr * b };
+}
+// A + B <=> 2C: find the extent x with (c + 2x)^2 = K (a - x)(b - x), by halving an interval
+function settle(a, b, c, K) {
+  let lo = -c / 2, hi = Math.min(a, b);
+  const f = x => (c + 2 * x) ** 2 - K * (a - x) * (b - x);
+  for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; }
+  const x = (lo + hi) / 2;
+  return { Q: c * c / (a * b), x, a: a - x, b: b - x, c: c + 2 * x };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const card = ([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const txt = (s, x, y, t, anchor, size, fill) => s.appendChild(el('text', { x, y, 'text-anchor': anchor || 'middle', style: `font-size:${size || 14}px;fill:${fill || 'var(--text-secondary)'}` }, t));
+const f2 = v => v.toFixed(2);
+const CA = '#c0392b', CB = '#3f7fd1', CC = '#2e8b57';
+function line(s, pts, colour, dash) { s.appendChild(el('polyline', { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: colour, 'stroke-width': 3, 'stroke-dasharray': dash || '' })); }
+function axes(s, top, bottom, label) {
+  s.appendChild(el('line', { x1: 40, y1: bottom, x2: 390, y2: bottom, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  s.appendChild(el('line', { x1: 40, y1: top, x2: 40, y2: bottom, stroke: 'var(--border-strong)', 'stroke-width': 2 }));
+  txt(s, 48, top + 4, label, 'start', 13);
+}
+function draw1() {
+  const K = +$('k').value, a0 = +$('a0').value, b0 = +$('b0').value, t = +$('tm').value, s = $('s1');
+  const r = approach(K, a0, b0, t);
+  $('kv').textContent = K; $('a0v').textContent = a0.toFixed(1); $('b0v').textContent = b0.toFixed(1); $('tmv').textContent = t.toFixed(1);
+  s.innerHTML = '';
+  const X = u => 40 + u / 6 * 350;
+  const top = Math.max(a0 + b0, 0.1);
+  axes(s, 10, 150, 'concentration'); axes(s, 180, 300, 'rate');
+  const Y1 = v => 150 - v / top * 120, Y2 = v => 300 - v / Math.max(top * 0.8, 0.1) * 100;
+  const us = []; for (let u = 0; u <= t + 1e-9; u += 0.1) us.push(u);
+  const pts = us.map(u => approach(K, a0, b0, u));
+  line(s, us.map((u, i) => [X(u), Y1(pts[i].a)]), CA); line(s, us.map((u, i) => [X(u), Y1(pts[i].b)]), CB, '7 4');
+  line(s, us.map((u, i) => [X(u), Y2(pts[i].rf)]), CA); line(s, us.map((u, i) => [X(u), Y2(pts[i].rr)]), CB, '7 4');
+  s.appendChild(el('circle', { cx: X(t), cy: Y1(r.a), r: 5, fill: CA })); s.appendChild(el('circle', { cx: X(t), cy: Y1(r.b), r: 5, fill: CB }));
+  s.appendChild(el('circle', { cx: X(t), cy: Y2(r.rf), r: 5, fill: CA })); s.appendChild(el('circle', { cx: X(t), cy: Y2(r.rr), r: 5, fill: CB }));
+  txt(s, 215, 322, 'red solid: A and forward rate;  blue dashed: B and reverse rate', 'middle', 12);
+  txt(s, 390, 168, 'time →', 'end', 13);
+  $('c1').innerHTML = [['[A] now', f2(r.a)], ['[B] now', f2(r.b)], ['Forward rate', f2(r.rf)], ['Reverse rate', f2(r.rr)]].map(card).join('');
+  const gap = Math.abs(r.rf - r.rr);
+  $('why1').textContent = a0 + b0 === 0 ? 'Nothing is in the flask.'
+    : gap < 0.005 ? `The two rates are equal: equilibrium, with [B]/[A] = ${f2(r.bEq / r.aEq)}.`
+    : r.rf > r.rr ? 'The forward rate is larger: B is building up.' : 'The reverse rate is larger: A is building up.';
+}
+function draw2() {
+  const a = +$('qa').value, b = +$('qb').value, c = +$('qc').value, K = +$('qk').value, s = $('s2');
+  const r = settle(a, b, c, K);
+  $('qav').textContent = a.toFixed(1); $('qbv').textContent = b.toFixed(1); $('qcv').textContent = c.toFixed(1); $('qkv').textContent = K;
+  s.innerHTML = '';
+  const X = v => 200 + Math.max(-2.5, Math.min(2.5, Math.log10(Math.max(v, 1e-4)))) * 70;
+  s.appendChild(el('line', { x1: 25, y1: 55, x2: 375, y2: 55, stroke: 'var(--border-strong)', 'stroke-width': 3 }));
+  [0.01, 1, 100].forEach(v => { s.appendChild(el('line', { x1: X(v), y1: 50, x2: X(v), y2: 60, stroke: 'var(--border-strong)' })); txt(s, X(v), 78, String(v), 'middle', 12); });
+  s.appendChild(el('circle', { cx: X(K), cy: 55, r: 9, fill: 'none', stroke: 'var(--text-primary)', 'stroke-width': 3 }));
+  txt(s, X(K), 38, 'K', 'middle', 15, 'var(--text-primary)');
+  s.appendChild(el('circle', { cx: X(r.Q), cy: 55, r: 6, fill: CC }));
+  txt(s, X(r.Q), 18, 'Q', 'middle', 15, CC);
+  const bar = (x, v, colour, name) => { const h = v / 4 * 100; s.appendChild(el('rect', { x, y: 200 - h, width: 22, height: h, fill: colour })); txt(s, x + 11, 216, name, 'middle', 13); };
+  txt(s, 90, 100, 'now', 'middle', 14, 'var(--text-primary)'); txt(s, 290, 100, 'at equilibrium', 'middle', 14, 'var(--text-primary)');
+  bar(50, a, CA, 'A'); bar(80, b, CB, 'B'); bar(110, c, CC, 'C');
+  bar(250, r.a, CA, 'A'); bar(280, r.b, CB, 'B'); bar(310, r.c, CC, 'C');
+  const same = Math.abs(r.x) < 0.005;
+  $('c2').innerHTML = [['Q', f2(r.Q)], ['K', K], ['Net change', same ? 'none' : r.x > 0 ? 'forward' : 'backward'], ['[C] at end', f2(r.c)]].map(card).join('');
+  $('why2').textContent = same ? 'Q equals K: the mixture is at equilibrium.' : r.x > 0 ? 'Q is smaller than K: more C forms.' : 'Q is larger than K: C turns back into A and B.';
+}
+['k', 'a0', 'b0', 'tm'].forEach(id => { $(id).oninput = draw1; });
+['qa', 'qb', 'qc', 'qk'].forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = [
+  'A test in the repository (tests/equilibrium-approach.test.js) follows A ⇌ B in very small time steps and compares with the page’s curve.',
+  'For A + B ⇌ 2C it runs forward and reverse rate laws until they balance, without using the equation the page solves, and compares.',
+  'It checks that Q is below K exactly when the net change is forward.',
+].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>
