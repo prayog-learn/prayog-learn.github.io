@@ -90,7 +90,7 @@
     const line = sec.lines[i]; state = { i, acts: begin(line) };
     cap.textContent = line.caption || line.say;
     dots.querySelectorAll('i').forEach((d, k) => d.className = k < i ? 'done' : k === i ? 'now' : '');
-    audio.src = `guide/${sec.id}-line-${i + 1}.wav`; audio.play().catch(err => err && err.name === 'AbortError' ? null : finish(false,'The sound could not play here. The captions and steps are still below.'));
+    audio.src = `guide/${sec.id}-line-${i + 1}.mp3`; audio.play().catch(err => err && err.name === 'AbortError' ? null : finish(false,'The sound could not play here. The captions and steps are still below.'));
     cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
   }
   // put the demo back as the student found it (the guide's own "start" block)
