@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relative velocity in a plane: rain and a river</title>
+  <meta name="description" content="Why you tilt an umbrella forward when you walk in the rain, and how a boat should be steered to cross a river.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/03-plane/">Chapter 3: Motion in a Plane</a></div>
+  <h1>Relative velocity in a plane: rain and a river</h1>
+  <p class="lede">Velocities are vectors, so the velocity of A as seen from B is v(A) minus v(B) as a vector subtraction. The rain falls straight down, but a walking person sees it coming at a slant. A boat in a river moves with the sum of its own velocity and the river’s.</p>
+  <p class="note beyond"><b>Beyond your textbook, asked in the exam.</b> Your 2026-27 textbook text leaves relative velocity in a plane out, but NEET and JEE Main ask it. The page is our own explanation.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Rain and an umbrella</b><span>Choose the rain speed and your walking speed. See the slant of the rain and the tilt of the umbrella.</span></div>
+    <div class="step"><b>2. Crossing a river</b><span>Choose where to point the boat. See the time, the drift and the best heading.</span></div>
+  </div>
+
+  <h2>1. Rain and an umbrella</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Rain speed (straight down)</span> <input type="range" id="rv" min="5" max="20" step="1" value="10" aria-label="Rain speed (straight down)"><output id="rvout"></output></label>
+      <label><span>Your walking speed</span> <input type="range" id="rw" min="0" max="15" step="1" value="5" aria-label="Your walking speed"><output id="rwout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (10, 5)</button><button type="button" id="pr1b" data-i="1">Standing still</button><button type="button" id="pr1c" data-i="2">Walking as fast as the rain falls</button><button type="button" id="pr1d" data-i="3">Running fast (5 m/s rain)</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 150" role="img" aria-label="Arrows for the rain velocity, the opposite of your velocity, and the rain as you see it"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">The rain as you see it = rain velocity − your velocity, which is the rain’s downward arrow plus an arrow backward as long as your velocity. tan(tilt) = your speed / rain speed.</p>
+  </div>
+
+  <h2>2. Crossing a river</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Boat speed in still water</span> <input type="range" id="cu" min="5" max="20" step="5" value="10" aria-label="Boat speed in still water"><output id="cuout"></output></label>
+      <label><span>River speed</span> <input type="range" id="cw" min="0" max="8" step="1" value="5" aria-label="River speed"><output id="cwout"></output></label>
+      <label><span>Heading upstream of straight across</span> <input type="range" id="ct" min="0" max="80" step="5" value="0" aria-label="Heading upstream of straight across"><output id="ctout"></output></label>
+      <label><span>River width</span> <input type="range" id="cd" min="100" max="500" step="100" value="200" aria-label="River width"><output id="cdout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Straight across (10, 5)</button><button type="button" id="pr2b" data-i="1">Heading for no drift</button><button type="button" id="pr2c" data-i="2">Too far upstream</button><button type="button" id="pr2d" data-i="3">River faster than the boat</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 150" role="img" aria-label="The river, with the path of the boat from one bank to the other"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">Across the river only the boat’s own cross-river part counts, u cosθ. So pointing straight across is the quickest crossing. To land directly opposite, the upstream part u sinθ must equal the river speed.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Rain falls straight down with no wind. The river flows with the same speed everywhere across its width. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const DEG = Math.PI / 180;
+// rain falls straight down at rv; a person walks forward (to the right) at wv. All in m/s.
+const rainRel = (rv, wv) => ({ speed: Math.hypot(rv, wv), tilt: Math.atan2(wv, rv) / DEG });   // tilt of the umbrella from the vertical, forward
+// a boat of speed u in still water, river w downstream; heading th degrees upstream from straight across; width d
+const cross = (u, w, th, d) => { const across = u * Math.cos(th * DEG), along = w - u * Math.sin(th * DEG), t = d / across; return { across, along, t, drift: along * t, ground: Math.hypot(across, along) }; };
+const noDriftAngle = (u, w) => (w <= u ? Math.asin(w / u) / DEG : null);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const ar = (x0, y0, dx, dy, col) => { const x1 = x0 + dx, y1 = y0 + dy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L; return '<line x1="' + x0.toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + x1.toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="' + col + '" stroke-width="3"/><polygon points="' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' ' + (x1 - 8 * ux + 4 * uy).toFixed(1) + ',' + (y1 - 8 * uy - 4 * ux).toFixed(1) + ' ' + (x1 - 8 * ux - 4 * uy).toFixed(1) + ',' + (y1 - 8 * uy + 4 * ux).toFixed(1) + '" fill="' + col + '"/>'; };
+
+const CT1 = ["rv","rw"];
+const PR1 = [[10,5],[10,0],[10,10],[5,15]];
+const FM1 = [v => v + ' m/s', v => v + ' m/s'];
+const calc1 = v => { const m = rainRel(v.rv, v.rw); return { rv: v.rv, wv: v.rw, speed: m.speed, tilt: m.tilt }; };
+const cards1 = (r) => [['Rain as you see it', num(r.speed, 1) + ' m/s'], ['Slant from the vertical', num(r.tilt, 1) + '\u00b0'], ['Tilt the umbrella', 'forward ' + num(r.tilt, 1) + '\u00b0'], ['If you stand still', num(r.rv, 0) + ' m/s, straight down']];
+const narr1 = (r) => r.wv === 0 ? `Standing still, you see the rain fall straight down at <b>${r.rv} m/s</b>. The umbrella is held straight.` : `Walking at <b>${r.wv} m/s</b>, you see the rain at <b>${num(r.speed, 1)} m/s</b>, slanting <b>${num(r.tilt, 1)}\u00b0</b> from the vertical, coming at you from the front. Tilt the umbrella <b>${num(r.tilt, 1)}\u00b0</b> forward, to face the rain as you see it.`;
+const draw1svg = (r) => { const s = 5.5, ox = 160, oy = 20; const dx = -r.wv * s, dy = r.rv * s; const k = Math.min(1, 125 / Math.max(r.rv * s, 1), 150 / Math.max(r.wv * s, 1)); return ar(ox, oy, 0, r.rv * s * k, '#2563eb') + ar(ox, oy, -r.wv * s * k, 0, '#16a34a') + ar(ox, oy, dx * k, dy * k, '#f97316') + `<text class="ts" x="8" y="12">blue: rain; green: minus you; orange: rain you see</text><text class="ts" x="8" y="146">all three arrows are drawn to one scale</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["cu","cw","ct","cd"];
+const PR2 = [[10,5,0,200],[10,5,30,200],[10,5,60,200],[5,8,0,200]];
+const FM2 = [v => v + ' m/s', v => v + ' m/s', v => v + '\u00b0', v => v + ' m'];
+const calc2 = v => { const o = cross(v.cu, v.cw, v.ct, v.cd); return { u: v.cu, w: v.cw, th: v.ct, d: v.cd, ...o, th0: noDriftAngle(v.cu, v.cw), tmin: v.cd / v.cu }; };
+const cards2 = (r) => [['Time to cross', num(r.t, 1) + ' s'], ['Carried downstream', Math.abs(r.drift) < 0.05 ? 'none' : (r.drift > 0 ? num(r.drift, 1) + ' m' : num(-r.drift, 1) + ' m upstream')], ['Speed across', num(r.across, 1) + ' m/s'], ['Speed along the river', num(r.along, 1) + ' m/s'], ['Fastest crossing', num(r.tmin, 1) + ' s (straight across)'], ['Heading for no drift', r.th0 === null ? 'impossible' : num(r.th0, 1) + '\u00b0 upstream']];
+const narr2 = (r) => r.th0 === null && r.th === 0 ? `The river (<b>${r.w} m/s</b>) is faster than the boat (<b>${r.u} m/s</b>). Whichever way it points, the boat is carried downstream: here it crosses in <b>${num(r.t, 1)} s</b> and is swept <b>${num(r.drift, 1)} m</b>.` : `Pointing <b>${r.th}\u00b0</b> upstream, the boat crosses in <b>${num(r.t, 1)} s</b>. Along the river its speed is <b>${num(r.along, 1)} m/s</b>, so it ends up ${Math.abs(r.drift) < 0.05 ? '<b>directly opposite</b> its start' : (r.drift > 0 ? '<b>' + num(r.drift, 1) + ' m downstream</b>' : '<b>' + num(-r.drift, 1) + ' m upstream</b>') + ' of its start'}.`;
+const draw2svg = (r) => { const sc = Math.min(105 / r.d, 140 / Math.max(Math.abs(r.drift), 1)); const x1 = 160 + r.drift * sc, y1 = 135 - r.d * sc; return `<rect x="4" y="${(135 - r.d * sc).toFixed(1)}" width="312" height="${(r.d * sc).toFixed(1)}" fill="#dbeafe"/><line x1="4" y1="135" x2="316" y2="135" stroke="#6b7280"/><line x1="4" y1="${y1.toFixed(1)}" x2="316" y2="${y1.toFixed(1)}" stroke="#6b7280"/><line x1="160" y1="135" x2="160" y2="${y1.toFixed(1)}" stroke="#9ca3af" stroke-dasharray="3 3"/>` + ar(160, 135, x1 - 160, y1 - 135, '#f97316') + `<text class="ts" x="8" y="12">the path across a river ${r.d} m wide, to scale; the river flows to the right</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["Rain: the best tilt was found by trying every umbrella angle from −89° to 89° in 0.1° steps and keeping the one that shows the most area to the rain as you see it (tests/relative-plane.test.js). It agrees with the model for 200 random pairs of speeds.","River: the boat was moved forward in steps of 1 ms with its velocity vector; the time, the drift, the heading with the least drift and the heading with the least time all agree with the model.","Hand case: 10 m/s rain and 5 m/s walking is 11.2 m/s at 26.6°; a 10 m/s boat on a 5 m/s river heading 30° upstream lands directly opposite."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

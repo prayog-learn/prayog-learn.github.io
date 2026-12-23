@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rolling down an incline</title>
+  <meta name="description" content="A sphere, a cylinder and a ring rolling down a slope: acceleration, speed at the bottom, the friction needed, and a race.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/06-rotation/">Chapter 6: System of Particles and Rotational Motion</a></div>
+  <h1>Rolling down an incline</h1>
+  <p class="lede">A body that rolls without slipping turns as it moves, so part of its energy goes into spinning. The more of its mass sits far from the axis, the more energy goes into the spin and the slower it goes down. A sliding block with no friction beats every rolling body.</p>
+  <p class="note beyond"><b>Beyond your textbook, asked in the exam.</b> Your 2026-27 textbook text leaves rolling motion out, but NEET asks it. The page is our own explanation and uses the moment of inertia, k m R², of each shape.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. One body rolling</b><span>Choose the shape, the slope and the friction. See whether it rolls or slips, and its acceleration and speed.</span></div>
+    <div class="step"><b>2. A race</b><span>Two shapes start together. Mass and size do not matter, only the shape.</span></div>
+  </div>
+
+  <h2>1. One body on a slope</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Shape (0 sphere, 1 cylinder, 2 hollow sphere, 3 ring)</span> <input type="range" id="rs" min="0" max="3" step="1" value="0" aria-label="Shape"><output id="rsout"></output></label>
+      <label><span>Slope</span> <input type="range" id="ra" min="10" max="60" step="5" value="30" aria-label="Slope"><output id="raout"></output></label>
+      <label><span>Friction coefficient</span> <input type="range" id="rm" min="0.1" max="1" step="0.1" value="0.5" aria-label="Friction coefficient"><output id="rmout"></output></label>
+      <label><span>Length of slope</span> <input type="range" id="rl" min="1" max="5" step="1" value="2" aria-label="Length of slope"><output id="rlout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Solid sphere (30°, 0.5)</button><button type="button" id="pr1b" data-i="1">Ring (30°, 0.5)</button><button type="button" id="pr1c" data-i="2">Slips: sphere, steep, slippery</button><button type="button" id="pr1d" data-i="3">Ring on 45°, friction 0.4</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 150" role="img" aria-label="A bar for the share of energy in moving and in spinning, and bars for the friction needed and available"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Rolling: a = g sinα / (1 + k), where the moment of inertia is k m R² (k = 2/5, 1/2, 2/3, 1). The friction force is k/(1 + k) · mg sinα, and it does no work. It must not be more than μ mg cosα.</p>
+  </div>
+
+  <h2>2. A race down the slope</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Shape A (0 sphere, 1 cylinder, 2 hollow sphere, 3 ring)</span> <input type="range" id="xa" min="0" max="3" step="1" value="0" aria-label="Shape A"><output id="xaout"></output></label>
+      <label><span>Shape B</span> <input type="range" id="xb" min="0" max="3" step="1" value="3" aria-label="Shape B"><output id="xbout"></output></label>
+      <label><span>Slope</span> <input type="range" id="xs" min="10" max="60" step="5" value="30" aria-label="Slope"><output id="xsout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Sphere against ring</button><button type="button" id="pr2b" data-i="1">Sphere against cylinder</button><button type="button" id="pr2c" data-i="2">Hollow sphere against ring</button><button type="button" id="pr2d" data-i="3">Same shape, steeper</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 150" role="img" aria-label="Bars for the time of each body and of a sliding block over 2 metres"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The race does not depend on mass or radius: they cancel. Only the shape, through k, decides. Order from first to last: solid sphere, solid cylinder, hollow sphere, ring. This assumes enough friction to roll.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">g = 10 m/s², a rigid body on a rigid slope, no air, no rolling friction. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const G = 10, DEG = Math.PI / 180;
+const K = [0.4, 0.5, 2 / 3, 1];               // moment of inertia = k m R^2: solid sphere, solid cylinder, hollow sphere, ring
+const accRoll = (k, al) => G * Math.sin(al * DEG) / (1 + k);
+const muMin = (k, al) => k * Math.tan(al * DEG) / (1 + k);                       // least friction coefficient to roll without slipping
+const frictionNeed = (k, al) => k / (1 + k) * G * Math.sin(al * DEG);            // friction force per unit mass when rolling
+// slide down a length L of slope with friction coefficient mu
+const run = (k, al, mu, L) => { const rolls = mu >= muMin(k, al); const a = rolls ? accRoll(k, al) : G * (Math.sin(al * DEG) - mu * Math.cos(al * DEG)); const t = Math.sqrt(2 * L / a); return { rolls, a, t, v: a * t }; };
+const slideRun = (al, L) => { const a = G * Math.sin(al * DEG), t = Math.sqrt(2 * L / a); return { a, t, v: a * t }; };
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const NAMES = ['Solid sphere', 'Solid cylinder', 'Hollow sphere', 'Ring']; const KS = [0.4, 0.5, 2 / 3, 1];
+
+const CT1 = ["rs","ra","rm","rl"];
+const PR1 = [[0,30,0.5,2],[3,30,0.5,2],[0,60,0.2,2],[3,45,0.4,2]];
+const FM1 = [v => ['Solid sphere', 'Solid cylinder', 'Hollow sphere', 'Ring'][v], v => v + '\u00b0', v => v, v => v + ' m'];
+const calc1 = v => { const k = K[v.rs], o = run(k, v.ra, v.rm, v.rl), sl = slideRun(v.ra, v.rl); return { name: ['Solid sphere', 'Solid cylinder', 'Hollow sphere', 'Ring'][v.rs], k, al: v.ra, mu: v.rm, L: v.rl, ...o, mn: muMin(k, v.ra), need: frictionNeed(k, v.ra) / (G * Math.cos(v.ra * DEG)), have: v.rm, slT: sl.t, slV: sl.v }; };
+const cards1 = (r) => [['Shape', r.name], ['Rolls without slipping?', r.rolls ? 'Yes' : 'No: it slips'], ['Least friction needed', num(r.mn, 2)], ['Acceleration', num(r.a, 2) + ' m/s\u00b2'], ['Time to the bottom', num(r.t, 2) + ' s'], ['Speed at the bottom', num(r.v, 2) + ' m/s'], ['A sliding block, no friction', num(r.slT, 2) + ' s, ' + num(r.slV, 2) + ' m/s']];
+const narr1 = (r) => r.rolls ? `A <b>${r.name.toLowerCase()}</b> on a <b>${r.al}\u00b0</b> slope needs a friction coefficient of at least <b>${num(r.mn, 2)}</b> to roll, and you have <b>${r.mu}</b>. It rolls, with acceleration g sin\u03b1 / (1 + ${num(r.k, 2)}) = <b>${num(r.a, 2)} m/s\u00b2</b>. It reaches the bottom of ${r.L} m after <b>${num(r.t, 2)} s</b> at <b>${num(r.v, 2)} m/s</b>. A block sliding without friction would be quicker, <b>${num(r.slT, 2)} s</b>.` : `A <b>${r.name.toLowerCase()}</b> on a <b>${r.al}\u00b0</b> slope needs a friction coefficient of at least <b>${num(r.mn, 2)}</b> to roll, but you have only <b>${r.mu}</b>. It <b>slips</b> as it goes, with acceleration g(sin\u03b1 \u2212 \u03bc cos\u03b1) = <b>${num(r.a, 2)} m/s\u00b2</b>, and reaches the bottom after <b>${num(r.t, 2)} s</b> at <b>${num(r.v, 2)} m/s</b>.`;
+const draw1svg = (r) => { const tr = 1 / (1 + r.k) * 290, ro = r.k / (1 + r.k) * 290; const mx = Math.max(r.mn, r.mu, 0.05); return `<text class="ts" x="10" y="14">share of the energy at the bottom (when rolling): moving, then spinning</text><rect x="10" y="20" width="${tr.toFixed(1)}" height="22" fill="#2563eb"/><rect x="${(10 + tr).toFixed(1)}" y="20" width="${ro.toFixed(1)}" height="22" fill="#f97316"/><text class="ts" x="10" y="64">friction coefficient needed to roll (blue) and the one you have (green)</text><rect x="10" y="70" width="${(r.mn / 1 * 290).toFixed(1)}" height="16" fill="#2563eb"/><rect x="10" y="92" width="${(r.mu / 1 * 290).toFixed(1)}" height="16" fill="${r.rolls ? '#16a34a' : '#ef4444'}"/><text class="ts" x="10" y="130">bar length 290 = a friction coefficient of 1</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["xa","xb","xs"];
+const PR2 = [[0,3,30],[0,1,30],[2,3,30],[1,1,60]];
+const FM2 = [v => ['Solid sphere', 'Solid cylinder', 'Hollow sphere', 'Ring'][v], v => ['Solid sphere', 'Solid cylinder', 'Hollow sphere', 'Ring'][v], v => v + '\u00b0'];
+const calc2 = v => { const L = 2, ka = K[v.xa], kb = K[v.xb], a = run(ka, v.xs, 10, L), b = run(kb, v.xs, 10, L), sl = slideRun(v.xs, L), nm = ['Solid sphere', 'Solid cylinder', 'Hollow sphere', 'Ring']; return { A: nm[v.xa], B: nm[v.xb], ta: a.t, tb: b.t, va: a.v, vb: b.v, ts: sl.t, al: v.xs, win: ka === kb ? 'tie' : ka < kb ? 'A' : 'B' }; };
+const cards2 = (r) => [['Time of A', num(r.ta, 2) + ' s'], ['Time of B', num(r.tb, 2) + ' s'], ['Speed of A at the bottom', num(r.va, 2) + ' m/s'], ['Speed of B at the bottom', num(r.vb, 2) + ' m/s'], ['Winner', r.win === 'tie' ? 'a tie' : r.win], ['Sliding block', num(r.ts, 2) + ' s']];
+const narr2 = (r) => r.win === 'tie' ? `Both are the same shape, so they arrive together after <b>${num(r.ta, 2)} s</b>, whatever their mass or size. Both are beaten by a sliding block, <b>${num(r.ts, 2)} s</b>.` : `On the <b>${r.al}\u00b0</b> slope, the <b>${(r.win === 'A' ? r.A : r.B).toLowerCase()}</b> wins: <b>${num(Math.min(r.ta, r.tb), 2)} s</b> against <b>${num(Math.max(r.ta, r.tb), 2)} s</b>. The body with the smaller k spins less and keeps more energy for moving. A sliding block would take <b>${num(r.ts, 2)} s</b>.`;
+const draw2svg = (r) => { const mx = Math.max(r.ta, r.tb, r.ts); const bar = (y, t, col, name) => `<text class="ts" x="10" y="${y - 3}">${name}: ${num(t, 2)} s</text><rect x="10" y="${y}" width="${(t / mx * 290).toFixed(1)}" height="16" fill="${col}"/>`; return bar(28, r.ta, '#2563eb', 'A, ' + r.A.toLowerCase()) + bar(68, r.tb, '#f97316', 'B, ' + r.B.toLowerCase()) + bar(108, r.ts, '#9ca3af', 'sliding block, no friction') + `<text class="ts" x="10" y="146">time over 2 m of slope: a shorter bar wins</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["Both panels were compared with a step run of the dynamics (tests/rolling-incline.test.js): the body’s centre and its turning were followed in steps of 0.1 ms, with static friction chosen to keep it rolling when that needs no more than μ mg cosα, and sliding friction otherwise. The time, the speed, and whether it slips agree with the model within 0.3 % for 200 random cases; the energy at the bottom (½ mv² + ½ Iω² = mgh) holds when rolling.","Hand case: a solid sphere on 30° accelerates at 10 × 0.5 / 1.4 = 3.57 m/s²; on 60° it slips below μ = 0.495."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

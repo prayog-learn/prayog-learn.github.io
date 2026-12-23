@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projectile on an inclined plane</title>
+  <meta name="description" content="A ball thrown from a slope, or thrown horizontally off the top of a slope: when and where does it land?">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/03-plane/">Chapter 3: Motion in a Plane</a></div>
+  <h1>Projectile on an inclined plane</h1>
+  <p class="lede">On a slope, it is easier to take one axis along the slope and one at right angles to it. Gravity then has a part g sinα down the slope and a part g cosα into it, and the ball lands when it comes back to the slope.</p>
+  <p class="note beyond"><b>Beyond your textbook, asked in the exam.</b> Your 2026-27 textbook text only covers projectiles on level ground, but JEE Main asks the slope case. The page is our own explanation.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Thrown up a slope</b><span>Choose the speed, the slope and the angle above the slope. See the time, the range along the slope and the best angle.</span></div>
+    <div class="step"><b>2. Thrown level off the top</b><span>A ball leaves horizontally from a point on the slope and lands lower on it.</span></div>
+  </div>
+
+  <h2>1. Thrown up a slope</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Speed</span> <input type="range" id="iu" min="10" max="40" step="5" value="20" aria-label="Speed"><output id="iuout"></output></label>
+      <label><span>Slope</span> <input type="range" id="ia" min="0" max="30" step="5" value="30" aria-label="Slope"><output id="iaout"></output></label>
+      <label><span>Angle above the slope</span> <input type="range" id="ig" min="10" max="60" step="5" value="30" aria-label="Angle above the slope"><output id="igout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (20 m/s, 30° slope, 30°)</button><button type="button" id="pr1b" data-i="1">Level ground (45°)</button><button type="button" id="pr1c" data-i="2">Best angle on a 10° slope (40°)</button><button type="button" id="pr1d" data-i="3">Steeper throw (45° above)</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 150" role="img" aria-label="The slope and the path of the ball thrown up it"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Along the slope the ball is slowed by g sinα; at right angles it goes up and comes back with g cosα as its acceleration. Time of flight = 2u sinγ / (g cosα), where γ is the angle above the slope.</p>
+  </div>
+
+  <h2>2. Thrown level off a slope</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Speed</span> <input type="range" id="hu" min="5" max="30" step="5" value="15" aria-label="Speed"><output id="huout"></output></label>
+      <label><span>Slope</span> <input type="range" id="ha" min="15" max="60" step="5" value="30" aria-label="Slope"><output id="haout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (15 m/s, 30°)</button><button type="button" id="pr2b" data-i="1">Faster (30 m/s)</button><button type="button" id="pr2c" data-i="2">Steeper slope (60°)</button><button type="button" id="pr2d" data-i="3">Gentle slope (15°)</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 150" role="img" aria-label="The slope falling away from the throwing point and the path of the ball"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The ball is on the slope again when the drop is tanα times the distance across: ½ g t² = tanα · u t, so t = 2u tanα / g. The landing direction is steeper than the slope.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">g = 10 m/s², no air resistance, a smooth plane with the ball treated as a point. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const G = 10, DEG = Math.PI / 180;
+// ball thrown from a point on a slope of angle al, with speed u at angle ga above the slope (upslope)
+const flight = (u, al, ga) => { const a = al * DEG, g = ga * DEG; const T = 2 * u * Math.sin(g) / (G * Math.cos(a)); const R = u * Math.cos(g) * T - 0.5 * G * Math.sin(a) * T * T; const H = u * u * Math.sin(g) * Math.sin(g) / (2 * G * Math.cos(a)); return { T, R, H }; };
+const bestAngle = al => 45 - al / 2;                                  // above the slope, degrees
+const bestRange = (u, al) => u * u / (G * (1 + Math.sin(al * DEG)));
+// ball thrown horizontally at speed u from a point on a slope that falls away at angle al
+const horizontal = (u, al) => { const a = al * DEG, t = 2 * u * Math.tan(a) / G, x = u * t, y = 0.5 * G * t * t; return { t, x, y, R: x / Math.cos(a), vy: G * t, v: Math.hypot(u, G * t) }; };
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const pathPts = (f, T) => { let a = ''; for (let i = 0; i <= 80; i++) { const t = T * i / 80, p = f(t); a += p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' '; } return a; };
+
+const CT1 = ["iu","ia","ig"];
+const PR1 = [[20,30,30],[20,0,45],[20,10,40],[20,30,45]];
+const FM1 = [v => v + ' m/s', v => v + '\u00b0', v => v + '\u00b0'];
+const calc1 = v => { const f = flight(v.iu, v.ia, v.ig); return { u: v.iu, al: v.ia, ga: v.ig, ...f, best: bestAngle(v.ia), bestR: bestRange(v.iu, v.ia) }; };
+const cards1 = (r) => [['Time in the air', num(r.T, 2) + ' s'], ['Range along the slope', num(r.R, 1) + ' m'], ['Greatest distance above the slope', num(r.H, 1) + ' m'], ['Best angle above the slope', num(r.best, 1) + '\u00b0'], ['Longest range at this speed', num(r.bestR, 1) + ' m']];
+const narr1 = (r) => `Thrown at <b>${r.u} m/s</b>, <b>${r.ga}\u00b0</b> above a slope of <b>${r.al}\u00b0</b>, the ball is in the air for <b>${num(r.T, 2)} s</b> and lands <b>${num(r.R, 1)} m</b> up the slope. The longest range at this speed would be <b>${num(r.bestR, 1)} m</b>, for an angle of <b>${num(r.best, 1)}\u00b0</b> above the slope.`;
+const draw1svg = (r) => { const a = r.al * DEG, b = (r.al + r.ga) * DEG; const pt = t => [r.u * Math.cos(b) * t, r.u * Math.sin(b) * t - 5 * t * t]; let xm = 1, ym = 1; for (let i = 0; i <= 40; i++) { const p = pt(r.T * i / 40); xm = Math.max(xm, p[0]); ym = Math.max(ym, p[1]); } const sc = Math.min(290 / xm, 118 / ym); const P = t => { const p = pt(t); return [15 + p[0] * sc, 140 - p[1] * sc]; }; const lx = xm * 1.02 * sc; return `<line x1="15" y1="140" x2="${(15 + lx).toFixed(1)}" y2="${(140 - lx * Math.tan(a)).toFixed(1)}" stroke="#6b7280" stroke-width="2"/><polyline points="${pathPts(P, r.T)}" fill="none" stroke="#2563eb" stroke-width="2"/><text class="ts" x="8" y="12">path of the ball, to scale; grey: the slope</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["hu","ha"];
+const PR2 = [[15,30],[30,30],[15,60],[15,15]];
+const FM2 = [v => v + ' m/s', v => v + '\u00b0'];
+const calc2 = v => { const h = horizontal(v.hu, v.ha); return { u: v.hu, al: v.ha, ...h }; };
+const cards2 = (r) => [['Time in the air', num(r.t, 2) + ' s'], ['Distance along the slope', num(r.R, 1) + ' m'], ['Across', num(r.x, 1) + ' m'], ['Down', num(r.y, 1) + ' m'], ['Speed on landing', num(r.v, 1) + ' m/s'], ['tan of landing angle', 'twice tan of the slope']];
+const narr2 = (r) => `Thrown level at <b>${r.u} m/s</b> off a slope of <b>${r.al}\u00b0</b>, the ball is in the air for <b>${num(r.t, 2)} s</b>. It falls <b>${num(r.y, 1)} m</b> while going <b>${num(r.x, 1)} m</b> across, which is <b>${num(r.R, 1)} m</b> along the slope. It lands at <b>${num(r.v, 1)} m/s</b>.`;
+const draw2svg = (r) => { const a = r.al * DEG; const sc = Math.min(260 / r.x, 120 / r.y); const P = t => [20 + r.u * t * sc, 14 + 5 * t * t * sc]; return `<line x1="20" y1="14" x2="${(20 + r.x * sc * 1.05).toFixed(1)}" y2="${(14 + r.x * sc * 1.05 * Math.tan(a)).toFixed(1)}" stroke="#6b7280" stroke-width="2"/><polyline points="${pathPts(P, r.t)}" fill="none" stroke="#2563eb" stroke-width="2"/><circle cx="20" cy="14" r="4" fill="#f97316"/><text class="ts" x="8" y="146">path of the ball, to scale; grey: the slope</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["Both panels were compared with a small-step run in ordinary horizontal and vertical axes (tests/incline-projectile.test.js): the ball was moved in steps of 0.1 ms until it came back to the slope. The time and the range along the slope agree within 0.3 % for 200 random throws, and a scan of angles gives the best angle 45° − α/2 and the longest range u²/(g(1 + sinα)).","Hand case: thrown at 20 m/s, 30° above a 30° slope, the ball is in the air for 2 sin30° · 20 / (10 cos30°) = 2.31 s."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

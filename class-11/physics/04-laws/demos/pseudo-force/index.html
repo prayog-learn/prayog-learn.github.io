@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pseudo force in an accelerating frame</title>
+  <meta name="description" content="A hanging ball in an accelerating car, and a block on the floor of an accelerating truck, seen from inside the vehicle.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/04-laws/">Chapter 4: Laws of Motion</a></div>
+  <h1>Pseudo force in an accelerating frame</h1>
+  <p class="lede">Inside a vehicle that is speeding up, everything seems to be pushed backward. If you work from the vehicle, you can add a pseudo force of size ma, backward, on each body, and then use the laws of motion as if the vehicle were at rest.</p>
+  <p class="note beyond"><b>Beyond your textbook, asked in the exam.</b> Your 2026-27 textbook text leaves accelerating frames out, but JEE Main asks them. The page is our own explanation.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. A hanging ball</b><span>The ball hangs at a slant while the car speeds up. See the angle, the tension and the slower swing.</span></div>
+    <div class="step"><b>2. A block on the truck floor</b><span>The block holds still or slides back, depending on friction and the acceleration.</span></div>
+  </div>
+
+  <h2>1. A ball hanging in an accelerating car</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Acceleration of the car</span> <input type="range" id="pa" min="0" max="10" step="1" value="5" aria-label="Acceleration of the car"><output id="paout"></output></label>
+      <label><span>String length</span> <input type="range" id="pl" min="0.5" max="2" step="0.5" value="1" aria-label="String length"><output id="plout"></output></label>
+      <label><span>Mass</span> <input type="range" id="pm" min="0.5" max="2" step="0.5" value="1" aria-label="Mass"><output id="pmout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (5 m/s²)</button><button type="button" id="pr1b" data-i="1">At rest or steady speed</button><button type="button" id="pr1c" data-i="2">Acceleration equal to g (10)</button><button type="button" id="pr1d" data-i="3">Gentle (2 m/s²)</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 150" role="img" aria-label="A car with a ball hanging back at an angle, with the weight and the pseudo force"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">tanθ = a/g, and T = m√(g² + a²). The ball swings about the tilted line as if gravity had that strength. A ground observer says: the string’s forward pull part gives the ball the acceleration a.</p>
+  </div>
+
+  <h2>2. A block on the floor of a truck</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Acceleration of the truck</span> <input type="range" id="ba" min="0" max="10" step="1" value="3" aria-label="Acceleration of the truck"><output id="baout"></output></label>
+      <label><span>Friction coefficient</span> <input type="range" id="bm" min="0.1" max="0.9" step="0.1" value="0.4" aria-label="Friction coefficient"><output id="bmout"></output></label>
+      <label><span>Mass of the block</span> <input type="range" id="bk" min="1" max="5" step="1" value="2" aria-label="Mass of the block"><output id="bkout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start: holds (3, 0.4)</button><button type="button" id="pr2b" data-i="1">On the point of slipping (4, 0.4)</button><button type="button" id="pr2c" data-i="2">Slides back (8, 0.4)</button><button type="button" id="pr2d" data-i="3">Smooth floor (6, 0.1)</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 150" role="img" aria-label="A truck bed with the block and arrows for the pseudo force and friction"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">In the truck, the block is in balance if friction ≥ ma, that is, a ≤ μg. Past that the block slides, and seen from the truck it speeds back at a − μg.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">g = 10 m/s², a point ball on a massless string, a block that slides as a whole, no air. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const G = 10, DEG = Math.PI / 180;
+// a ball of mass m hangs by a string of length l from the roof of a car that accelerates forward at a
+const tilt = a => Math.atan(a / G) / DEG;                 // backward from the vertical, degrees
+const geff = a => Math.hypot(a, G);
+const tensionBall = (m, a) => m * geff(a);
+const periodBall = (l, a) => 2 * Math.PI * Math.sqrt(l / geff(a));
+// a block of mass m on a floor with friction coefficient mu, truck accelerating forward at a
+const slides = (a, mu) => a > mu * G;
+const blockAcc = (a, mu) => (slides(a, mu) ? mu * G : a);               // acceleration seen from the ground
+const backAcc = (a, mu) => (slides(a, mu) ? a - mu * G : 0);          // acceleration backward seen from the truck
+const slideOffTime = (a, mu, L) => (slides(a, mu) ? Math.sqrt(2 * L / (a - mu * G)) : null);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const ar = (x0, y0, dx, dy, col) => { const x1 = x0 + dx, y1 = y0 + dy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L; return '<line x1="' + x0.toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + x1.toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="' + col + '" stroke-width="3"/><polygon points="' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' ' + (x1 - 8 * ux + 4 * uy).toFixed(1) + ',' + (y1 - 8 * uy - 4 * ux).toFixed(1) + ' ' + (x1 - 8 * ux - 4 * uy).toFixed(1) + ',' + (y1 - 8 * uy + 4 * ux).toFixed(1) + '" fill="' + col + '"/>'; };
+
+const CT1 = ["pa","pl","pm"];
+const PR1 = [[5,1,1],[0,1,1],[10,1,1],[2,1,1]];
+const FM1 = [v => v + ' m/s\u00b2', v => v + ' m', v => v + ' kg'];
+const calc1 = v => ({ a: v.pa, l: v.pl, m: v.pm, th: tilt(v.pa), ge: geff(v.pa), T: tensionBall(v.pm, v.pa), P: periodBall(v.pl, v.pa), P0: periodBall(v.pl, 0) });
+const cards1 = (r) => [['Angle back from the vertical', num(r.th, 1) + '\u00b0'], ['Pseudo force', num(r.m * r.a, 1) + ' N backward'], ['Tension', num(r.T, 2) + ' N'], ['Effective g', num(r.ge, 2) + ' m/s\u00b2'], ['Time of a small swing', num(r.P, 2) + ' s'], ['At rest', num(r.P0, 2) + ' s']];
+const narr1 = (r) => r.a === 0 ? `With no acceleration the ball hangs straight down and the string pulls with just the weight, <b>${num(r.m * 10, 0)} N</b>.` : `The car speeds up at <b>${r.a} m/s\u00b2</b>. In the car, the ball feels its weight <b>${num(r.m * 10, 0)} N</b> down and a pseudo force <b>${num(r.m * r.a, 1)} N</b> backward. Together they act as an effective gravity of <b>${num(r.ge, 2)} m/s\u00b2</b>, tilted <b>${num(r.th, 1)}\u00b0</b> back. The string lies along it, and a small swing takes <b>${num(r.P, 2)} s</b> instead of ${num(r.P0, 2)} s.`;
+const draw1svg = (r) => { const a = r.th * DEG, px = 160, py = 28, L = 80, bx = px - L * Math.sin(a), by = py + L * Math.cos(a); return `<rect x="60" y="14" width="200" height="130" rx="6" fill="none" stroke="#9ca3af"/><line x1="${px}" y1="${py}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#6b7280" stroke-width="2"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="7" fill="#2563eb"/>` + ar(bx, by, 0, r.m * 10 * 1.5, '#6b7280') + ar(bx, by, -r.m * r.a * 1.5, 0, '#f97316') + `<text class="ts" x="66" y="26">car accelerating to the right: grey weight, orange pseudo force</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["ba","bm","bk"];
+const PR2 = [[3,0.4,2],[4,0.4,2],[8,0.4,2],[6,0.1,2]];
+const FM2 = [v => v + ' m/s\u00b2', v => v, v => v + ' kg'];
+const calc2 = v => { const a = v.ba, mu = v.bm, m = v.bk; const sl = slides(a, mu); return { a, mu, m, sl, pf: m * a, fmax: mu * m * 10, f: sl ? mu * m * 10 : m * a, ag: blockAcc(a, mu), ar: backAcc(a, mu), t: slideOffTime(a, mu, 3) }; };
+const cards2 = (r) => [['Pseudo force', num(r.pf, 1) + ' N backward'], ['Greatest friction', num(r.fmax, 1) + ' N'], ['Friction in use', num(r.f, 1) + ' N'], ['Block slides back?', r.sl ? 'Yes' : 'No'], ['Seen from the ground', num(r.ag, 1) + ' m/s\u00b2 forward'], ['Seen from the truck', r.sl ? num(r.ar, 1) + ' m/s\u00b2 backward' : 'at rest'], ['Time to slide 3 m back', r.sl ? num(r.t, 2) + ' s' : '\u2014']];
+const narr2 = (r) => r.sl ? `The truck speeds up at <b>${r.a} m/s\u00b2</b>. Friction can supply at most <b>${num(r.fmax, 1)} N</b>, less than the pseudo force <b>${num(r.pf, 1)} N</b>. So the block slides back, at <b>${num(r.ar, 1)} m/s\u00b2</b> as the truck sees it. It slides 3 m in <b>${num(r.t, 2)} s</b>.` : `The truck speeds up at <b>${r.a} m/s\u00b2</b>. The pseudo force <b>${num(r.pf, 1)} N</b> is no more than the greatest friction <b>${num(r.fmax, 1)} N</b>, so the block <b>stays still</b> on the floor. From the ground it is simply speeding up with the truck.`;
+const draw2svg = (r) => `<rect x="30" y="100" width="260" height="10" fill="#9ca3af"/><rect x="${r.sl ? 150 : 110}" y="70" width="46" height="30" fill="#2563eb"/>` + ar(133 + (r.sl ? 40 : 0), 85, -Math.min(r.pf * 2.2, 90), 0, '#f97316') + ar(133 + (r.sl ? 40 : 0), 92, Math.min(r.f * 2.2, 90), 0, '#16a34a') + `<text class="ts" x="8" y="14">orange: pseudo force (backward); green: friction on the block (forward)</text><text class="ts" x="8" y="140">truck accelerating to the right; the block is drawn ${r.sl ? 'after sliding back a little' : 'staying in place'}</text>`;
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["Ball: the hanging position was found by trying every angle from −80° to 80° in 0.01° steps and keeping the one with the lowest energy when gravity and the pseudo force are both counted (tests/pseudo-force.test.js); the swing time was found from the curvature of the same energy. Both agree with the model within 0.2 %.","Block: the truck and the block were moved in the ground frame in steps of 0.1 ms with friction that holds or slips; whether the block slides, its acceleration and the time to slide 3 m back agree within 0.3 %.","Hand case: a = 4, μ = 0.4 is exactly on the point of slipping."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equally likely outcomes: coins, dice and cards</title>
+  <meta name="description" content="Count the outcomes and the favourable ones, and see the probability as one divided by the other, for coins, dice and playing cards.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/14-probability/">Chapter 14: Probability</a></div>
+  <h1>Equally likely outcomes: coins, dice and cards</h1>
+  <p class="lede">When every outcome is equally likely, the probability of an event is the number of outcomes in the event divided by the number of all outcomes. So the work is counting. This page counts for coins, for dice, and for hands of cards.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Coins</b><span>Toss several coins and ask for an exact number of heads.</span></div>
+    <div class="step"><b>2. Dice</b><span>Throw one, two or three dice and ask for a total.</span></div>
+    <div class="step"><b>3. Cards</b><span>Draw a hand from a pack of 52 and ask for a kind of hand.</span></div>
+  </div>
+
+  <h2>1. Coins</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Number of coins</span> <input type="range" id="cn" min="1" max="8" step="1" value="3" aria-label="Number of coins"><output id="cnout"></output></label>
+      <label><span>Exactly this many heads</span> <input type="range" id="ck" min="0" max="8" step="1" value="2" aria-label="Exactly this many heads"><output id="ckout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Three coins, two heads</button><button type="button" id="pr1b" data-i="1">Four coins, two heads</button><button type="button" id="pr1c" data-i="2">Six coins, all heads</button><button type="button" id="pr1d" data-i="3">Eight coins, four heads</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 140" role="img" aria-label="Bars for the chance of each number of heads"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Outcomes: 2ⁿ. Favourable: C(n, k). The middle numbers of heads are the most likely, because they can happen in the most ways.</p>
+  </div>
+
+  <h2>2. Dice</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Number of dice</span> <input type="range" id="dn" min="1" max="3" step="1" value="2" aria-label="Number of dice"><output id="dnout"></output></label>
+      <label><span>Total of the faces</span> <input type="range" id="ds" min="1" max="18" step="1" value="7" aria-label="Total of the faces"><output id="dsout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Two dice, total 7</button><button type="button" id="pr2b" data-i="1">Two dice, total 2</button><button type="button" id="pr2c" data-i="2">Three dice, total 10</button><button type="button" id="pr2d" data-i="3">One die, total 6</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 140" role="img" aria-label="Bars for the number of ways to get each total"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">Count the ordered outcomes: with two dice, (1, 6) and (6, 1) are different. Totals near the middle have the most ways, so they are the most likely.</p>
+  </div>
+
+  <h2>3. Cards</h2>
+  <div class="panel">
+    <div class="narr" id="n3" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Cards drawn</span> <input type="range" id="kn" min="1" max="5" step="1" value="2" aria-label="Cards drawn"><output id="knout"></output></label>
+      <label><span>Event (0 an ace, 1 one suit, 2 all court cards)</span> <input type="range" id="ke" min="0" max="2" step="1" value="0" aria-label="Event"><output id="keout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets3"><button type="button" id="pr3a" data-i="0">Two cards, at least one ace</button><button type="button" id="pr3b" data-i="1">Five cards, all one suit</button><button type="button" id="pr3c" data-i="2">Three cards, all court cards</button><button type="button" id="pr3d" data-i="3">Five cards, at least one ace</button></span></div>
+    <svg class="g" id="g3" viewBox="0 0 320 130" role="img" aria-label="Bars for the number of hands in the event and all the hands"></svg>
+    <div class="cards" id="cards3"></div>
+    <p class="note">At least one ace = all hands − hands with no ace = C(52, k) − C(48, k). One suit: 4 × C(13, k). Court cards: C(12, k). The order of the cards does not matter, so we count hands.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Fair coins, fair dice and a well-shuffled pack, so that every outcome is equally likely. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const gcdN = (a, b) => (b ? gcdN(b, a % b) : a);
+const comb = (n, r) => { if (r < 0 || r > n) return 0; let x = 1; for (let i = 1; i <= r; i++) x = x * (n - r + i) / i; return Math.round(x); };
+// coins: n tosses, k heads
+const coinWays = (n, k) => comb(n, k);
+const coinTotal = n => Math.pow(2, n);
+// dice: n dice, total s. Count with the inclusion-exclusion formula
+const diceWays = (n, s) => { let w = 0; for (let j = 0; j <= n; j++) { const t = s - 6 * j - n; if (t < 0) break; w += (j % 2 ? -1 : 1) * comb(n, j) * comb(t + n - 1, n - 1); } return w; };
+const diceTotal = n => Math.pow(6, n);
+// cards: k cards drawn from 52. ev 0: at least one ace; 1: all of one suit; 2: all court cards (J, Q, K: 12 cards)
+const cardWays = (k, ev) => (ev === 0 ? comb(52, k) - comb(48, k) : ev === 1 ? 4 * comb(13, k) : comb(12, k));
+const cardTotal = k => comb(52, k);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const gcd = (a, b) => (b ? gcd(b, a % b) : a); const frac = (a, b) => { if (a === 0) return '0'; const g = gcd(a, b); return a / g + '/' + b / g; };
+
+const CT1 = ["cn","ck"];
+const PR1 = [[3,2],[4,2],[6,6],[8,4]];
+const FM1 = [v => v, v => v];
+const calc1 = v => { const n = v.cn, k = Math.min(v.ck, n); return { n, k, w: coinWays(n, k), tot: coinTotal(n), one: coinTotal(n) - 1 }; };
+const cards1 = (r) => [['All outcomes', r.tot], ['Outcomes with ' + r.k + ' heads', r.w], ['Probability', frac(r.w, r.tot) + ' = ' + num(r.w / r.tot, 4)], ['At least one head', frac(r.one, r.tot)]];
+const narr1 = (r) => `<b>${r.n}</b> coins can fall in <b>2<sup>${r.n}</sup> = ${r.tot}</b> equally likely ways. Exactly <b>${r.k}</b> heads can happen in <b>${r.w}</b> of them, the number of ways to choose which coins show heads. So the probability is <b>${frac(r.w, r.tot)}</b>.`;
+const draw1svg = (r) => { let s = '<line x1="10" y1="118" x2="310" y2="118" stroke="#9ca3af"/>'; const bw = 290 / (r.n + 1); let mx = 0; for (let j = 0; j <= r.n; j++) mx = Math.max(mx, comb(r.n, j)); for (let j = 0; j <= r.n; j++) { const h = comb(r.n, j) / mx * 90; s += `<rect x="${(14 + j * bw).toFixed(1)}" y="${(118 - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" fill="${j === r.k ? '#f97316' : '#2563eb'}"/><text class="ts" x="${(14 + j * bw + bw / 2 - 4).toFixed(1)}" y="132">${j}</text>`; } return s + '<text class="ts" x="10" y="12">ways to get each number of heads (orange: yours)</text>'; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["dn","ds"];
+const PR2 = [[2,7],[2,2],[3,10],[1,6]];
+const FM2 = [v => v, v => v];
+const calc2 = v => { const n = v.dn, s = v.ds, w = diceWays(n, s); let best = 0; for (let t = n; t <= 6 * n; t++) best = Math.max(best, diceWays(n, t)); return { n, s, w, tot: diceTotal(n), best, ok: s >= n && s <= 6 * n }; };
+const cards2 = (r) => [['All outcomes', r.tot], ['Ways to get ' + r.s, r.w], ['Probability', r.w === 0 ? '0 (impossible)' : frac(r.w, r.tot) + ' = ' + num(r.w / r.tot, 4)], ['Most likely total ways', r.best]];
+const narr2 = (r) => !r.ok ? `<b>${r.n}</b> dice can only show totals from <b>${r.n}</b> to <b>${6 * r.n}</b>. A total of ${r.s} is impossible, so its probability is <b>0</b>.` : `<b>${r.n}</b> ${r.n === 1 ? 'die' : 'dice'} have <b>6<sup>${r.n}</sup> = ${r.tot}</b> equally likely outcomes. A total of <b>${r.s}</b> comes up in <b>${r.w}</b> of them, so the probability is <b>${frac(r.w, r.tot)}</b>.`;
+const draw2svg = (r) => { let s = '<line x1="10" y1="118" x2="310" y2="118" stroke="#9ca3af"/>'; const cnt = 6 * r.n - r.n + 1, bw = 290 / cnt; for (let t = r.n; t <= 6 * r.n; t++) { const h = diceWays(r.n, t) / r.best * 90, x = 14 + (t - r.n) * bw; s += `<rect x="${x.toFixed(1)}" y="${(118 - h).toFixed(1)}" width="${(bw - 3).toFixed(1)}" height="${h.toFixed(1)}" fill="${t === r.s ? '#f97316' : '#2563eb'}"/><text class="ts" x="${(x + bw / 2 - 4).toFixed(1)}" y="132">${t}</text>`; } return s + '<text class="ts" x="10" y="12">ways to get each total (orange: yours)</text>'; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+
+const CT3 = ["kn","ke"];
+const PR3 = [[2,0],[5,1],[3,2],[5,0]];
+const FM3 = [v => v, v => ['at least one ace', 'all of one suit', 'all court cards'][v]];
+const calc3 = v => { const k = v.kn, ev = v.ke, w = cardWays(k, ev), tot = cardTotal(k); return { k, ev, w, tot, name: ['at least one ace', 'all of one suit', 'all court cards (jack, queen, king)'][ev] }; };
+const cards3 = (r) => [['Hands of ' + r.k, r.tot], ['Hands in the event', r.w], ['Probability', frac(r.w, r.tot) + ' = ' + num(r.w / r.tot, 4)], ['Event', r.name]];
+const narr3 = (r) => `A hand of <b>${r.k}</b> cards from a pack of 52 can be chosen in <b>C(52, ${r.k}) = ${r.tot}</b> equally likely ways. The hands with <b>${r.name}</b> number <b>${r.w}</b>, so the probability is <b>${frac(r.w, r.tot)}</b>, about <b>${num(r.w / r.tot * 100, 2)} %</b>.`;
+const draw3svg = (r) => `<text class="ts" x="10" y="20">all hands: ${r.tot}</text><rect x="10" y="26" width="290" height="22" fill="#9ca3af"/><text class="ts" x="10" y="72">hands in the event: ${r.w}</text><rect x="10" y="78" width="${Math.max(r.w / r.tot * 290, 1).toFixed(2)}" height="22" fill="#f97316"/><text class="ts" x="10" y="122">the orange part is ${num(r.w / r.tot * 100, 2)} % of the grey bar</text>`;
+function draw3() {
+  const v = {}; CT3.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM3[k](v[id]); });
+  const r = calc3(v);
+  $('g3').innerHTML = draw3svg(r, v);
+  $('cards3').innerHTML = cards3(r, v).map(c => card(c[0], c[1])).join('');
+  $('n3').innerHTML = narr3(r, v);
+}
+$('presets3').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT3.forEach((id, k) => { $(id).value = PR3[+i][k]; }); draw3(); };
+CT3.forEach(id => { $(id).oninput = draw3; });
+$('checks').innerHTML = ["Every case was counted by brute force (tests/equally-likely.test.js): all 2ⁿ sequences of coins, all 6ⁿ throws of the dice, and every hand of 1 to 5 cards from a pack of 52 (up to 2 598 960 hands) checked for the event. The model’s counts match exactly for every setting of every slider.","Hand cases: two dice total 7 in 6 of 36 ways; three coins with two heads in 3 of 8; a pair of cards with at least one ace in 198 of 1326 hands, which is 33/221."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2(); draw3();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heat radiation: Stefan’s law and Wien’s law</title>
+  <meta name="description" content="How the power radiated by a hot body depends on its temperature, and how its colour changes as it gets hotter.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/10-thermal/">Chapter 10: Thermal Properties of Matter</a></div>
+  <h1>Heat radiation: Stefan’s law and Wien’s law</h1>
+  <p class="lede">Every body gives out heat radiation. The power it radiates grows very fast with temperature, as the fourth power, and the wavelength at which it radiates most gets shorter as it gets hotter.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Power radiated</b><span>Choose the temperature, the area and the surface. See what is given out, what is taken in, and the net.</span></div>
+    <div class="step"><b>2. The colour of a hot body</b><span>Compare two temperatures: the peak wavelength and the power from each square metre.</span></div>
+  </div>
+
+  <h2>1. Power radiated: Stefan’s law</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Temperature of the body</span> <input type="range" id="st" min="300" max="3000" step="100" value="1000" aria-label="Temperature of the body"><output id="stout"></output></label>
+      <label><span>Surface area</span> <input type="range" id="sa" min="0.5" max="5" step="0.5" value="1" aria-label="Surface area"><output id="saout"></output></label>
+      <label><span>Surface (1 = black body)</span> <input type="range" id="se" min="0.1" max="1" step="0.1" value="1" aria-label="Surface (1 = black body)"><output id="seout"></output></label>
+      <label><span>Surroundings</span> <input type="range" id="ss" min="0" max="500" step="50" value="300" aria-label="Surroundings"><output id="ssout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (1000 K, black, 1 m²)</button><button type="button" id="pr1b" data-i="1">Double the temperature (2000 K)</button><button type="button" id="pr1c" data-i="2">A shiny surface (0.2)</button><button type="button" id="pr1d" data-i="3">Body at room temperature (300 K)</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 150" role="img" aria-label="Curve of the power radiated against temperature, with the chosen temperature marked"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">P = eσAT⁴, with σ = 5.67 × 10⁻⁸ W m⁻² K⁻⁴. Net loss = eσA(T⁴ − Tₛ⁴). The surroundings matter only a little for a very hot body, and are everything for a body near their temperature.</p>
+  </div>
+
+  <h2>2. The colour of a hot body: Wien’s law</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Temperature of body A</span> <input type="range" id="wa" min="1000" max="8000" step="100" value="5800" aria-label="Temperature of body A"><output id="waout"></output></label>
+      <label><span>Temperature of body B</span> <input type="range" id="wb" min="1000" max="8000" step="100" value="3000" aria-label="Temperature of body B"><output id="wbout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">The sun and a lamp (5800, 3000)</button><button type="button" id="pr2b" data-i="1">Double the temperature (6000, 3000)</button><button type="button" id="pr2c" data-i="2">A hot star and a glowing coal (8000, 1000)</button><button type="button" id="pr2d" data-i="3">Two nearby temperatures (2000, 1000)</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 150" role="img" aria-label="Spectra of the two bodies, each drawn up to its own peak, against wavelength"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">λₘₐₓ T = 2.898 × 10⁻³ m K. The curves are drawn from the full law of radiation for a black body, each scaled so that its peak has the same height. The peak of the sun, near 500 nm, is in the visible range; a body at 1000 K peaks in the infrared and only its edge shows as a red glow.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Black or grey surfaces only, in vacuum or air with no other way of losing heat. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const SIGMA = 5.67e-8, WIEN = 2.898e-3;                    // W m^-2 K^-4 ; m K
+const emitted = (T, A, e) => e * SIGMA * A * Math.pow(T, 4);
+const netPower = (T, Ts, A, e) => e * SIGMA * A * (Math.pow(T, 4) - Math.pow(Ts, 4));
+const peakWavelength = T => WIEN / T;                      // metres
+const region = nm => (nm < 400 ? 'ultraviolet' : nm <= 700 ? 'visible light' : 'infrared');
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const SIG = 5.67e-8, WB = 2.898e-3; const planck = (lam, T) => 1 / (Math.pow(lam, 5) * (Math.exp(1.4388e-2 / (lam * T)) - 1));
+
+const CT1 = ["st","sa","se","ss"];
+const PR1 = [[1000,1,1,300],[2000,1,1,300],[1000,1,0.2,300],[300,1,1,300]];
+const FM1 = [v => v + ' K', v => v + ' m\u00b2', v => v, v => v + ' K'];
+const calc1 = v => { const T = v.st, A = v.sa, e = v.se, Ts = v.ss; return { T, A, e, Ts, em: emitted(T, A, e), ab: emitted(Ts, A, e), net: netPower(T, Ts, A, e), r2: emitted(2 * T, A, e) / emitted(T, A, e) }; };
+const cards1 = (r) => { const k = x => Math.abs(x) >= 1000 ? num(x / 1000, 2) + ' kW' : num(x, 1) + ' W'; return [['Given out', k(r.em)], ['Taken in from the surroundings', k(r.ab)], ['Net', (r.net >= 0 ? 'loses ' : 'gains ') + k(Math.abs(r.net))], ['Double T gives', num(r.r2, 0) + ' times the power']]; };
+const narr1 = (r) => `A body at <b>${r.T} K</b> with an area of <b>${r.A} m\u00b2</b> and a surface factor of <b>${r.e}</b> gives out <b>${num(r.em / 1000, 2)} kW</b>. Its surroundings at <b>${r.Ts} K</b> give it back <b>${num(r.ab / 1000, 3)} kW</b>, so the net is <b>${r.net >= 0 ? 'a loss of ' : 'a gain of '}${num(Math.abs(r.net) / 1000, 2)} kW</b>. Doubling the temperature would multiply the power by <b>16</b>.`;
+const draw1svg = (r) => { let p = ''; for (let i = 0; i <= 60; i++) { const T = 300 + 2700 * i / 60, y = 130 - Math.pow(T / 3000, 4) * 110; p += (20 + (T - 300) / 2700 * 280).toFixed(1) + ',' + y.toFixed(1) + ' '; } const x = 20 + (r.T - 300) / 2700 * 280, y = 130 - Math.pow(r.T / 3000, 4) * 110; return `<line x1="20" y1="130" x2="300" y2="130" stroke="#d1d5db"/><polyline points="${p}" fill="none" stroke="#2563eb" stroke-width="2"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#f97316"/><text class="ts" x="20" y="12">power against temperature, 300 to 3000 K</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["wa","wb"];
+const PR2 = [[5800,3000],[6000,3000],[8000,1000],[2000,1000]];
+const FM2 = [v => v + ' K', v => v + ' K'];
+const calc2 = v => { const a = v.wa, b = v.wb, la = peakWavelength(a) * 1e9, lb = peakWavelength(b) * 1e9; return { a, b, la, lb, ra: region(la), rb: region(lb), pw: Math.pow(a / b, 4) }; };
+const cards2 = (r) => [['Peak of A', num(r.la, 0) + ' nm, ' + r.ra], ['Peak of B', num(r.lb, 0) + ' nm, ' + r.rb], ['Wavelength ratio A : B', num(r.la / r.lb, 2)], ['Power from each m\u00b2, A : B', num(r.pw, 1) + ' : 1']];
+const narr2 = (r) => `Body A at <b>${r.a} K</b> radiates most strongly at <b>${num(r.la, 0)} nm</b> (${r.ra}); body B at <b>${r.b} K</b> at <b>${num(r.lb, 0)} nm</b> (${r.rb}). The hotter body has the <b>shorter</b> peak wavelength, by the ratio <b>${num(r.la / r.lb, 2)}</b>, and each square metre of it radiates <b>${num(r.pw, 1)}</b> times as much power.`;
+const draw2svg = (r) => { const line = (T, col) => { const pk = planck(WB / T, T); let p = ''; for (let i = 0; i <= 140; i++) { const lam = (60 + 3440 * i / 140) * 1e-9, y = 125 - planck(lam, T) / pk * 95; p += (20 + (lam * 1e9 - 60) / 3440 * 285).toFixed(1) + ',' + y.toFixed(1) + ' '; } return `<polyline points="${p}" fill="none" stroke="${col}" stroke-width="2"/>`; }; const vis = `<rect x="${(20 + (400 - 60) / 3440 * 285).toFixed(1)}" y="26" width="${(300 / 3440 * 285).toFixed(1)}" height="100" fill="#fde68a" opacity="0.5"/>`; return `<line x1="20" y1="125" x2="305" y2="125" stroke="#d1d5db"/>` + vis + line(r.a, '#2563eb') + line(r.b, '#f97316') + `<text class="ts" x="20" y="14">blue A, orange B; yellow: visible light</text><text class="ts" x="20" y="142">0 nm on the left, 3500 nm on the right</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The total power from a black body was found by adding up the full radiation law over all wavelengths in small steps (tests/radiation.test.js); it agrees with σT⁴ within 0.3 % from 300 K to 8000 K. The peak wavelength found by scanning the same law agrees with 2.898 × 10⁻³ / T within 0.2 %.","Hand case: a black body of 1 m² at 1000 K gives out 56.7 kW; at 2000 K it gives out 907 kW, 16 times as much. The sun at 5800 K peaks near 500 nm."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

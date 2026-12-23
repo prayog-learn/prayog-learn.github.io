@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intensity and the decibel scale</title>
+  <meta name="description" content="How the loudness of a sound falls with distance, and how sounds add on the decibel scale.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/14-waves/">Chapter 14: Waves</a></div>
+  <h1>Intensity and the decibel scale</h1>
+  <p class="lede">The intensity of a sound is the power that crosses each square metre. The ear hears over a huge range, so loudness is given as a level in decibels, which counts powers of ten: ten times the intensity is 10 dB more.</p>
+  <p class="note beyond"><b>Beyond your textbook, asked in the exam.</b> Your 2026-27 textbook text leaves intensity and decibels out, but NEET and JEE Main ask them. The page is our own explanation.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Sound spreading out</b><span>A small source sends out power in all directions. See the intensity and the level at a distance.</span></div>
+    <div class="step"><b>2. Adding sounds</b><span>Two sounds together do not add their decibels. See what two, or twenty, do.</span></div>
+  </div>
+
+  <h2>1. Sound spreading out</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Power of the source</span> <input type="range" id="sp" min="1" max="100" step="1" value="10" aria-label="Power of the source"><output id="spout"></output></label>
+      <label><span>Distance</span> <input type="range" id="sr" min="1" max="100" step="1" value="10" aria-label="Distance"><output id="srout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (10 W, 10 m)</button><button type="button" id="pr1b" data-i="1">Twice as far (20 m)</button><button type="button" id="pr1c" data-i="2">Ten times as far (100 m)</button><button type="button" id="pr1d" data-i="3">Ten times the power (100 W)</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 140" role="img" aria-label="The sound level in decibels against distance from 1 to 100 metres"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">I = P / 4πr², so I falls to a quarter when r doubles. Level β = 10 log₁₀(I / I₀), with I₀ = 10⁻¹² W/m². A quarter of the intensity is 6 dB less; one tenth is 10 dB less.</p>
+  </div>
+
+  <h2>2. Adding sounds</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Level of each sound A</span> <input type="range" id="ab" min="40" max="100" step="10" value="80" aria-label="Level of each sound A"><output id="about"></output></label>
+      <label><span>How many identical sounds A</span> <input type="range" id="an" min="1" max="20" step="1" value="2" aria-label="How many identical sounds A"><output id="anout"></output></label>
+      <label><span>Level of a different sound B</span> <input type="range" id="ac" min="0" max="100" step="10" value="70" aria-label="Level of a different sound B"><output id="acout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (80 dB, two of them)</button><button type="button" id="pr2b" data-i="1">Ten of them</button><button type="button" id="pr2c" data-i="2">A very faint B (40 dB)</button><button type="button" id="pr2d" data-i="3">Equal sounds (80 and 80)</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 130" role="img" aria-label="Bars for the level of one sound, of all the A sounds together, and of A with B"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">Change each level back to an intensity, add, then change back. N equal sounds add 10 log₁₀N dB. A sound 10 dB or more fainter adds less than half a decibel.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">A point source in open space with no reflection. The decibel scale here is the physical level, not a measure of how loud a sound seems. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const I0 = 1e-12;                                         // faintest sound heard, W/m^2
+const intensity = (P, r) => P / (4 * Math.PI * r * r);
+const level = I => 10 * Math.log10(I / I0);               // decibels
+const fromLevel = b => I0 * Math.pow(10, b / 10);
+const sumLevels = list => level(list.reduce((s, b) => s + fromLevel(b), 0));
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["sp","sr"];
+const PR1 = [[10,10],[10,20],[10,100],[100,10]];
+const FM1 = [v => v + ' W', v => v + ' m'];
+const calc1 = v => { const P = v.sp, r = v.sr, I = intensity(P, r); return { P, r, I, b: level(I), b2: level(intensity(P, 2 * r)), b10: level(intensity(P, 10 * r)) }; };
+const cards1 = (r) => [['Intensity', num(r.I * 1000, 2) + ' mW/m\u00b2'], ['Level', num(r.b, 1) + ' dB'], ['At twice the distance', num(r.b2, 1) + ' dB'], ['At ten times the distance', num(r.b10, 1) + ' dB']];
+const narr1 = (r) => `A <b>${r.P} W</b> source spreads its power over a sphere of area 4\u03c0r\u00b2. At <b>${r.r} m</b> the intensity is <b>${num(r.I * 1000, 2)} mW/m\u00b2</b>, which is a level of <b>${num(r.b, 1)} dB</b>. Twice as far, it is <b>${num(r.b - r.b2, 1)} dB</b> lower; ten times as far, <b>${num(r.b - r.b10, 0)} dB</b> lower.`;
+const draw1svg = (r) => { let p = ''; for (let i = 0; i <= 80; i++) { const d = Math.pow(100, i / 80), b = level(intensity(r.P, d)); p += (20 + i / 80 * 280).toFixed(1) + ',' + (125 - Math.max(0, Math.min(1, (b - 40) / 80)) * 100).toFixed(1) + ' '; } const x = 20 + Math.log(r.r) / Math.log(100) * 280, y = 125 - Math.max(0, Math.min(1, (r.b - 40) / 80)) * 100; return `<line x1="20" y1="125" x2="300" y2="125" stroke="#d1d5db"/><polyline points="${p}" fill="none" stroke="#2563eb" stroke-width="2"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#f97316"/><text class="ts" x="20" y="12">level (40 to 120 dB) against distance (1 to 100 m, a log scale)</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["ab","an","ac"];
+const PR2 = [[80,2,70],[80,10,70],[80,1,40],[80,1,80]];
+const FM2 = [v => v + ' dB', v => v, v => v + ' dB'];
+const calc2 = v => { const b = v.ab, n = v.an, c = v.ac, many = sumLevels(Array(n).fill(b)), ab = sumLevels([b, c]); return { b, n, c, many, ab }; };
+const cards2 = (r) => [['One A', num(r.b, 1) + ' dB'], [r.n + ' of A', num(r.many, 1) + ' dB'], ['Gain from the count', '+' + num(r.many - r.b, 1) + ' dB'], ['One A with one B', num(r.ab, 1) + ' dB'], ['Gain over the louder one', '+' + num(r.ab - Math.max(r.b, r.c), 1) + ' dB']];
+const narr2 = (r) => `Sounds add in <b>intensity</b>, not in decibels. <b>${r.n}</b> sounds of <b>${r.b} dB</b> make <b>${num(r.many, 1)} dB</b>, only <b>${num(r.many - r.b, 1)} dB</b> more than one. Two equal sounds give +3 dB, ten give +10 dB. A sound A of ${r.b} dB with a sound B of ${r.c} dB makes <b>${num(r.ab, 1)} dB</b>: the fainter one adds ${num(r.ab - Math.max(r.b, r.c), 1)} dB.`;
+const draw2svg = (r) => { const bar = (y, b, col, name) => `<text class="ts" x="10" y="${y - 3}">${name}: ${num(b, 1)} dB</text><rect x="10" y="${y}" width="${(Math.max(b, 0) / 120 * 290).toFixed(1)}" height="16" fill="${col}"/>`; return bar(22, r.b, '#2563eb', 'one sound A') + bar(56, r.many, '#f97316', r.n + ' sounds A together') + bar(90, r.ab, '#16a34a', 'one A with B') + '<text class="ts" x="10" y="124">bar length: 120 dB fills the line</text>'; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["Intensity: the power crossing a sphere was found by adding up the intensity over thin rings of the sphere (tests/decibels.test.js); it equals the source power for every radius, and the level follows from the intensity at a point. 100 random distances agree within 0.1 %.","Adding: the intensities of N copies were added one by one, and the level taken with the natural logarithm; it agrees with the model within 0.001 dB for 200 random sets, and 10 log N is the step for N equal sounds.","Hand case: 10 W at 10 m gives 7.96 mW/m² and 99 dB; doubling the distance takes off 6 dB."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

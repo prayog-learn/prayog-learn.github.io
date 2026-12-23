@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Springs in series, in parallel, and cut in pieces</title>
+  <meta name="description" content="Two springs joined end to end or side by side, and a spring cut into pieces: the stiffness and the time of oscillation.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/13-oscillations/">Chapter 13: Oscillations</a></div>
+  <h1>Springs in series, in parallel, and cut in pieces</h1>
+  <p class="lede">A mass on a spring oscillates with period 2π√(m/k). If more than one spring pulls on the mass, the whole set acts as one spring with an effective stiffness. End to end (series) the set is softer. Side by side (parallel) it is stiffer.</p>
+  <p class="note beyond"><b>Beyond your textbook, asked in the exam.</b> Your 2026-27 textbook text works one spring only, but NEET and JEE Main ask the combinations. The page is our own explanation.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Two springs</b><span>Choose the two stiffnesses and how they are joined. See the stiffness, the stretch and the time of oscillation.</span></div>
+    <div class="step"><b>2. A spring cut in pieces</b><span>A piece of a spring is stiffer than the whole. See by how much, and what joining pieces side by side does.</span></div>
+  </div>
+
+  <h2>1. Two springs</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Spring 1</span> <input type="range" id="k1" min="100" max="500" step="100" value="200" aria-label="Spring 1"><output id="k1out"></output></label>
+      <label><span>Spring 2</span> <input type="range" id="k2" min="100" max="500" step="100" value="300" aria-label="Spring 2"><output id="k2out"></output></label>
+      <label><span>Mass</span> <input type="range" id="km" min="0.5" max="4" step="0.5" value="1" aria-label="Mass"><output id="kmout"></output></label>
+      <label><span>Joined: 0 end to end, 1 side by side</span> <input type="range" id="kj" min="0" max="1" step="1" value="0" aria-label="How the springs are joined"><output id="kjout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">End to end (200, 300)</button><button type="button" id="pr1b" data-i="1">Side by side (200, 300)</button><button type="button" id="pr1c" data-i="2">Equal springs, end to end</button><button type="button" id="pr1d" data-i="3">One stiff and one soft, end to end</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 140" role="img" aria-label="Bars for the two stiffnesses and for the effective stiffness"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Series: 1/k = 1/k₁ + 1/k₂, the same force, the stretches add. Parallel: k = k₁ + k₂, the same stretch, the forces add. A block with a spring on each side is the parallel case.</p>
+  </div>
+
+  <h2>2. A spring cut into pieces</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Whole spring</span> <input type="range" id="cs" min="100" max="400" step="100" value="200" aria-label="Whole spring"><output id="csout"></output></label>
+      <label><span>Number of equal pieces</span> <input type="range" id="cn" min="1" max="5" step="1" value="2" aria-label="Number of equal pieces"><output id="cnout"></output></label>
+      <label><span>Mass</span> <input type="range" id="cm" min="0.5" max="4" step="0.5" value="1" aria-label="Mass"><output id="cmout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Cut in two (200 N/m)</button><button type="button" id="pr2b" data-i="1">Uncut</button><button type="button" id="pr2c" data-i="2">Cut in four</button><button type="button" id="pr2d" data-i="3">Cut in five</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 140" role="img" aria-label="Bars for the whole spring, one piece, and all the pieces side by side"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">A spring is a chain of many small coils end to end, so its stiffness is inversely proportional to its length. Cut it into n equal pieces and each is n times as stiff. Joining the n pieces end to end again gives back the original k.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Massless springs that obey Hooke’s law, a mass moving along a smooth line. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const kSeries = (a, b) => a * b / (a + b);
+const kParallel = (a, b) => a + b;
+const kEff = (a, b, mode) => (mode === 0 ? kSeries(a, b) : kParallel(a, b));    // mode 0 = series, 1 = parallel
+const period = (m, k) => 2 * Math.PI * Math.sqrt(m / k);
+const pieceK = (k, n) => n * k;                  // one of n equal pieces cut from a spring of stiffness k
+const piecesParallel = (k, n) => n * pieceK(k, n);   // the n pieces side by side
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["k1","k2","km","kj"];
+const PR1 = [[200,300,1,0],[200,300,1,1],[300,300,1,0],[100,500,1,0]];
+const FM1 = [v => v + ' N/m', v => v + ' N/m', v => v + ' kg', v => (v === 0 ? 'end to end' : 'side by side')];
+const calc1 = v => { const a = v.k1, b = v.k2, m = v.km, par = v.kj === 1, k = kEff(a, b, v.kj), g = m * 10; return { a, b, m, par, k, T: period(m, k), T1: period(m, a), T2: period(m, b), x1: par ? g / k : g / a, x2: par ? g / k : g / b }; };
+const cards1 = (r) => [['Joined', r.par ? 'side by side' : 'end to end'], ['Effective stiffness', num(r.k, 1) + ' N/m'], ['Time of oscillation', num(r.T, 3) + ' s'], ['With spring 1 alone', num(r.T1, 3) + ' s'], ['With spring 2 alone', num(r.T2, 3) + ' s'], ['Stretch of spring 1 under the weight', num(r.x1 * 100, 1) + ' cm'], ['Stretch of spring 2 under the weight', num(r.x2 * 100, 1) + ' cm']];
+const narr1 = (r) => r.par ? `Side by side, both springs stretch by the same amount and their forces add: <b>${r.a} + ${r.b} = ${num(r.k, 0)} N/m</b>. A <b>${r.m} kg</b> mass oscillates every <b>${num(r.T, 3)} s</b>, quicker than with either spring alone.` : `End to end, both springs pull with the same force and their stretches add. The stiffness is <b>${r.a} \u00d7 ${r.b} / (${r.a} + ${r.b}) = ${num(r.k, 1)} N/m</b>, softer than either. A <b>${r.m} kg</b> mass oscillates every <b>${num(r.T, 3)} s</b>, slower than with either alone.`;
+const draw1svg = (r) => { const bar = (y, k, col, name) => `<text class="ts" x="10" y="${y - 3}">${name}: ${num(k, 0)} N/m</text><rect x="10" y="${y}" width="${(k / 1000 * 290).toFixed(1)}" height="16" fill="${col}"/>`; return bar(24, r.a, '#2563eb', 'spring 1') + bar(58, r.b, '#16a34a', 'spring 2') + bar(98, r.k, '#f97316', r.par ? 'together, side by side' : 'together, end to end') + '<text class="ts" x="10" y="134">bar length: 1000 N/m fills the line</text>'; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["cs","cn","cm"];
+const PR2 = [[200,2,1],[200,1,1],[200,4,1],[200,5,1]];
+const FM2 = [v => v + ' N/m', v => v, v => v + ' kg'];
+const calc2 = v => { const k = v.cs, n = v.cn, m = v.cm; return { k, n, m, kp: pieceK(k, n), kq: piecesParallel(k, n), T0: period(m, k), Tp: period(m, pieceK(k, n)), Tq: period(m, piecesParallel(k, n)) }; };
+const cards2 = (r) => [['One piece', num(r.kp, 0) + ' N/m'], ['Time with one piece', num(r.Tp, 3) + ' s'], ['Time with the whole spring', num(r.T0, 3) + ' s'], ['All pieces side by side', num(r.kq, 0) + ' N/m'], ['Time with them side by side', num(r.Tq, 3) + ' s']];
+const narr2 = (r) => r.n === 1 ? `Not cut: one piece is the whole spring, <b>${r.k} N/m</b>, with period <b>${num(r.T0, 3)} s</b>.` : `A piece <b>1/${r.n}</b> as long is <b>${r.n} times</b> as stiff, <b>${num(r.kp, 0)} N/m</b>, and a ${r.m} kg mass on it oscillates every <b>${num(r.Tp, 3)} s</b>, which is the old ${num(r.T0, 3)} s divided by \u221a${r.n}. Put all ${r.n} pieces side by side and the stiffness is <b>${num(r.kq, 0)} N/m</b>, ${r.n * r.n} times the whole spring.`;
+const draw2svg = (r) => { const mx = Math.max(r.kq, 400); const bar = (y, k, col, name) => `<text class="ts" x="10" y="${y - 3}">${name}: ${num(k, 0)} N/m</text><rect x="10" y="${y}" width="${(k / mx * 290).toFixed(1)}" height="16" fill="${col}"/>`; return bar(24, r.k, '#2563eb', 'whole spring') + bar(58, r.kp, '#16a34a', 'one piece') + bar(98, r.kq, '#f97316', r.n + ' pieces side by side') + `<text class="ts" x="10" y="134">bar length: ${num(mx, 0)} N/m fills the line</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["Series and parallel: the energy stored in the two springs was found for each total stretch by searching for the junction position that makes it least (tests/springs-combo.test.js); from it the force was taken, and the oscillation was followed in steps of 0.1 ms. The effective stiffness and the period agree with the model within 0.3 % for 100 random pairs.","Pieces: a spring of 60 identical coils was folded coil by coil in series; the stiffness of a piece of 60/n coils agrees with n k for n = 1 to 5.","Hand case: 200 and 300 N/m end to end give 120 N/m, side by side 500 N/m."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

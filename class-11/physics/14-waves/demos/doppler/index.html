@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Doppler effect</title>
+  <meta name="description" content="Why a horn sounds higher as a vehicle comes towards you and lower as it goes away.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/14-waves/">Chapter 14: Waves</a></div>
+  <h1>The Doppler effect</h1>
+  <p class="lede">When a source of sound and a listener move relative to the air, the listener hears a different frequency from the one sent out. Moving towards each other raises it; moving apart lowers it.</p>
+  <p class="note beyond"><b>Beyond your textbook, asked in the exam.</b> Your 2026-27 textbook text leaves the Doppler effect out, but NEET and JEE Main ask it. The page is our own explanation.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Source and listener moving</b><span>Choose the frequency and the two speeds. See the frequency heard.</span></div>
+    <div class="step"><b>2. A passing vehicle and an echo</b><span>The pitch drops as a vehicle goes by. A wave reflected from a moving vehicle is shifted twice.</span></div>
+  </div>
+
+  <h2>1. Source and listener moving</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Frequency sent out</span> <input type="range" id="df" min="200" max="1000" step="100" value="500" aria-label="Frequency sent out"><output id="dfout"></output></label>
+      <label><span>Source towards the listener (minus = away)</span> <input type="range" id="ds" min="-100" max="100" step="10" value="40" aria-label="Source towards the listener (minus = away)"><output id="dsout"></output></label>
+      <label><span>Listener towards the source (minus = away)</span> <input type="range" id="do" min="-100" max="100" step="10" value="0" aria-label="Listener towards the source (minus = away)"><output id="doout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Source coming (40 m/s)</button><button type="button" id="pr1b" data-i="1">Source going away</button><button type="button" id="pr1c" data-i="2">Listener coming</button><button type="button" id="pr1d" data-i="3">Both coming</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 130" role="img" aria-label="Wave fronts sent out by a moving source, crowded in front of it and spread out behind"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">f′ = f (v + vₗ) / (v − vₛ), with v = 340 m/s, the listener’s speed vₗ counted as plus towards the source and the source’s speed vₛ as plus towards the listener. The speeds are measured relative to the air.</p>
+  </div>
+
+  <h2>2. A passing vehicle and an echo</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Frequency of the horn</span> <input type="range" id="pf" min="400" max="1000" step="100" value="500" aria-label="Frequency of the horn"><output id="pfout"></output></label>
+      <label><span>Speed of the vehicle</span> <input type="range" id="ps" min="10" max="60" step="10" value="30" aria-label="Speed of the vehicle"><output id="psout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (500 Hz, 30 m/s)</button><button type="button" id="pr2b" data-i="1">Faster (60 m/s)</button><button type="button" id="pr2c" data-i="2">Slow (10 m/s)</button><button type="button" id="pr2d" data-i="3">Higher horn (1000 Hz)</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 130" role="img" aria-label="Bars for the horn frequency, as heard coming, and as heard going away"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">Coming: f v/(v − u). Going away: f v/(v + u). Echo from a vehicle coming towards a fixed source: f (v + u)/(v − u). The pitch changes only for the part of the motion along the line between the two.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Motion along the line joining source and listener, in still air, with speeds less than the speed of sound (340 m/s). Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const V = 340;                                           // speed of sound in air, m/s
+// us: speed of the source towards the listener (negative = away); uo: speed of the listener towards the source (negative = away)
+const heard = (f, us, uo) => f * (V + uo) / (V - us);
+const waveLength = (f, us) => (V - us) / f;               // spacing of the waves in front of the source
+const approach = (f, us) => heard(f, us, 0);
+const recede = (f, us) => heard(f, -us, 0);
+const echo = (f, us) => f * (V + us) / (V - us);          // fixed source, wall or car coming towards it at us, listener beside the source
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+
+
+const CT1 = ["df","ds","do"];
+const PR1 = [[500,40,0],[500,-40,0],[500,0,40],[500,40,40]];
+const FM1 = [v => v + ' Hz', v => v + ' m/s', v => v + ' m/s'];
+const calc1 = v => { const f = v.df, us = v.ds, uo = v.do, h = heard(f, us, uo); return { f, us, uo, h, lam: waveLength(f, us), lam0: V / f }; };
+const cards1 = (r) => [['Frequency heard', num(r.h, 1) + ' Hz'], ['Change', (r.h >= r.f ? '+' : '\u2212') + num(Math.abs(r.h - r.f), 1) + ' Hz (' + num((r.h / r.f - 1) * 100, 1) + ' %)'], ['Wavelength towards the listener', num(r.lam, 3) + ' m'], ['Wavelength with a still source', num(r.lam0, 3) + ' m']];
+const narr1 = (r) => r.us === 0 && r.uo === 0 ? `Nothing moves, so the listener hears <b>${r.f} Hz</b>, as sent.` : `The source sends <b>${r.f} Hz</b>. ${r.us !== 0 ? `It moves ${r.us > 0 ? 'towards' : 'away from'} the listener at ${Math.abs(r.us)} m/s, so the waves are ${r.us > 0 ? 'squeezed to' : 'stretched to'} <b>${num(r.lam, 3)} m</b>. ` : ''}${r.uo !== 0 ? `The listener moves ${r.uo > 0 ? 'towards' : 'away from'} the source at ${Math.abs(r.uo)} m/s, ${r.uo > 0 ? 'meeting' : 'meeting fewer of'} the waves ${r.uo > 0 ? 'more often' : 'per second'}. ` : ''}The listener hears <b>${num(r.h, 1)} Hz</b>.`;
+const draw1svg = (r) => { let s = ''; for (let n = 1; n <= 6; n++) { const R = n * 17, cx = 150 - n * 17 * r.us / V; s += `<circle cx="${cx.toFixed(1)}" cy="62" r="${R}" fill="none" stroke="#93c5fd"/>`; } return s + `<circle cx="150" cy="62" r="5" fill="#2563eb"/><text class="ts" x="146" y="82">source</text><circle cx="300" cy="62" r="5" fill="#f97316"/><text class="ts" x="284" y="82">listener</text><text class="ts" x="8" y="12">the circles are the waves sent out at equal times; the listener is on the right</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["pf","ps"];
+const PR2 = [[500,30],[500,60],[500,10],[1000,30]];
+const FM2 = [v => v + ' Hz', v => v + ' m/s'];
+const calc2 = v => { const f = v.pf, u = v.ps; return { f, u, a: approach(f, u), r: recede(f, u), e: echo(f, u) }; };
+const cards2 = (r) => [['Coming towards you', num(r.a, 1) + ' Hz'], ['Going away', num(r.r, 1) + ' Hz'], ['Drop from coming to going', num(r.a - r.r, 1) + ' Hz'], ['Echo from the vehicle, heard beside the horn', num(r.e, 1) + ' Hz']];
+const narr2 = (r) => `A horn of <b>${r.f} Hz</b> on a vehicle moving at <b>${r.u} m/s</b> sounds <b>${num(r.a, 1)} Hz</b> on the way in and <b>${num(r.r, 1)} Hz</b> on the way out, a drop of <b>${num(r.a - r.r, 1)} Hz</b> between the two. If a fixed horn of the same frequency sent sound to the vehicle and the echo came back, the echo would be <b>${num(r.e, 1)} Hz</b>: shifted once when the vehicle receives the sound, and again when it sends it back.`;
+const draw2svg = (r) => { const mn = 0.7 * r.f, mx = 1.3 * r.f; const bar = (y, h, col, name) => `<text class="ts" x="10" y="${y - 3}">${name}: ${num(h, 1)} Hz</text><rect x="10" y="${y}" width="${((h - mn) / (mx - mn) * 290).toFixed(1)}" height="16" fill="${col}"/>`; return bar(24, r.a, '#2563eb', 'coming towards you') + bar(58, r.f, '#9ca3af', 'sent out') + bar(92, r.r, '#f97316', 'going away') + `<text class="ts" x="10" y="126">the scale runs from ${num(mn, 0)} Hz to ${num(mx, 0)} Hz</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The frequency was found by counting waves (tests/doppler.test.js): crests were sent out one every 1/f seconds from the moving source, the moment each one reaches the moving listener was found by a search for the time when the crest and the listener meet, and the number of crests per second was taken from the arrival times. This agrees with the model within 0.1 % for 200 random speeds from −100 to 100 m/s.","The echo was found the same way in two steps: crests reaching the moving vehicle, then sent on from it to the fixed listener. It agrees within 0.1 %.","Hand case: 500 Hz from a source coming at 40 m/s is heard as 500 × 340 / 300 = 566.7 Hz."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

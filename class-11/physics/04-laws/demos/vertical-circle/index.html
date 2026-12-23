@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motion in a vertical circle</title>
+  <meta name="description" content="A ball on a string swung in a vertical circle: the speed and the tension at the bottom, the top and any angle, and the least speed to keep the string taut.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/04-laws/">Chapter 4: Laws of Motion</a></div>
+  <h1>Motion in a vertical circle</h1>
+  <p class="lede">In a vertical circle the speed changes: the ball is fastest at the bottom and slowest at the top. At every point the net force towards the centre must supply v²/r. That gives the tension, and shows that the string can go slack near the top.</p>
+  <p class="note beyond"><b>Beyond your textbook, asked in the exam.</b> Your 2026-27 textbook text only treats a flat circle, but NEET and JEE Main ask the vertical case. The page is our own explanation.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Bottom and top</b><span>Choose the mass, the string length and the speed at the bottom. See the tensions and what happens.</span></div>
+    <div class="step"><b>2. Any angle</b><span>Move the ball round the circle and see the speed and the tension fall.</span></div>
+  </div>
+
+  <h2>1. Bottom and top</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Mass</span> <input type="range" id="vm" min="0.5" max="2" step="0.5" value="1" aria-label="Mass"><output id="vmout"></output></label>
+      <label><span>String length</span> <input type="range" id="vr" min="0.5" max="2" step="0.5" value="1" aria-label="String length"><output id="vrout"></output></label>
+      <label><span>Speed at the bottom</span> <input type="range" id="vv" min="3" max="12" step="1" value="8" aria-label="Speed at the bottom"><output id="vvout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">Start (1 kg, 1 m, 8 m/s)</button><button type="button" id="pr1b" data-i="1">Just below the least speed (7 m/s)</button><button type="button" id="pr1c" data-i="2">Too slow: string goes slack (6 m/s)</button><button type="button" id="pr1d" data-i="3">Too slow to reach the side (4 m/s)</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 160" role="img" aria-label="A circle with the ball at the bottom and the top and arrows for the tension and the weight"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">At the bottom T − mg = mv²/r; at the top T + mg = mv²/r. The speed squared falls by 4gr from the bottom to the top, so the tension falls by 6mg. To keep the string taut at the top, v² ≥ gr there, so the bottom speed must be at least √(5gr).</p>
+  </div>
+
+  <h2>2. Any angle round the circle</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>String length</span> <input type="range" id="wr" min="0.5" max="2" step="0.5" value="1" aria-label="String length"><output id="wrout"></output></label>
+      <label><span>Speed at the bottom</span> <input type="range" id="wv" min="3" max="12" step="1" value="8" aria-label="Speed at the bottom"><output id="wvout"></output></label>
+      <label><span>Angle from the bottom</span> <input type="range" id="wt" min="0" max="180" step="15" value="90" aria-label="Angle from the bottom"><output id="wtout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (1 m, 8 m/s, 90°)</button><button type="button" id="pr2b" data-i="1">At the bottom</button><button type="button" id="pr2c" data-i="2">At the top</button><button type="button" id="pr2d" data-i="3">Slow ball, high up (6 m/s, 135°)</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 160" role="img" aria-label="A circle with the ball at the chosen angle and its tension arrow"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">At angle θ from the bottom, v² = v₀² − 2gr(1 − cosθ) and T = m(v²/r + g cosθ). The string goes slack where T reaches zero, between the side level and the top, when the bottom speed is between √(2gr) and √(5gr).</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">g = 10 m/s², a massless string, no air. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+const G = 10, DEG = Math.PI / 180;
+// ball of mass m on a string of length r, speed vb at the bottom; th = angle from the bottom (0 bottom, 180 top)
+const speed2 = (vb, r, th) => vb * vb - 2 * G * r * (1 - Math.cos(th * DEG));
+const tension = (m, vb, r, th) => m * (speed2(vb, r, th) / r + G * Math.cos(th * DEG));
+const minBottom = r => Math.sqrt(5 * G * r);            // least speed at the bottom to go right round
+const slackAngle = (vb, r) => (vb * vb > 2 * G * r && vb * vb < 5 * G * r ? Math.acos((2 * G * r - vb * vb) / (3 * G * r)) / DEG : null);
+const verdict = (vb, r) => (vb * vb >= 5 * G * r ? 'round' : vb * vb > 2 * G * r ? 'slack' : 'swing');
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const ar = (x0, y0, dx, dy, col) => { const x1 = x0 + dx, y1 = y0 + dy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L; return '<line x1="' + x0.toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + x1.toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="' + col + '" stroke-width="3"/><polygon points="' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' ' + (x1 - 8 * ux + 4 * uy).toFixed(1) + ',' + (y1 - 8 * uy - 4 * ux).toFixed(1) + ' ' + (x1 - 8 * ux - 4 * uy).toFixed(1) + ',' + (y1 - 8 * uy + 4 * ux).toFixed(1) + '" fill="' + col + '"/>'; };
+
+const CT1 = ["vm","vr","vv"];
+const PR1 = [[1,1,8],[1,1,7],[1,1,6],[1,1,4]];
+const FM1 = [v => v + ' kg', v => v + ' m', v => v + ' m/s'];
+const calc1 = v => { const m = v.vm, r = v.vr, vb = v.vv; const t2 = speed2(vb, r, 180); return { m, r, vb, v2top: t2, tB: tension(m, vb, r, 0), tT: tension(m, vb, r, 180), vmin: minBottom(r), vd: verdict(vb, r), sa: slackAngle(vb, r), hmax: vb * vb / (2 * G) }; };
+const cards1 = (r) => [['Tension at the bottom', num(r.tB, 1) + ' N'], ['Tension at the top', r.vd === 'round' ? num(r.tT, 1) + ' N' : 'string would be slack'], ['Speed at the top', r.vd === 'round' ? num(Math.sqrt(r.v2top), 2) + ' m/s' : 'not reached on a taut string'], ['Least speed at the bottom', num(r.vmin, 2) + ' m/s'], ['Result', r.vd === 'round' ? 'goes right round' : r.vd === 'slack' ? 'string slack at ' + num(r.sa, 0) + '\u00b0' : 'swings back, below the side level']];
+const narr1 = (r) => r.vd === 'round' ? `At <b>${r.vb} m/s</b> at the bottom the ball goes right round. The tension is <b>${num(r.tB, 1)} N</b> at the bottom and <b>${num(r.tT, 1)} N</b> at the top. The bottom needs <b>${num(r.tB - r.tT, 1)} N</b> more than the top. The weight is <b>${num(r.m * 10, 0)} N</b>, so the difference is six times the weight.` : r.vd === 'slack' ? `<b>${r.vb} m/s</b> is below the least speed <b>${num(r.vmin, 2)} m/s</b>. The string goes slack about <b>${num(r.sa, 0)}\u00b0</b> from the bottom and the ball flies off as a projectile.` : `<b>${r.vb} m/s</b> is not enough even to reach the height of the centre (needs more than ${num(Math.sqrt(20 * r.r), 2)} m/s). The ball swings back like a pendulum, never rising more than <b>${num(r.hmax, 2)} m</b> above the bottom.`;
+const draw1svg = (r) => { const R = 50, cx = 160, cy = 80, k = 0.45; const w = r.m * 10 * k; return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#d1d5db"/><circle cx="${cx}" cy="${cy + R}" r="5" fill="#2563eb"/><circle cx="${cx}" cy="${cy - R}" r="5" fill="${r.vd === 'round' ? '#2563eb' : '#9ca3af'}"/>` + ar(cx, cy + R - 6, 0, -Math.min(r.tB * k, 56), '#f97316') + ar(cx, cy + R + 4, 0, w, '#6b7280') + (r.vd === 'round' ? ar(cx, cy - R + 6, 0, Math.min(Math.max(r.tT, 0) * k, 56), '#f97316') + ar(cx, cy - R - 4, 0, w, '#6b7280') : '') + `<text class="ts" x="8" y="12">orange: tension; grey: weight; arrows to one scale</text><text class="ts" x="8" y="154">top: ${r.vd === 'round' ? 'string taut' : 'ball does not get there on a taut string'}</text>`; };
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["wr","wv","wt"];
+const PR2 = [[1,8,90],[1,8,0],[1,8,180],[1,6,135]];
+const FM2 = [v => v + ' m', v => v + ' m/s', v => v + '\u00b0'];
+const calc2 = v => { const r = v.wr, vb = v.wv, th = v.wt; const T = tension(1, vb, r, th), s2 = speed2(vb, r, th); return { r, vb, th, T, s2, sa: slackAngle(vb, r), vd: verdict(vb, r), reach: s2 > 0 }; };
+const cards2 = (r) => [['Speed here', r.reach && r.T > 0 ? num(Math.sqrt(r.s2), 2) + ' m/s' : '\u2014'], ['Tension here (1 kg)', r.reach ? (r.T > 0 ? num(r.T, 1) + ' N' : 'string slack') : '\u2014'], ['Goes slack at', r.sa === null ? (r.vd === 'round' ? 'never' : 'never (swings back)') : num(r.sa, 0) + '\u00b0']];
+const narr2 = (r) => !r.reach ? `The ball never gets as far as <b>${r.th}\u00b0</b> at this speed.` : r.T <= 0 ? `At <b>${r.th}\u00b0</b> the string would need a push, not a pull. It is <b>slack</b>, and the ball has left the circle.` : `At <b>${r.th}\u00b0</b> from the bottom the ball moves at <b>${num(Math.sqrt(r.s2), 2)} m/s</b> and the tension on a 1 kg ball is <b>${num(r.T, 1)} N</b>.`;
+const draw2svg = (r) => { const R = 50, cx = 160, cy = 80, a = r.th * DEG, bx = cx + R * Math.sin(a), by = cy + R * Math.cos(a); const taut = r.T > 0 && r.reach; return `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#d1d5db"/><line x1="${cx}" y1="${cy}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${taut ? '#6b7280' : '#ef4444'}" stroke-width="2" ${taut ? '' : 'stroke-dasharray="4 4"'}/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="6" fill="${r.reach ? '#2563eb' : '#9ca3af'}"/><circle cx="${cx}" cy="${cy}" r="2" fill="#6b7280"/><text class="ts" x="8" y="12">the string is dashed red when it would be slack</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["The motion was followed with the equation of the swing, θ″ = −(g/r) sinθ, in steps of 0.1 ms (tests/vertical-circle.test.js), and the speed and tension read off at each angle. They agree with the model within 0.2 % for 100 random cases, and the angle where the tension reaches zero agrees within 0.2°.","Hand case: 1 kg on 1 m at 8 m/s: 74 N at the bottom, 14 N at the top, and the difference is 6 mg = 60 N."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

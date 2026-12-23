@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relative velocity in a line: trains and a boat</title>
+  <meta name="description" content="Two trains on parallel tracks, and a boat going down and up a river: how the velocity of one body looks from another.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px;max-width:42vw}
+.ctl output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:500}
+.try button{margin:2px 4px 2px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px}
+.step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step span{font-size:14px;color:var(--text-secondary)}
+.narr{font-size:15px;color:var(--text-primary);min-height:48px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+svg.g{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-top:6px}
+svg.g .ts{font-size:9px;fill:var(--text-secondary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Physics / <a href="../../../../../class-11/physics/02-straight-line/">Chapter 2: Motion in a Straight Line</a></div>
+  <h1>Relative velocity in a line: trains and a boat</h1>
+  <p class="lede">The velocity of A as seen from B is the velocity of A minus the velocity of B, all measured along the same line with one direction taken as plus. It tells how fast the gap between them is changing.</p>
+  <p class="note beyond"><b>Beyond your textbook, asked in the exam.</b> Your 2026-27 textbook text leaves relative velocity out, but the exams ask it. The page is our own explanation.</p>
+
+  <div class="steps">
+    <div class="step"><b>1. Two trains</b><span>Choose the two velocities and the lengths. See the speed of one train as the other sees it, and the time to pass.</span></div>
+    <div class="step"><b>2. A boat on a river</b><span>The river helps the boat one way and holds it back the other. Compare with still water.</span></div>
+  </div>
+
+  <h2>1. Two trains</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Velocity of train A</span> <input type="range" id="ta" min="10" max="40" step="5" value="30" aria-label="Velocity of train A"><output id="taout"></output></label>
+      <label><span>Velocity of train B</span> <input type="range" id="tb" min="-30" max="40" step="5" value="20" aria-label="Velocity of train B"><output id="tbout"></output></label>
+      <label><span>Lengths added</span> <input type="range" id="tl" min="100" max="500" step="50" value="300" aria-label="Lengths added"><output id="tlout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets1"><button type="button" id="pr1a" data-i="0">A overtakes B (30, 20)</button><button type="button" id="pr1b" data-i="1">Opposite ways (30, −20)</button><button type="button" id="pr1c" data-i="2">Same speed (30, 30)</button><button type="button" id="pr1d" data-i="3">B at rest</button></span></div>
+    <svg class="g" id="g1" viewBox="0 0 320 130" role="img" aria-label="Arrows for the velocity of train A, of train B and of A as seen from B"></svg>
+    <div class="cards" id="cards1"></div>
+    <p class="note">Velocity of A relative to B = v<sub>A</sub> − v<sub>B</sub>. Same direction: the speeds subtract. Opposite directions: they add.</p>
+  </div>
+
+  <h2>2. A boat on a river</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label><span>Boat speed in still water</span> <input type="range" id="bu" min="5" max="20" step="5" value="10" aria-label="Boat speed in still water"><output id="buout"></output></label>
+      <label><span>River speed</span> <input type="range" id="bw" min="0" max="4" step="1" value="2" aria-label="River speed"><output id="bwout"></output></label>
+      <label><span>Distance each way</span> <input type="range" id="bd" min="200" max="1000" step="200" value="600" aria-label="Distance each way"><output id="bdout"></output></label>
+    </div>
+    <div class="ctl try">Try: <span id="presets2"><button type="button" id="pr2a" data-i="0">Start (10, 2, 600 m)</button><button type="button" id="pr2b" data-i="1">Still river</button><button type="button" id="pr2c" data-i="2">Fast river (5, 4)</button><button type="button" id="pr2d" data-i="3">Strong boat (20, 4)</button></span></div>
+    <svg class="g" id="g2" viewBox="0 0 320 130" role="img" aria-label="Bars for the time down the river, up the river and the round trip in still water"></svg>
+    <div class="cards" id="cards2"></div>
+    <p class="note">The time lost going up is more than the time gained going down, because the boat spends longer on the slow leg.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Motion is along one line and speeds are constant. Not tried on a real phone.</p>
+</div>
+
+<script>
+/*MODEL*/
+// velocities are along one line, east = +
+const relVel = (a, b) => a - b;                         // velocity of A as seen from B
+const passTime = (a, b, L) => (a === b ? null : L / Math.abs(a - b)); // L = sum of the two lengths
+const downSpeed = (u, w) => u + w;                       // boat u in still water, river w
+const upSpeed = (u, w) => u - w;
+const roundTrip = (u, w, d) => d / (u + w) + d / (u - w);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => { const f = Math.pow(10, d), s = (Math.round(x * f) / f).toString(); return (s === '-0' ? '0' : s).replace('-', '\u2212'); };
+const card = (k, v) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const arrow = (y, v, col, name) => { const x0 = 160, L = v * 3.2; const x1 = x0 + L, h = v === 0 ? 0 : (v > 0 ? -6 : 6); return '<line x1="' + x0 + '" y1="' + y + '" x2="' + x1.toFixed(1) + '" y2="' + y + '" stroke="' + col + '" stroke-width="3"/>' + (v === 0 ? '' : '<polygon points="' + x1.toFixed(1) + ',' + y + ' ' + (x1 + h).toFixed(1) + ',' + (y - 4) + ' ' + (x1 + h).toFixed(1) + ',' + (y + 4) + '" fill="' + col + '"/>') + '<text class="ts" x="6" y="' + (y + 3) + '">' + name + '</text>'; };
+
+const CT1 = ["ta","tb","tl"];
+const PR1 = [[30,20,300],[30,-20,300],[30,30,300],[30,0,300]];
+const FM1 = [v => v + ' m/s', v => v + ' m/s', v => v + ' m'];
+const calc1 = v => ({ a: v.ta, b: v.tb, L: v.tl, rel: relVel(v.ta, v.tb), t: passTime(v.ta, v.tb, v.tl) });
+const cards1 = (r) => [['A seen from B', num(r.rel, 0) + ' m/s'], ['B seen from A', num(-r.rel, 0) + ' m/s'], ['Gap changes at', num(Math.abs(r.rel), 0) + ' m/s'], ['Time to pass fully', r.t === null ? 'never (same velocity)' : num(r.t, 1) + ' s']];
+const narr1 = (r) => r.rel === 0 ? `Both trains have the same velocity. From each one the other looks <b>at rest</b>, so they never pass.` : `Train A at <b>${r.a} m/s</b>, train B at <b>${num(r.b, 0)} m/s</b>. From B, train A moves at <b>${num(r.rel, 0)} m/s</b> (${r.rel > 0 ? 'eastward' : 'westward'}). The two trains take <b>${num(r.t, 1)} s</b> to pass completely, as the ${r.L} m of train length go by at that speed.`;
+const draw1svg = (r) => `<line x1="160" y1="14" x2="160" y2="120" stroke="#d1d5db"/>` + arrow(34, r.a, '#2563eb', 'A') + arrow(64, r.b, '#16a34a', 'B') + arrow(100, r.rel, '#f97316', 'A from B') + `<text class="ts" x="8" y="124">arrows to the right mean east; 10 m/s is about 32 pixels</text>`;
+function draw1() {
+  const v = {}; CT1.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM1[k](v[id]); });
+  const r = calc1(v);
+  $('g1').innerHTML = draw1svg(r, v);
+  $('cards1').innerHTML = cards1(r, v).map(c => card(c[0], c[1])).join('');
+  $('n1').innerHTML = narr1(r, v);
+}
+$('presets1').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT1.forEach((id, k) => { $(id).value = PR1[+i][k]; }); draw1(); };
+CT1.forEach(id => { $(id).oninput = draw1; });
+
+const CT2 = ["bu","bw","bd"];
+const PR2 = [[10,2,600],[10,0,600],[5,4,600],[20,4,600]];
+const FM2 = [v => v + ' m/s', v => v + ' m/s', v => v + ' m'];
+const calc2 = v => { const u = v.bu, w = v.bw, d = v.bd; return { u, w, d, vd: downSpeed(u, w), vu: upSpeed(u, w), td: d / downSpeed(u, w), tu: d / upSpeed(u, w), tt: roundTrip(u, w, d), ts: 2 * d / u }; };
+const cards2 = (r) => [['Speed down the river', num(r.vd, 0) + ' m/s'], ['Speed up the river', num(r.vu, 0) + ' m/s'], ['Time down', num(r.td, 1) + ' s'], ['Time up', num(r.tu, 1) + ' s'], ['Round trip', num(r.tt, 1) + ' s'], ['In still water', num(r.ts, 1) + ' s']];
+const narr2 = (r) => r.w === 0 ? `With a still river the boat goes <b>${r.u} m/s</b> both ways, and the round trip is <b>${num(r.tt, 1)} s</b>.` : `The river adds <b>${r.w} m/s</b> going down (<b>${num(r.vd, 0)} m/s</b>) and takes it away going up (<b>${num(r.vu, 0)} m/s</b>). The round trip is <b>${num(r.tt, 1)} s</b>, which is <b>${num(r.tt - r.ts, 1)} s longer</b> than in still water.`;
+const draw2svg = (r) => { const sc = 290 / Math.max(r.tt, r.ts, 1); const bar = (y, a, b, col1, col2, name) => `<text class="ts" x="8" y="${y - 3}">${name}</text><rect x="8" y="${y}" width="${(a * sc).toFixed(1)}" height="16" fill="${col1}"/>` + (b ? `<rect x="${(8 + a * sc).toFixed(1)}" y="${y}" width="${(b * sc).toFixed(1)}" height="16" fill="${col2}"/>` : ''); return bar(26, r.td, r.tu, '#2563eb', '#f97316', 'with the river (blue), then against it (orange)') + bar(74, r.ts, 0, '#9ca3af', '', 'same trip in still water (grey)') + `<text class="ts" x="8" y="120">bar length is time; the round trip is always longer on a river</text>`; };
+function draw2() {
+  const v = {}; CT2.forEach((id, k) => { v[id] = +$(id).value; $(id + 'out').textContent = FM2[k](v[id]); });
+  const r = calc2(v);
+  $('g2').innerHTML = draw2svg(r, v);
+  $('cards2').innerHTML = cards2(r, v).map(c => card(c[0], c[1])).join('');
+  $('n2').innerHTML = narr2(r, v);
+}
+$('presets2').onclick = e => { const i = e.target.dataset && e.target.dataset.i; if (i === undefined) return; CT2.forEach((id, k) => { $(id).value = PR2[+i][k]; }); draw2(); };
+CT2.forEach(id => { $(id).oninput = draw2; });
+$('checks').innerHTML = ["Both panels were compared with a small-step run (tests/relative-line.test.js): the trains were moved forward in steps of 1 ms until the rear of the faster one passed the front of the other; the boat was moved forward in steps of 1 ms along its speed over the ground. The times agree within 0.2 % for 100 random cases.","Hand cases: 30 m/s past 20 m/s with 300 m of length takes 30 s; a boat of 10 m/s on a 2 m/s river over 600 m each way takes 75 + 50 = 125 s."].map(t => `<li>${t}</li>`).join('');
+draw1(); draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>
