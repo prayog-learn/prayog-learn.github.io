@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Venn diagrams: operations on sets and set identities</title>
+  <meta name="description" content="Pick a set expression with A, B and C and see which regions of the Venn diagram it shades. Then compare two expressions to find out whether they are always equal.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl select{max-width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+#s2{max-width:560px}
+:root{--sh:#7a5fd0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sh:#9b82e6}}
+svg .ln{fill:none;stroke:var(--text-primary);stroke-width:1.6}
+svg .el{font-size:15px;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+svg .nm{font-size:17px;font-weight:700;fill:var(--text-primary);text-anchor:middle}
+svg .sh{fill:var(--sh);fill-opacity:.45}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/01-sets/">Chapter 1: Sets</a></div>
+  <h1>Venn diagrams: operations and identities</h1>
+  <p class="lede">A set expression is just a choice of regions. Shade one, then put two side by side and see whether they are always the same.</p>
+
+  <h2>1. Shade a set expression</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl"><label>Show <select id="expr"></select></label></div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 340" role="img" aria-label="Venn diagram of sets A, B and C with the chosen expression shaded"></svg></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Universal set U = {1, 2, ..., 12}. A = {1, 2, 3, 4, 5, 6}, B = {2, 3, 7, 8, 9}, C = {3, 4, 5, 7, 10}. A dash (−) means difference, an apostrophe means complement, △ means symmetric difference (beyond your textbook).</p>
+  </div>
+
+  <h2>2. Are two expressions always equal?</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Left <select id="left"></select></label>
+      <label>Right <select id="right"></select></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 560 250" role="img" aria-label="Two Venn diagrams side by side, one for each expression"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">Each diagram has 8 regions, one for every way an element can be in or out of A, B and C. If two expressions shade the same regions, they are equal for every choice of A, B and C. One differing region is enough to make them different.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: three sets at most, drawn as circles; the circles are a sketch and not to scale.</p>
+</div>
+
+<script>
+/*MODEL*/
+// A region is a number 0 to 7: bit 0 = in A, bit 1 = in B, bit 2 = in C.
+const SETS = { A: [1, 2, 3, 4, 5, 6], B: [2, 3, 7, 8, 9], C: [3, 4, 5, 7, 10] };
+const U = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const EXPRS = [
+  { id: 'a-or-b', name: 'A ∪ B', f: (a, b, c) => a || b },
+  { id: 'a-and-b', name: 'A ∩ B', f: (a, b, c) => a && b },
+  { id: 'a-not-b', name: 'A − B', f: (a, b, c) => a && !b },
+  { id: 'b-not-a', name: 'B − A', f: (a, b, c) => b && !a },
+  { id: 'sym', name: 'A △ B', f: (a, b, c) => a !== b },
+  { id: 'not-a', name: "A′", f: (a, b, c) => !a },
+  { id: 'not-or', name: "(A ∪ B)′", f: (a, b, c) => !(a || b) },
+  { id: 'nand', name: "A′ ∩ B′", f: (a, b, c) => !a && !b },
+  { id: 'not-and', name: "(A ∩ B)′", f: (a, b, c) => !(a && b) },
+  { id: 'nor', name: "A′ ∪ B′", f: (a, b, c) => !a || !b },
+  { id: 'a-and-bc', name: 'A ∩ (B ∪ C)', f: (a, b, c) => a && (b || c) },
+  { id: 'ab-or-ac', name: '(A ∩ B) ∪ (A ∩ C)', f: (a, b, c) => (a && b) || (a && c) },
+  { id: 'a-or-bc', name: 'A ∪ (B ∩ C)', f: (a, b, c) => a || (b && c) },
+  { id: 'aorb-and-aorc', name: '(A ∪ B) ∩ (A ∪ C)', f: (a, b, c) => (a || b) && (a || c) },
+  { id: 'a-minus-bc', name: 'A − (B ∩ C)', f: (a, b, c) => a && !(b && c) },
+  { id: 'two-diffs', name: '(A − B) ∪ (A − C)', f: (a, b, c) => (a && !b) || (a && !c) },
+  { id: 'aorb-and-c', name: '(A ∪ B) ∩ C', f: (a, b, c) => (a || b) && c },
+];
+const byId = id => EXPRS.find(e => e.id === id);
+const inRegion = (e, r) => !!e.f(!!(r & 1), !!(r & 2), !!(r & 4));
+const regions = id => [0, 1, 2, 3, 4, 5, 6, 7].filter(r => inRegion(byId(id), r));
+const regionOf = x => (SETS.A.includes(x) ? 1 : 0) | (SETS.B.includes(x) ? 2 : 0) | (SETS.C.includes(x) ? 4 : 0);
+const members = id => U.filter(x => inRegion(byId(id), regionOf(x)));
+const differing = (l, r) => [0, 1, 2, 3, 4, 5, 6, 7].filter(k => inRegion(byId(l), k) !== inRegion(byId(r), k));
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const set = xs => '{' + xs.join(', ') + '}';
+const C3 = [[150, 135], [250, 135], [200, 220]], RAD = 85;
+// Where to write the elements of each region (index = region number), in the 400 x 340 picture.
+const AT = { 0: [350, 300], 1: [105, 110], 2: [295, 110], 3: [200, 100], 4: [200, 275], 5: [140, 195], 6: [260, 195], 7: [200, 165] };
+
+// Draw one Venn diagram into group g. Each region is filled by clipping a rectangle with the circles that
+// contain it and masking out the others, so the shading follows the model exactly.
+let uid = 0;
+function venn(g, shaded, withElements) {
+  const defs = el('defs', {}); g.appendChild(defs);
+  for (const r of shaded) {
+    const mask = el('mask', { id: 'm' + (++uid), maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 400, height: 340 });
+    mask.appendChild(el('rect', { x: 0, y: 0, width: 400, height: 340, fill: '#fff' }));
+    C3.forEach(([cx, cy], i) => { if (!(r & (1 << i))) mask.appendChild(el('circle', { cx, cy, r: RAD, fill: '#000' })); });
+    defs.appendChild(mask);
+    let inner = el('rect', { x: 8, y: 8, width: 384, height: 324, class: 'sh', mask: `url(#m${uid})`, 'data-region': r });
+    C3.forEach(([cx, cy], i) => {
+      if (!(r & (1 << i))) return;
+      const clip = el('clipPath', { id: 'k' + (++uid) }); clip.appendChild(el('circle', { cx, cy, r: RAD })); defs.appendChild(clip);
+      const wrap = el('g', { 'clip-path': `url(#k${uid})` }); wrap.appendChild(inner); inner = wrap;
+    });
+    g.appendChild(inner);
+  }
+  g.appendChild(el('rect', { x: 8, y: 8, width: 384, height: 324, rx: 8, class: 'ln' }));
+  C3.forEach(([cx, cy]) => g.appendChild(el('circle', { cx, cy, r: RAD, class: 'ln' })));
+  g.appendChild(el('text', { x: 82, y: 62, class: 'nm' }, 'A'));
+  g.appendChild(el('text', { x: 318, y: 62, class: 'nm' }, 'B'));
+  g.appendChild(el('text', { x: 200, y: 326, class: 'nm' }, 'C'));
+  g.appendChild(el('text', { x: 28, y: 32, class: 'nm' }, 'U'));
+  if (withElements) for (let r = 0; r < 8; r++) {
+    const xs = U.filter(x => regionOf(x) === r);
+    if (xs.length) g.appendChild(el('text', { x: AT[r][0], y: AT[r][1], class: 'el' }, xs.join(' ')));
+  }
+}
+
+function draw() {
+  const e = byId($('expr').value), m = members(e.id);
+  const s = $('s1'); s.innerHTML = ''; venn(s, regions(e.id), true);
+  $('n1').innerHTML = `<b>${e.name}</b> shades ${regions(e.id).length} of the 8 regions.`;
+  $('c1').innerHTML = [['Elements', set(m)], ['n of this set', m.length]].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  const L = byId($('left').value), R = byId($('right').value), d = differing(L.id, R.id);
+  const t = $('s2'); t.innerHTML = '';
+  [[L, 0], [R, 1]].forEach(([x, i]) => {
+    const g = el('g', { transform: `translate(${i * 285},0) scale(0.68)` }); venn(g, regions(x.id), false); t.appendChild(g);
+    t.appendChild(el('text', { x: i * 285 + 136, y: 244, class: 'nm' }, x.name));
+  });
+  $('n2').innerHTML = d.length ? `<b>Not the same.</b> They differ in ${d.length} of the 8 regions.` : `<b>Always equal.</b> Both shade exactly the same regions.`;
+  $('c2').innerHTML = [['Left: elements', set(members(L.id))], ['Right: elements', set(members(R.id))], ['Regions that differ', d.length]]
+    .map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+}
+
+const options = EXPRS.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+for (const [id, v] of [['expr', 'a-or-b'], ['left', 'a-and-bc'], ['right', 'ab-or-ac']]) { $(id).innerHTML = options; $(id).value = v; $(id).onchange = draw; }
+$('checks').innerHTML = [
+  'Every expression was checked against ordinary set operations on random sets (tests/venn-operations.test.js).',
+  "The identities (De Morgan and both distributive laws) come out equal, and wrong look-alikes such as (A ∪ B) ∩ C against A ∪ (B ∩ C) come out different.",
+].map(t => `<li>${t}</li>`).join('');
+draw();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

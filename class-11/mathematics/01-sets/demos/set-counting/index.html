@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Counting with Venn diagrams: two and three sets</title>
+  <meta name="description" content="Set the sizes of two or three sets and their overlaps and watch every region of the Venn diagram. See the least and greatest possible overlap.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px}
+.ctl b{min-width:2.2em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.sum{font-size:14px;color:var(--text-primary);margin:8px 0 0;padding:8px 12px;background:var(--bg-neutral);border-radius:var(--radius);font-variant-numeric:tabular-nums}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+:root{--ca:#4a86e8;--cb:#e8963a;--cc:#3fa66a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ca:#5b95f0;--cb:#f0a24f;--cc:#57bd82}}
+svg .ln{fill:none;stroke:var(--text-primary);stroke-width:1.6}
+svg .num{font-size:20px;font-weight:700;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+svg .nm{font-size:14px;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+.bad{color:var(--text-warning);font-weight:600}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/01-sets/">Chapter 1: Sets</a></div>
+  <h1>Counting with Venn diagrams</h1>
+  <p class="lede">Fill the diagram from the middle outwards and every survey question answers itself. Beyond your textbook, asked in the exam.</p>
+
+  <h2>1. Two sets</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>n(U) <input type="range" id="nu" min="20" max="100" step="1" value="60"> <b id="nuv"></b></label>
+      <label>n(A) <input type="range" id="na" min="0" max="100" step="1" value="35"> <b id="nav"></b></label>
+      <label>n(B) <input type="range" id="nb" min="0" max="100" step="1" value="30"> <b id="nbv"></b></label>
+      <label>n(A ∩ B) <input type="range" id="nab" min="0" max="100" step="1" value="12"> <b id="nabv"></b></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 260" role="img" aria-label="Two-set Venn diagram with the number of elements in each region"></svg></div>
+    <div class="sum" id="rule1"></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">If a number is impossible (for example a set bigger than U), it is moved to the nearest possible value.</p>
+  </div>
+
+  <h2>2. Three sets</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>n(A) <input type="range" id="ta" min="0" max="60" step="1" value="40"> <b id="tav"></b></label>
+      <label>n(B) <input type="range" id="tb" min="0" max="60" step="1" value="35"> <b id="tbv"></b></label>
+      <label>n(C) <input type="range" id="tc" min="0" max="60" step="1" value="30"> <b id="tcv"></b></label>
+    </div>
+    <div class="ctl">
+      <label>n(A ∩ B) <input type="range" id="ab" min="0" max="30" step="1" value="12"> <b id="abv"></b></label>
+      <label>n(B ∩ C) <input type="range" id="bc" min="0" max="30" step="1" value="10"> <b id="bcv"></b></label>
+      <label>n(C ∩ A) <input type="range" id="ca" min="0" max="30" step="1" value="8"> <b id="cav"></b></label>
+      <label>all three <input type="range" id="t" min="0" max="30" step="1" value="5"> <b id="tv"></b></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 340" role="img" aria-label="Three-set Venn diagram with the number of elements in each region"></svg></div>
+    <div class="sum" id="rule2"></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">Some data cannot happen: then a region would hold a negative number, and the picture says so.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: whole numbers only; the circles are a sketch and not to scale.</p>
+</div>
+
+<script>
+/*MODEL*/
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+function two(u, a, b, ab) {
+  a = clamp(a, 0, u); b = clamp(b, 0, u);
+  const lo = Math.max(0, a + b - u), hi = Math.min(a, b);
+  ab = clamp(ab, lo, hi);
+  return { u, a, b, ab, lo, hi, onlyA: a - ab, onlyB: b - ab, union: a + b - ab, neither: u - (a + b - ab), one: a + b - 2 * ab };
+}
+function three(a, b, c, ab, bc, ca, t) {
+  const r = { onlyA: a - ab - ca + t, onlyB: b - ab - bc + t, onlyC: c - bc - ca + t, abOnly: ab - t, bcOnly: bc - t, caOnly: ca - t, t };
+  r.possible = Object.values(r).every(v => v >= 0);
+  r.union = a + b + c - ab - bc - ca + t;
+  r.one = r.onlyA + r.onlyB + r.onlyC;
+  r.two = r.abOnly + r.bcOnly + r.caOnly;
+  return r;
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const cards = rows => rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+const circle = (s, cx, cy, r, colour) => { s.appendChild(el('circle', { cx, cy, r, fill: colour, 'fill-opacity': .28, stroke: colour, 'stroke-width': 2 })); };
+const number = (s, x, y, v) => s.appendChild(el('text', { x, y, class: 'num' }, v));
+const name = (s, x, y, v) => s.appendChild(el('text', { x, y, class: 'nm' }, v));
+
+function drawTwo() {
+  const r = two(+$('nu').value, +$('na').value, +$('nb').value, +$('nab').value);
+  for (const [id, v] of [['na', r.a], ['nb', r.b], ['nab', r.ab]]) $(id).value = v;
+  for (const [id, v] of [['nu', r.u], ['na', r.a], ['nb', r.b], ['nab', r.ab]]) $(id + 'v').textContent = v;
+  const s = $('s1'); s.innerHTML = '';
+  s.appendChild(el('rect', { x: 8, y: 8, width: 384, height: 244, rx: 8, class: 'ln' }));
+  circle(s, 155, 130, 92, 'var(--ca)'); circle(s, 245, 130, 92, 'var(--cb)');
+  name(s, 90, 40, 'A'); name(s, 310, 40, 'B'); name(s, 28, 28, 'U');
+  number(s, 105, 137, r.onlyA); number(s, 200, 137, r.ab); number(s, 295, 137, r.onlyB);
+  name(s, 200, 243, `outside both: ${r.neither}`);
+  $('n1').innerHTML = `n(A ∩ B) can be anything from <b>${r.lo}</b> to <b>${r.hi}</b> for these sizes.`;
+  $('rule1').textContent = `n(A ∪ B) = ${r.a} + ${r.b} − ${r.ab} = ${r.union}`;
+  $('c1').innerHTML = cards([['Union', r.union], ['Neither', r.neither], ['Exactly one', r.one], ['Least overlap', r.lo], ['Greatest overlap', r.hi]]);
+}
+
+function drawThree() {
+  const ids = ['ta', 'tb', 'tc', 'ab', 'bc', 'ca', 't'], v = ids.map(id => +$(id).value);
+  ids.forEach((id, i) => { $(id + 'v').textContent = v[i]; });
+  const r = three(...v);
+  const s = $('s2'); s.innerHTML = '';
+  s.appendChild(el('rect', { x: 8, y: 8, width: 384, height: 324, rx: 8, class: 'ln' }));
+  circle(s, 150, 135, 85, 'var(--ca)'); circle(s, 250, 135, 85, 'var(--cb)'); circle(s, 200, 220, 85, 'var(--cc)');
+  name(s, 82, 62, 'A'); name(s, 318, 62, 'B'); name(s, 200, 324, 'C');
+  const show = x => (r.possible ? x : '?');
+  [[105, 115, r.onlyA], [295, 115, r.onlyB], [200, 278, r.onlyC], [200, 105, r.abOnly], [258, 198, r.bcOnly], [142, 198, r.caOnly], [200, 170, r.t]].forEach(([x, y, n]) => number(s, x, y, show(n)));
+  if (r.possible) {
+    $('n2').innerHTML = `At least one of the three: <b>${r.union}</b>.`;
+    $('rule2').textContent = `${v[0]} + ${v[1]} + ${v[2]} − (${v[3]} + ${v[4]} + ${v[5]}) + ${v[6]} = ${r.union}`;
+    $('c2').innerHTML = cards([['Union', r.union], ['Exactly one', r.one], ['Exactly two', r.two], ['All three', r.t]]);
+  } else {
+    $('n2').innerHTML = '<span class="bad">Impossible data.</span> Some region would hold fewer than zero elements.';
+    $('rule2').textContent = 'No such three sets exist.';
+    $('c2').innerHTML = cards([['Union', '—'], ['Exactly one', '—'], ['Exactly two', '—'], ['All three', '—']]);
+  }
+}
+
+for (const id of ['nu', 'na', 'nb', 'nab']) $(id).oninput = drawTwo;
+for (const id of ['ta', 'tb', 'tc', 'ab', 'bc', 'ca', 't']) $(id).oninput = drawThree;
+for (const id of ['nu', 'na', 'nb', 'nab']) $(id).onchange = drawTwo;
+for (const id of ['ta', 'tb', 'tc', 'ab', 'bc', 'ca', 't']) $(id).onchange = drawThree;
+$('checks').innerHTML = [
+  'The formulas were checked against real sets of numbers built at random: two sets, then three sets (tests/set-counting.test.js).',
+  'The least and greatest overlap were checked by trying every possible placing in small universes.',
+].map(t => `<li>${t}</li>`).join('');
+drawTwo(); drawThree();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

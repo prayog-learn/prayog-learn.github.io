@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zooming into a limit</title>
+  <meta name="description" content="Zoom in on a graph to see what a function approaches, and squeeze sin x over x between two curves.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .ring{fill:none;stroke:var(--text-muted);stroke-width:1.6;stroke-dasharray:5 4}
+svg .v1{stroke:var(--accent);stroke-width:2.6}
+svg .v2{stroke:var(--text-muted);stroke-width:2.6}
+svg .v3{stroke:var(--text-primary);stroke-width:2.6;stroke-dasharray:6 3}
+svg .dot{fill:var(--accent)}
+svg .dot2{fill:var(--text-muted)}
+svg .dot3{fill:var(--bg-neutral);stroke:var(--text-primary);stroke-width:2.4}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/12-limits-derivatives/">Chapter 12: Limits and Derivatives</a></div>
+  <h1>Zooming into a limit</h1>
+  <p class="lede">A limit is about what happens near a point. Zoom in and watch both sides.</p>
+
+  <h2>1. Closer and closer</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>function <input type="range" id="f" min="1" max="3" step="1" value="1"> <span id="fv"></span></label>
+      <label>zoom <input type="range" id="k" min="0" max="3" step="1" value="0"> <span id="kv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 400" role="img" aria-label="The graph near the point, zoomed"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. Squeezing sin x / x</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>x <input type="range" id="t" min="0.1" max="1.5" step="0.1" value="1.2"> <span id="tv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 400" role="img" aria-label="cos x, sin x over x and the line 1"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: three functions and four zoom levels. Values are rounded to four decimals.</p>
+</div>
+
+<script>
+/*MODEL*/
+const FUNCS = [
+  { name: '(x² − 4)/(x − 2)', a: 2, f: x => (x * x - 4) / (x - 2), left: 4, right: 4 },
+  { name: 'sin x / x', a: 0, f: x => Math.sin(x) / x, left: 1, right: 1 },
+  { name: '|x| / x', a: 0, f: x => Math.abs(x) / x, left: -1, right: 1 },
+];
+const step = k => 10 ** -k;
+const sides = (i, k) => ({ left: FUNCS[i].f(FUNCS[i].a - step(k)), right: FUNCS[i].f(FUNCS[i].a + step(k)) });
+const squeeze = x => ({ low: Math.cos(x), mid: Math.sin(x) / x, high: 1 });
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = (v, p = 100) => String(Math.round((Math.abs(v) < 1e-9 ? 0 : v) * p) / p).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+// a + ib as text
+const cx = (a, b, p = 100) => {
+  const x = Math.round(a * p) / p, y = Math.round(b * p) / p;
+  if (y === 0) return num(x, p);
+  const im = Math.abs(y) === 1 ? 'i' : num(Math.abs(y), p) + 'i';
+  if (x === 0) return (y < 0 ? '−' : '') + im;
+  return num(x, p) + (y < 0 ? ' − ' : ' + ') + im;
+};
+// a square Argand plane from -m to m, drawn in a 400 by 400 box
+function plane(s, m, step) {
+  s.innerHTML = '';
+  const X = x => 200 + (x / m) * 180, Y = y => 200 - (y / m) * 180;
+  for (let v = -Math.floor(m / step) * step; v <= m + 1e-9; v += step) {
+    s.appendChild(el('line', { x1: X(v), y1: Y(-m), x2: X(v), y2: Y(m), class: 'grid' }));
+    s.appendChild(el('line', { x1: X(-m), y1: Y(v), x2: X(m), y2: Y(v), class: 'grid' }));
+    if (Math.abs(v) > 1e-9) s.appendChild(el('text', { x: X(v), y: Y(0) + 16, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: X(-m), y1: Y(0), x2: X(m), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(-m), x2: X(0), y2: Y(m), class: 'ax' }));
+  s.appendChild(el('text', { x: X(m) - 12, y: Y(0) - 8, class: 'tx' }, 'Re'));
+  s.appendChild(el('text', { x: X(0) + 16, y: Y(m) + 12, class: 'tx' }, 'Im'));
+  return {
+    X, Y,
+    arrow(z, cls, dot, label) {
+      s.appendChild(el('line', { x1: X(0), y1: Y(0), x2: X(z[0]), y2: Y(z[1]), class: cls }));
+      s.appendChild(el('circle', { cx: X(z[0]), cy: Y(z[1]), r: 6, class: dot }));
+      if (label) s.appendChild(el('text', { x: X(z[0]) + (z[0] < 0 ? -14 : 14), y: Y(z[1]) + (z[1] < 0 ? 18 : -10), class: 'tx' }, label));
+    },
+    ring(rad) { s.appendChild(el('circle', { cx: X(0), cy: Y(0), r: (rad / m) * 180, class: 'ring' })); },
+  };
+}
+
+function view(s, x0, x1, y0, y1) {
+  s.innerHTML = '';
+  const X = x => 20 + ((x - x0) / (x1 - x0)) * 360, Y = y => 380 - ((y - y0) / (y1 - y0)) * 360;
+  const seg = (p, q, cls) => s.appendChild(el('line', { x1: X(p[0]), y1: Y(p[1]), x2: X(q[0]), y2: Y(q[1]), class: cls }));
+  if (y0 <= 0 && y1 >= 0) seg([x0, 0], [x1, 0], 'ax');
+  if (x0 <= 0 && x1 >= 0) seg([0, y0], [0, y1], 'ax');
+  return {
+    X, Y, seg,
+    curve(f, cls) {
+      let last = null;
+      for (let i = 0; i <= 120; i++) {
+        const x = x0 + ((x1 - x0) * i) / 120, y = f(x);
+        const p = Number.isFinite(y) && y >= y0 && y <= y1 ? [x, y] : null;
+        if (p && last && Math.abs(p[1] - last[1]) < (y1 - y0) / 3) seg(last, p, cls);
+        last = p;
+      }
+    },
+    point(p, cls, label) {
+      s.appendChild(el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 6, class: cls }));
+      if (label) s.appendChild(el('text', { x: X(p[0]) + 10, y: Y(p[1]) - 10, class: 'tx' }, label));
+    },
+  };
+}
+function draw1() {
+  const i = Number($('f').value) - 1, k = Number($('k').value), F = FUNCS[i], h = step(k), v = sides(i, k);
+  $('fv').textContent = num(i + 1); $('kv').textContent = num(k);
+  const lim = F.left === F.right, mid = (F.left + F.right) / 2, half = lim ? 2 * h : 2;
+  const g = view($('s1'), F.a - 2 * h, F.a + 2 * h, mid - half, mid + half);
+  g.curve(F.f, 'v1');
+  g.point([F.a, F.left], 'dot3', '');
+  g.point([F.a, F.right], 'dot3', '');
+  g.point([F.a - h, v.left], 'dot2', '');
+  g.point([F.a + h, v.right], 'dot', '');
+  $('n1').innerHTML = F.name + ' near x = ' + num(F.a) + ': ' + (lim ? 'both sides approach <b>' + num(F.left) + '</b>.' : 'the sides approach ' + num(F.left) + ' and ' + num(F.right) + ', so there is <b>no limit</b>.');
+  cards('c1', [['Distance from the point', String(h)], ['Value on the left', num(v.left, 10000)], ['Value on the right', num(v.right, 10000)]]);
+}
+
+function draw2() {
+  const x = Number($('t').value), q = squeeze(x), g = view($('s2'), -1.6, 1.6, 0, 1.2);
+  $('tv').textContent = num(x);
+  g.curve(Math.cos, 'ring');
+  g.curve(() => 1, 'ring');
+  g.curve(u => (u === 0 ? 1 : Math.sin(u) / u), 'v1');
+  g.point([x, q.low], 'dot2', '');
+  g.point([x, q.mid], 'dot', '');
+  g.point([x, q.high], 'dot2', '');
+  $('n2').innerHTML = 'cos x &lt; sin x / x &lt; 1. As x gets small, the outer two close on <b>1</b>.';
+  cards('c2', [['cos x', num(q.low, 10000)], ['sin x / x', num(q.mid, 10000)], ['Gap from 1', num(1 - q.mid, 10000)]]);
+}
+
+for (const id of ['f', 'k']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['t']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'The values near each point were compared with the stated limits (tests/limit-zoom.test.js).',
+  'The squeeze was checked at every slider position.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slope, equation and the angle between lines</title>
+  <meta name="description" content="Move two points to see slope, inclination and equation, then compare two lines.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .ring{fill:none;stroke:var(--text-muted);stroke-width:1.6;stroke-dasharray:5 4}
+svg .v1{stroke:var(--accent);stroke-width:2.6}
+svg .v2{stroke:var(--text-muted);stroke-width:2.6}
+svg .v3{stroke:var(--text-primary);stroke-width:2.6;stroke-dasharray:6 3}
+svg .dot{fill:var(--accent)}
+svg .dot2{fill:var(--text-muted)}
+svg .dot3{fill:var(--bg-neutral);stroke:var(--text-primary);stroke-width:2.4}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/09-straight-lines/">Chapter 9: Straight Lines</a></div>
+  <h1>Slope and equation of a line</h1>
+  <p class="lede">Slope is rise over run. It is also the tangent of the angle the line makes with the x-axis.</p>
+
+  <h2>1. A line through two points</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>A x <input type="range" id="x1" min="-5" max="5" step="1" value="-2"> <span id="x1v"></span></label>
+      <label>A y <input type="range" id="y1" min="-5" max="5" step="1" value="-1"> <span id="y1v"></span></label>
+      <label>B x <input type="range" id="x2" min="-5" max="5" step="1" value="2"> <span id="x2v"></span></label>
+      <label>B y <input type="range" id="y2" min="-5" max="5" step="1" value="3"> <span id="y2v"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 400" role="img" aria-label="The line through points A and B"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. Two lines through the origin</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>slope m₁ <input type="range" id="p" min="-4" max="4" step="0.5" value="1"> <span id="pv"></span></label>
+      <label>slope m₂ <input type="range" id="q" min="-4" max="4" step="0.5" value="3"> <span id="qv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 400" role="img" aria-label="Two lines through the origin and the angle between them"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: whole-number points from −5 to 5 and slopes in steps of one half. Angles are shown to one decimal.</p>
+</div>
+
+<script>
+/*MODEL*/
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+// line through two different points with whole-number coordinates, as [a, b, c]
+function through(x1, y1, x2, y2) {
+  let a = y2 - y1, b = x1 - x2, c = -(a * x1 + b * y1);
+  const g = gcd(gcd(a, b), c) || 1;
+  a /= g; b /= g; c /= g;
+  if (a < 0 || (a === 0 && b < 0)) { a = -a; b = -b; c = -c; }
+  return [a + 0, b + 0, c + 0];
+}
+const slope = (x1, y1, x2, y2) => (x1 === x2 ? null : (y2 - y1) / (x2 - x1));
+const inclination = m => (m === null ? 90 : ((Math.atan(m) * 180) / Math.PI + 180) % 180);
+// acute angle in degrees between lines of slopes m and n
+const between = (m, n) => (Math.abs(1 + m * n) < 1e-12 ? 90 : (Math.atan(Math.abs((n - m) / (1 + m * n))) * 180) / Math.PI);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = (v, p = 100) => String(Math.round((Math.abs(v) < 1e-9 ? 0 : v) * p) / p).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+// a + ib as text
+const cx = (a, b, p = 100) => {
+  const x = Math.round(a * p) / p, y = Math.round(b * p) / p;
+  if (y === 0) return num(x, p);
+  const im = Math.abs(y) === 1 ? 'i' : num(Math.abs(y), p) + 'i';
+  if (x === 0) return (y < 0 ? '−' : '') + im;
+  return num(x, p) + (y < 0 ? ' − ' : ' + ') + im;
+};
+// a square Argand plane from -m to m, drawn in a 400 by 400 box
+function plane(s, m, step) {
+  s.innerHTML = '';
+  const X = x => 200 + (x / m) * 180, Y = y => 200 - (y / m) * 180;
+  for (let v = -Math.floor(m / step) * step; v <= m + 1e-9; v += step) {
+    s.appendChild(el('line', { x1: X(v), y1: Y(-m), x2: X(v), y2: Y(m), class: 'grid' }));
+    s.appendChild(el('line', { x1: X(-m), y1: Y(v), x2: X(m), y2: Y(v), class: 'grid' }));
+    if (Math.abs(v) > 1e-9) s.appendChild(el('text', { x: X(v), y: Y(0) + 16, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: X(-m), y1: Y(0), x2: X(m), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(-m), x2: X(0), y2: Y(m), class: 'ax' }));
+  s.appendChild(el('text', { x: X(m) - 12, y: Y(0) - 8, class: 'tx' }, 'Re'));
+  s.appendChild(el('text', { x: X(0) + 16, y: Y(m) + 12, class: 'tx' }, 'Im'));
+  return {
+    X, Y,
+    arrow(z, cls, dot, label) {
+      s.appendChild(el('line', { x1: X(0), y1: Y(0), x2: X(z[0]), y2: Y(z[1]), class: cls }));
+      s.appendChild(el('circle', { cx: X(z[0]), cy: Y(z[1]), r: 6, class: dot }));
+      if (label) s.appendChild(el('text', { x: X(z[0]) + (z[0] < 0 ? -14 : 14), y: Y(z[1]) + (z[1] < 0 ? 18 : -10), class: 'tx' }, label));
+    },
+    ring(rad) { s.appendChild(el('circle', { cx: X(0), cy: Y(0), r: (rad / m) * 180, class: 'ring' })); },
+  };
+}
+
+function grid(s, m, step) {
+  s.innerHTML = '';
+  const X = x => 200 + (x / m) * 180, Y = y => 200 - (y / m) * 180;
+  for (let v = -m; v <= m; v += step) {
+    s.appendChild(el('line', { x1: X(v), y1: Y(-m), x2: X(v), y2: Y(m), class: 'grid' }));
+    s.appendChild(el('line', { x1: X(-m), y1: Y(v), x2: X(m), y2: Y(v), class: 'grid' }));
+    if (v !== 0) s.appendChild(el('text', { x: X(v), y: Y(0) + 16, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: X(-m), y1: Y(0), x2: X(m), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(-m), x2: X(0), y2: Y(m), class: 'ax' }));
+  return {
+    X, Y,
+    seg(p, q, cls) { s.appendChild(el('line', { x1: X(p[0]), y1: Y(p[1]), x2: X(q[0]), y2: Y(q[1]), class: cls })); },
+    // the line ax + by + c = 0, clipped to the box
+    line(a, b, c, cls) {
+      const pts = [];
+      if (b !== 0) for (const x of [-m, m]) { const y = -(a * x + c) / b; if (Math.abs(y) <= m + 1e-9) pts.push([x, y]); }
+      if (a !== 0) for (const y of [-m, m]) { const x = -(b * y + c) / a; if (Math.abs(x) < m - 1e-9) pts.push([x, y]); }
+      if (pts.length > 1) this.seg(pts[0], pts[pts.length - 1], cls);
+    },
+    point(p, cls, label) {
+      s.appendChild(el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 6, class: cls }));
+      if (label) s.appendChild(el('text', { x: X(p[0]) + 14, y: Y(p[1]) - 10, class: 'tx' }, label));
+    },
+  };
+}
+// "ax + by + c = 0" as text
+const eqn = (a, b, c) => {
+  let t = '';
+  for (const [k, v] of [[a, 'x'], [b, 'y'], [c, '']]) {
+    if (Math.abs(k) < 1e-9) continue;
+    const size = Math.abs(k) === 1 && v ? '' : num(Math.abs(k));
+    t += t ? (k < 0 ? ' − ' : ' + ') + size + v : (k < 0 ? '−' : '') + size + v;
+  }
+  return t + ' = 0';
+};
+function draw1() {
+  const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map(id => Number($(id).value)), g = grid($('s1'), 6, 2);
+  for (const id of ['x1', 'y1', 'x2', 'y2']) $(id + 'v').textContent = num(Number($(id).value));
+  if (x1 === x2 && y1 === y2) {
+    g.point([x1, y1], 'dot', 'A = B');
+    $('n1').innerHTML = 'The two points are the same, so they do not fix a line.';
+    cards('c1', [['Slope', 'none'], ['Inclination', 'none'], ['Equation', 'none']]);
+    return;
+  }
+  const m = slope(x1, y1, x2, y2), e = through(x1, y1, x2, y2);
+  g.line(e[0], e[1], e[2], 'v1');
+  g.point([x1, y1], 'dot', 'A');
+  g.point([x2, y2], 'dot2', 'B');
+  $('n1').innerHTML = m === null ? 'The line is vertical: <b>no slope</b>.' : `Rise ${num(y2 - y1)} over run ${num(x2 - x1)}: slope <b>${num(m)}</b>.`;
+  cards('c1', [['Slope', m === null ? 'none' : num(m)], ['Inclination', num(inclination(m), 10) + '°'], ['Equation', eqn(e[0], e[1], e[2])]]);
+}
+
+function draw2() {
+  const m = Number($('p').value), n = Number($('q').value), g = grid($('s2'), 6, 2);
+  $('pv').textContent = num(m); $('qv').textContent = num(n);
+  g.line(m, -1, 0, 'v1');
+  g.line(n, -1, 0, 'v3');
+  const t = between(m, n), perp = Math.abs(m * n + 1) < 1e-12;
+  $('n2').innerHTML = m === n ? 'Equal slopes through the same point: the <b>same line</b>.' : perp ? 'm₁ × m₂ = −1: the lines are <b>perpendicular</b>.' : `The acute angle between the lines is <b>${num(t, 10)}°</b>.`;
+  cards('c2', [['Acute angle', num(t, 10) + '°'], ['m₁ × m₂', num(m * n)], ['Inclinations', num(inclination(m), 10) + '° and ' + num(inclination(n), 10) + '°']]);
+}
+
+for (const id of ['x1', 'y1', 'x2', 'y2']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['p', 'q']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'Both points were put into the equation at every slider position (tests/line-slope.test.js).',
+  'The angle between two lines was checked against the angle between their direction arrows.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

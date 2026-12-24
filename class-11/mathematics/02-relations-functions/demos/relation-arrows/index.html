@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relations as arrows: domain, range and types</title>
+  <meta name="description" content="Pick a rule and see the arrows, domain and range. Then edit a relation on a set and test whether it is reflexive, symmetric and transitive.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl select{max-width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .ln{fill:none;stroke:var(--text-primary);stroke-width:1.4}
+svg .ar{stroke:var(--accent);stroke-width:1.8;fill:none}
+svg .tx{font-size:16px;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+svg .dim{fill:var(--text-muted)}
+svg .cell{fill:var(--bg-neutral);stroke:var(--card);stroke-width:2;cursor:pointer}
+svg .cell.on{fill:var(--accent)}
+svg .cell.bad{stroke:#c0392b;stroke-width:3}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/02-relations-functions/">Chapter 2: Relations and Functions</a></div>
+  <h1>Relations as arrows</h1>
+  <p class="lede">A relation is just a choice of pairs. See which elements take part, then test the three special properties.</p>
+
+  <h2>1. A relation from A to B</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl"><label>Rule <select id="rule"></select></label></div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 330" role="img" aria-label="Arrow diagram from set A to set B"></svg></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">A = {1, 2, 3, 4, 5}, B = {1, 2, ..., 8}. The codomain is all of B; the range is only the elements an arrow reaches.</p>
+  </div>
+
+  <h2>2. Types of relations on one set (beyond your textbook, asked in the exam)</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl"><label>Start from <select id="preset"></select></label></div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 300" role="img" aria-label="Grid of pairs on the set one to five; a filled square means the pair is in the relation"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">The set is {1, 2, 3, 4, 5}. Rows are the first entry a, columns the second entry b. A filled square means a is related to b. Tap a square to add or remove a pair. A red border marks a pair that is missing or breaks a property.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: small sets only; five elements in the grid.</p>
+</div>
+
+<script>
+/*MODEL*/
+const A = [1, 2, 3, 4, 5], B = [1, 2, 3, 4, 5, 6, 7, 8];
+const RULES = [
+  { id: 'plus3', name: 'b = a + 3', f: (a, b) => b === a + 3 },
+  { id: 'double', name: 'b = 2a', f: (a, b) => b === 2 * a },
+  { id: 'square', name: 'b = a²', f: (a, b) => b === a * a },
+  { id: 'sum6', name: 'a + b = 6', f: (a, b) => a + b === 6 },
+  { id: 'divides', name: 'a divides b', f: (a, b) => b % a === 0 },
+  { id: 'dist', name: 'b = |a − 3| + 1', f: (a, b) => b === Math.abs(a - 3) + 1 },
+];
+const ruleBy = id => RULES.find(r => r.id === id);
+const pairs = id => A.flatMap(a => B.filter(b => ruleBy(id).f(a, b)).map(b => [a, b]));
+const uniq = xs => [...new Set(xs)].sort((x, y) => x - y);
+const domainOf = ps => uniq(ps.map(p => p[0]));
+const rangeOf = ps => uniq(ps.map(p => p[1]));
+// A function from A: every element of A has exactly one image.
+const isFunction = ps => A.every(a => ps.filter(p => p[0] === a).length === 1);
+
+const PRESETS = [
+  { id: 'equal', name: 'a = b', f: (a, b) => a === b },
+  { id: 'le', name: 'a ≤ b', f: (a, b) => a <= b },
+  { id: 'lt', name: 'a < b', f: (a, b) => a < b },
+  { id: 'near', name: '|a − b| ≤ 1', f: (a, b) => Math.abs(a - b) <= 1 },
+  { id: 'parity', name: 'a − b is even', f: (a, b) => (a - b) % 2 === 0 },
+  { id: 'sum6', name: 'a + b = 6', f: (a, b) => a + b === 6 },
+  { id: 'divides', name: 'a divides b', f: (a, b) => b % a === 0 },
+  { id: 'empty', name: 'no pairs', f: () => false },
+];
+const key = (a, b) => a + ',' + b;
+const relationOf = id => new Set(A.flatMap(a => A.filter(b => PRESETS.find(p => p.id === id).f(a, b)).map(b => key(a, b))));
+// Each test returns null when the property holds, or the missing pair (with the pairs that force it).
+function reflexiveFault(R) { for (const a of A) if (!R.has(key(a, a))) return { missing: [a, a], because: [] }; return null; }
+function symmetricFault(R) { for (const a of A) for (const b of A) if (R.has(key(a, b)) && !R.has(key(b, a))) return { missing: [b, a], because: [[a, b]] }; return null; }
+function transitiveFault(R) {
+  for (const a of A) for (const b of A) for (const c of A) if (R.has(key(a, b)) && R.has(key(b, c)) && !R.has(key(a, c))) return { missing: [a, c], because: [[a, b], [b, c]] };
+  return null;
+}
+function classes(R) {
+  if (reflexiveFault(R) || symmetricFault(R) || transitiveFault(R)) return null;
+  const seen = new Set(), out = [];
+  for (const a of A) if (!seen.has(a)) { const c = A.filter(b => R.has(key(a, b))); c.forEach(x => seen.add(x)); out.push(c); }
+  return out;
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const set = xs => '{' + xs.join(', ') + '}';
+const pairText = p => `(${p[0]}, ${p[1]})`;
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+
+let R = relationOf('le');
+
+function drawArrows() {
+  const id = $('rule').value, ps = pairs(id), s = $('s1');
+  s.innerHTML = '';
+  const defs = el('defs', {}), mk = el('marker', { id: 'tip', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' });
+  mk.appendChild(el('path', { d: 'M0 0L10 5L0 10z', fill: 'var(--accent)' })); defs.appendChild(mk); s.appendChild(defs);
+  const ay = a => 70 + (a - 1) * 55, by = b => 38 + (b - 1) * 38;
+  s.appendChild(el('ellipse', { cx: 90, cy: 178, rx: 38, ry: 140, class: 'ln' }));
+  s.appendChild(el('ellipse', { cx: 310, cy: 172, rx: 38, ry: 156, class: 'ln' }));
+  s.appendChild(el('text', { x: 90, y: 20, class: 'tx' }, 'A'));
+  s.appendChild(el('text', { x: 310, y: 12, class: 'tx' }, 'B'));
+  const dom = domainOf(ps), ran = rangeOf(ps);
+  A.forEach(a => s.appendChild(el('text', { x: 90, y: ay(a) + 5, class: dom.includes(a) ? 'tx' : 'tx dim' }, a)));
+  B.forEach(b => s.appendChild(el('text', { x: 310, y: by(b) + 5, class: ran.includes(b) ? 'tx' : 'tx dim' }, b)));
+  ps.forEach(([a, b]) => s.appendChild(el('line', { x1: 102, y1: ay(a), x2: 298, y2: by(b), class: 'ar', 'marker-end': 'url(#tip)' })));
+  const fn = isFunction(ps);
+  $('n1').innerHTML = `<b>${ruleBy(id).name}</b> gives ${ps.length} arrow${ps.length === 1 ? '' : 's'}. ${fn ? 'Every element of A has exactly one arrow, so this is a function from A to B.' : 'It is not a function from A to B.'}`;
+  cards('c1', [['Pairs', ps.map(pairText).join(' ') || 'none'], ['Domain', set(dom)], ['Range', set(ran)]]);
+}
+
+function drawGrid() {
+  const s = $('s2'); s.innerHTML = '';
+  const faults = [reflexiveFault(R), symmetricFault(R), transitiveFault(R)];
+  const first = faults.find(f => f);
+  const size = 46, x0 = 110, y0 = 40;
+  s.appendChild(el('text', { x: x0 + 115, y: 16, class: 'tx' }, 'b →'));
+  s.appendChild(el('text', { x: 40, y: y0 + 120, class: 'tx' }, 'a ↓'));
+  A.forEach((a, i) => {
+    s.appendChild(el('text', { x: x0 - 16, y: y0 + i * size + 29, class: 'tx' }, a));
+    s.appendChild(el('text', { x: x0 + i * size + 23, y: y0 - 6, class: 'tx' }, a));
+    A.forEach((b, j) => {
+      let cls = 'cell' + (R.has(key(a, b)) ? ' on' : '');
+      if (first && first.missing[0] === a && first.missing[1] === b) cls += ' bad';
+      const c = el('rect', { x: x0 + j * size, y: y0 + i * size, width: size, height: size, rx: 6, class: cls, id: `cell-${a}-${b}`, tabindex: 0, role: 'button', 'aria-label': `pair ${a}, ${b}` });
+      const flip = () => { const k = key(a, b); if (R.has(k)) R.delete(k); else R.add(k); drawGrid(); };
+      c.addEventListener('click', flip);
+      c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+      s.appendChild(c);
+    });
+  });
+  const say = f => !f ? 'Yes' : `No: ${pairText(f.missing)} is missing`;
+  cards('c2', [['Reflexive', say(faults[0])], ['Symmetric', say(faults[1])], ['Transitive', say(faults[2])], ['Pairs in R', R.size]]);
+  const c = classes(R);
+  $('n2').innerHTML = c ? `<b>Equivalence relation.</b> It splits the set into ${c.length} class${c.length === 1 ? '' : 'es'}: ${c.map(set).join(', ')}.`
+    : `<b>Not an equivalence relation.</b> ${first.because.length ? `${first.because.map(pairText).join(' and ')} in R would need ${pairText(first.missing)}.` : `The pair ${pairText(first.missing)} is needed.`}`;
+}
+
+$('rule').innerHTML = RULES.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+$('rule').onchange = drawArrows;
+$('preset').innerHTML = PRESETS.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+$('preset').value = 'le';
+$('preset').onchange = () => { R = relationOf($('preset').value); drawGrid(); };
+$('checks').innerHTML = [
+  'Domain, range and the function test were compared with a second count on every rule (tests/relation-arrows.test.js).',
+  'The three property tests were compared with a matrix method on 2000 random relations.',
+].map(t => `<li>${t}</li>`).join('');
+drawArrows();
+drawGrid();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

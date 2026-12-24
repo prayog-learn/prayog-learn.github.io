@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pascal's triangle</title>
+  <meta name="description" content="Grow Pascal's triangle row by row, read an expansion from a row and see how each entry comes from the two above.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+svg .cell{fill:var(--bg-neutral);stroke:var(--border,#ccc);stroke-width:1}
+svg .row{fill:var(--card);stroke:var(--accent);stroke-width:2}
+svg .hit{fill:var(--accent);stroke:var(--accent)}
+svg .par{fill:var(--card);stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3}
+svg .bar{fill:var(--bg-neutral);stroke:var(--accent);stroke-width:1.5}
+svg .tx{font-size:11px;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+svg .on{fill:var(--card);font-weight:700}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/07-binomial-theorem/">Chapter 7: Binomial Theorem</a></div>
+  <h1>Pascal's triangle</h1>
+  <p class="lede">Every entry is the sum of the two above it, and each row gives an expansion.</p>
+
+  <h2>1. A row and its expansion</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Row n <input type="range" id="n" min="0" max="10" step="1" value="4"> <span id="nv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 280" role="img" aria-label="Pascal's triangle with row n marked"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. One entry from the two above</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Row n <input type="range" id="m" min="2" max="10" step="1" value="5"> <span id="mv"></span></label>
+      <label>Place r <input type="range" id="r" min="0" max="10" step="1" value="2"> <span id="rv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 280" role="img" aria-label="Pascal's triangle with one entry and the two entries above it marked"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">Places are counted from 0.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+</div>
+
+<script>
+/*MODEL*/
+function row(n) {
+  let a = [1];
+  for (let i = 0; i < n; i++) a = [1, ...a.slice(1).map((v, j) => v + a[j]), 1];
+  return a;
+}
+const rowSum = n => row(n).reduce((s, v) => s + v, 0);
+// The two entries above place r of row n; outside the triangle counts as 0.
+const above = (n, r) => { const p = row(n - 1); return [p[r - 1] || 0, p[r] || 0]; };
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || (d === '-' ? '⁻' : d)).join('');
+const num = v => String(v).replace('-', '−');
+function triangle(s, cls) {
+  s.innerHTML = '';
+  for (let n = 0; n <= 10; n++) row(n).forEach((v, r) => {
+    const x = 200 + (r - n / 2) * 36, y = 14 + n * 25, k = cls(n, r);
+    s.appendChild(el('rect', { x: x - 16, y: y - 11, width: 32, height: 22, rx: 5, class: k }));
+    s.appendChild(el('text', { x, y: y + 4, class: k === 'hit' ? 'tx on' : 'tx' }, String(v)));
+  });
+}
+function expansion(n) {
+  return row(n).map((c, r) => {
+    const a = n - r ? 'a' + (n - r > 1 ? sup(n - r) : '') : '', b = r ? 'b' + (r > 1 ? sup(r) : '') : '';
+    return (c === 1 && (a || b) ? '' : c) + a + b;
+  }).join(' + ');
+}
+function draw1() {
+  const n = Number($('n').value); $('nv').textContent = n;
+  triangle($('s1'), i => (i === n ? 'row' : 'cell'));
+  $('n1').innerHTML = `Row ${n} has <b>${n + 1}</b> entries: ${row(n).join(', ')}.`;
+  cards('c1', [['(a + b)' + sup(n), expansion(n)], ['Sum of the row', `${rowSum(n)} = 2${sup(n)}`]]);
+}
+function draw2() {
+  const n = Number($('m').value); const r = Math.min(Number($('r').value), n);
+  $('mv').textContent = n; $('rv').textContent = r;
+  const [l, q] = above(n, r);
+  triangle($('s2'), (i, j) => (i === n && j === r ? 'hit' : i === n - 1 && (j === r - 1 || j === r) ? 'par' : 'cell'));
+  const v = row(n)[r];
+  $('n2').innerHTML = r === 0 || r === n ? `Place ${r} is an end of row ${n}, so it is <b>1</b>.` : `Place ${r} of row ${n} is ${l} + ${q} = <b>${v}</b>.`;
+  cards('c2', [['Entry', `C(${n}, ${r}) = ${v}`], ['From above', `${l} + ${q}`]]);
+}
+for (const id of ['n']) $(id).oninput = draw1;
+for (const id of ['m', 'r']) $(id).oninput = draw2;
+$('checks').innerHTML = ['Every entry up to row 10 was compared with the factorial formula, and each row sum with a power of 2 (tests/pascal-triangle.test.js).'].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

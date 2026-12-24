@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A point in space and the distance between two points</title>
+  <meta name="description" content="Move a point in three dimensions, read its octant and distances, and see the distance between two points as a box diagonal.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .ring{fill:none;stroke:var(--text-muted);stroke-width:1.6;stroke-dasharray:5 4}
+svg .v1{stroke:var(--accent);stroke-width:2.6}
+svg .v2{stroke:var(--text-muted);stroke-width:2.6}
+svg .v3{stroke:var(--text-primary);stroke-width:2.6;stroke-dasharray:6 3}
+svg .dot{fill:var(--accent)}
+svg .dot2{fill:var(--text-muted)}
+svg .dot3{fill:var(--bg-neutral);stroke:var(--text-primary);stroke-width:2.4}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/11-three-dimensional-geometry/">Chapter 11: Three Dimensional Geometry</a></div>
+  <h1>A point in space</h1>
+  <p class="lede">Three numbers fix a point. The distance between two points is the diagonal of a box.</p>
+
+  <h2>1. Where is P?</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>x <input type="range" id="x" min="-4" max="4" step="1" value="2"> <span id="xv"></span></label>
+      <label>y <input type="range" id="y" min="-4" max="4" step="1" value="3"> <span id="yv"></span></label>
+      <label>z <input type="range" id="z" min="-4" max="4" step="1" value="4"> <span id="zv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 400" role="img" aria-label="Three axes, a box and the point P"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. From A to B</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>B x <input type="range" id="u" min="-4" max="4" step="1" value="3"> <span id="uv"></span></label>
+      <label>B y <input type="range" id="v" min="-4" max="4" step="1" value="4"> <span id="vv"></span></label>
+      <label>B z <input type="range" id="w" min="-4" max="4" step="1" value="4"> <span id="wv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 400" role="img" aria-label="A box with diagonal from A to B"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: whole numbers from −4 to 4. The picture is a flat drawing of space, so lengths along x look shorter. A is fixed at (1, −2, −2).</p>
+</div>
+
+<script>
+/*MODEL*/
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+// '' when the point is on a coordinate plane
+function octant(x, y, z) {
+  if (!x || !y || !z) return '';
+  const quad = x > 0 ? (y > 0 ? 0 : 3) : (y > 0 ? 1 : 2);
+  return ROMAN[quad + (z > 0 ? 0 : 4)];
+}
+const fromAxes = (x, y, z) => [Math.hypot(y, z), Math.hypot(x, z), Math.hypot(x, y)];
+const distance = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = (v, p = 100) => String(Math.round((Math.abs(v) < 1e-9 ? 0 : v) * p) / p).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+// a + ib as text
+const cx = (a, b, p = 100) => {
+  const x = Math.round(a * p) / p, y = Math.round(b * p) / p;
+  if (y === 0) return num(x, p);
+  const im = Math.abs(y) === 1 ? 'i' : num(Math.abs(y), p) + 'i';
+  if (x === 0) return (y < 0 ? '−' : '') + im;
+  return num(x, p) + (y < 0 ? ' − ' : ' + ') + im;
+};
+// a square Argand plane from -m to m, drawn in a 400 by 400 box
+function plane(s, m, step) {
+  s.innerHTML = '';
+  const X = x => 200 + (x / m) * 180, Y = y => 200 - (y / m) * 180;
+  for (let v = -Math.floor(m / step) * step; v <= m + 1e-9; v += step) {
+    s.appendChild(el('line', { x1: X(v), y1: Y(-m), x2: X(v), y2: Y(m), class: 'grid' }));
+    s.appendChild(el('line', { x1: X(-m), y1: Y(v), x2: X(m), y2: Y(v), class: 'grid' }));
+    if (Math.abs(v) > 1e-9) s.appendChild(el('text', { x: X(v), y: Y(0) + 16, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: X(-m), y1: Y(0), x2: X(m), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(-m), x2: X(0), y2: Y(m), class: 'ax' }));
+  s.appendChild(el('text', { x: X(m) - 12, y: Y(0) - 8, class: 'tx' }, 'Re'));
+  s.appendChild(el('text', { x: X(0) + 16, y: Y(m) + 12, class: 'tx' }, 'Im'));
+  return {
+    X, Y,
+    arrow(z, cls, dot, label) {
+      s.appendChild(el('line', { x1: X(0), y1: Y(0), x2: X(z[0]), y2: Y(z[1]), class: cls }));
+      s.appendChild(el('circle', { cx: X(z[0]), cy: Y(z[1]), r: 6, class: dot }));
+      if (label) s.appendChild(el('text', { x: X(z[0]) + (z[0] < 0 ? -14 : 14), y: Y(z[1]) + (z[1] < 0 ? 18 : -10), class: 'tx' }, label));
+    },
+    ring(rad) { s.appendChild(el('circle', { cx: X(0), cy: Y(0), r: (rad / m) * 180, class: 'ring' })); },
+  };
+}
+
+function space(s, m) {
+  s.innerHTML = '';
+  const k = 130 / m, P = ([x, y, z]) => [200 + k * (y - 0.55 * x), 210 - k * (z - 0.4 * x)];
+  const seg = (p, q, cls) => { const a = P(p), b = P(q); s.appendChild(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: cls })); };
+  const text = (p, t) => { const a = P(p); s.appendChild(el('text', { x: a[0] + 8, y: a[1] - 8, class: 'tx' }, t)); };
+  for (const [i, n] of [[0, 'x'], [1, 'y'], [2, 'z']]) {
+    const lo = [0, 0, 0], hi = [0, 0, 0];
+    lo[i] = -m; hi[i] = m;
+    seg(lo, hi, 'ax');
+    text(hi, n);
+  }
+  return {
+    seg,
+    box(p, q) {
+      const c = i => [i & 1 ? q[0] : p[0], i & 2 ? q[1] : p[1], i & 4 ? q[2] : p[2]];
+      for (let i = 0; i < 8; i++) for (const bit of [1, 2, 4]) if (!(i & bit)) seg(c(i), c(i | bit), 'ring');
+    },
+    point(p, cls, label) {
+      const a = P(p);
+      s.appendChild(el('circle', { cx: a[0], cy: a[1], r: 6, class: cls }));
+      if (label) text(p, label);
+    },
+  };
+}
+const triple = p => '(' + p.map(v => num(v)).join(', ') + ')';
+function draw1() {
+  const p = ['x', 'y', 'z'].map(id => Number($(id).value)), s = space($('s1'), 4), o = octant(p[0], p[1], p[2]), a = fromAxes(p[0], p[1], p[2]);
+  ['x', 'y', 'z'].forEach((id, i) => ($(id + 'v').textContent = num(p[i])));
+  s.box([0, 0, 0], p);
+  s.seg([0, 0, 0], p, 'v3');
+  s.point(p, 'dot', 'P');
+  $('n1').innerHTML = o ? 'P = ' + triple(p) + ' is in <b>octant ' + o + '</b>.' : 'P = ' + triple(p) + ' is on a coordinate plane, so it is in <b>no octant</b>.';
+  cards('c1', [['From the XY, YZ, ZX planes', [p[2], p[0], p[1]].map(v => num(Math.abs(v))).join(', ')], ['From the x, y, z axes', a.map(v => num(v)).join(', ')], ['From the origin', num(distance([0, 0, 0], p))]]);
+}
+
+function draw2() {
+  const A = [1, -2, -2], B = ['u', 'v', 'w'].map(id => Number($(id).value)), s = space($('s2'), 4), d = B.map((v, i) => v - A[i]);
+  ['u', 'v', 'w'].forEach((id, i) => ($(id + 'v').textContent = num(B[i])));
+  s.box(A, B);
+  s.seg(A, B, 'v1');
+  s.point(A, 'dot2', 'A');
+  s.point(B, 'dot', 'B');
+  $('n2').innerHTML = 'The box has edges ' + d.map(v => num(Math.abs(v))).join(', ') + '. Its diagonal AB is <b>' + num(distance(A, B)) + '</b>.';
+  cards('c2', [['A', triple(A)], ['Sum of squares', num(d.reduce((t, v) => t + v * v, 0))], ['AB', num(distance(A, B))]]);
+}
+
+for (const id of ['x', 'y', 'z']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['u', 'v', 'w']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'The octant was checked against the table of signs at every position (tests/space-point.test.js).',
+  'The distance was checked by using Pythagoras twice.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

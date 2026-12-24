@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Endless and special sums</title>
+  <meta name="description" content="Watch the partial sums of a geometric series close in on a limit, and see odd numbers build squares.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+svg .ax{stroke:var(--text-primary);stroke-width:1.2}
+svg .ray{stroke:var(--accent);stroke-width:7;stroke-linecap:round}
+svg .cell{fill:var(--bg-neutral);stroke:var(--border,#ccc);stroke-width:1}
+svg .row{fill:var(--card);stroke:var(--accent);stroke-width:2}
+svg .hit{fill:var(--accent);stroke:var(--accent)}
+svg .par{fill:var(--card);stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3}
+svg .bar{fill:var(--bg-neutral);stroke:var(--accent);stroke-width:1.5}
+svg .tx{font-size:11px;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+svg .on{fill:var(--card);font-weight:700}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/08-sequences-series/">Chapter 8: Sequences and Series</a></div>
+  <h1>Endless and special sums</h1>
+  <p class="lede">Beyond your textbook, asked in the exam: a sum with endless terms can still have a value.</p>
+
+  <h2>1. A sum that never ends</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>a <input type="range" id="a" min="1" max="8" step="1" value="4"> <span id="av"></span></label>
+      <label>r, in quarters <input type="range" id="h" min="-3" max="3" step="1" value="2"> <span id="hv"></span></label>
+      <label>terms added <input type="range" id="n" min="1" max="10" step="1" value="3"> <span id="nv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 170" role="img" aria-label="Bars for the sum after 1, 2, 3 and more terms, with a dashed line at the sum to infinity"></svg></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Each bar is the sum so far. The dashed line is a ÷ (1 − r).</p>
+  </div>
+
+  <h2>2. Odd numbers make squares</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>n <input type="range" id="m" min="1" max="10" step="1" value="4"> <span id="mv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 220" role="img" aria-label="A square of dots built in L shaped layers of 1, 3, 5 and more dots"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">The newest layer is filled.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+</div>
+
+<script>
+/*MODEL*/
+const partial = (a, r, n) => { let s = 0, t = a; const out = []; for (let i = 0; i < n; i++) { s += t; out.push(s); t *= r; } return out; };
+const limit = (a, r) => a / (1 - r);
+const odds = n => Array.from({ length: n }, (_, i) => 2 * i + 1);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+var NS = 'http://www.w3.org/2000/svg';
+var el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+var cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+var sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || (d === '-' ? '⁻' : d)).join('');
+var num = v => String(v).replace('-', '−');
+const two = v => num(Math.round(v * 1000) / 1000);
+function draw1() {
+  const a = Number($('a').value), h = Number($('h').value), n = Number($('n').value), r = h / 4;
+  $('av').textContent = a; $('hv').textContent = num(h); $('nv').textContent = n;
+  const sums = partial(a, r, n), L = limit(a, r), s = $('s1'); s.innerHTML = '';
+  const top = Math.max(L, ...sums) * 1.1, w = 380 / 10;
+  sums.forEach((v, i) => {
+    const y = 130 * v / top, x = 10 + i * w;
+    s.appendChild(el('rect', { x: x + 3, y: 150 - y, width: w - 6, height: y, rx: 3, class: i === n - 1 ? 'hit' : 'bar' }));
+    s.appendChild(el('text', { x: x + w / 2, y: 163, class: 'tx' }, String(i + 1)));
+  });
+  s.appendChild(el('line', { x1: 8, y1: 150 - 130 * L / top, x2: 392, y2: 150 - 130 * L / top, class: 'par' }));
+  $('n1').innerHTML = `With r = ${two(r)}, the sum to infinity is <b>${two(L)}</b>.`;
+  cards('c1', [['Sum of ' + n + ' terms', two(sums[n - 1])], ['Still to go', two(Math.abs(L - sums[n - 1]))]]);
+}
+function draw2() {
+  const n = Number($('m').value); $('mv').textContent = n;
+  const s = $('s2'); s.innerHTML = '';
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) s.appendChild(el('circle', { cx: 100 + j * 21, cy: 15 + i * 21, r: 8, class: Math.max(i, j) === n - 1 ? 'hit' : 'cell' }));
+  $('n2').innerHTML = `${odds(n).join(' + ')} = <b>${n * n}</b>.`;
+  cards('c2', [['Newest layer', String(2 * n - 1)], ['All dots', `${n}² = ${n * n}`]]);
+}
+for (const id of ['a', 'h', 'n']) $(id).oninput = draw1;
+for (const id of ['m']) $(id).oninput = draw2;
+$('checks').innerHTML = ['The limit was compared with adding hundreds of terms, and the dot counts with squares (tests/series-sums.test.js).'].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

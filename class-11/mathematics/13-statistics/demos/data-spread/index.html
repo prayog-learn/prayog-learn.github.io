@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spread of data</title>
+  <meta name="description" content="Move five observations and watch the mean, median, mean deviation, variance and standard deviation change.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+svg .ax{stroke:var(--text-primary);stroke-width:1.2}
+svg .ray{stroke:var(--accent);stroke-width:3}
+svg .cell{fill:var(--bg-neutral);stroke:var(--border,#ccc);stroke-width:1}
+svg .row{fill:var(--card);stroke:var(--accent);stroke-width:2}
+svg .hit{fill:var(--accent);stroke:var(--accent)}
+svg .par{fill:var(--card);stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3}
+svg .bar{fill:var(--bg-neutral);stroke:var(--accent);stroke-width:1.5}
+svg .tx{font-size:11px;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+svg .on{fill:var(--card);font-weight:700}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/13-statistics/">Chapter 13: Statistics</a></div>
+  <h1>Spread of data</h1>
+  <p class="lede">The centre says where the data are. The spread says how far they lie from it.</p>
+
+  <h2>1. Centre and mean deviation</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>x1 <input type="range" id="v1" min="0" max="20" step="1" value="4"> <span id="v1v"></span></label>
+      <label>x2 <input type="range" id="v2" min="0" max="20" step="1" value="6"> <span id="v2v"></span></label>
+      <label>x3 <input type="range" id="v3" min="0" max="20" step="1" value="8"> <span id="v3v"></span></label>
+      <label>x4 <input type="range" id="v4" min="0" max="20" step="1" value="10"> <span id="v4v"></span></label>
+      <label>x5 <input type="range" id="v5" min="0" max="20" step="1" value="17"> <span id="v5v"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 130" role="img" aria-label="Five dots on a number line with the mean and median marked"></svg></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Solid line: median. Dashed line: mean.</p>
+  </div>
+
+  <h2>2. Variance: squares of the deviations</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>spread d <input type="range" id="d" min="0" max="6" step="1" value="2"> <span id="dv"></span></label>
+      <label>outlier <input type="range" id="o" min="10" max="20" step="1" value="10"> <span id="ov"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 170" role="img" aria-label="Bars showing the squared deviation of each of five observations"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">The data are 10 − d, 10 − d/2, 10 + d/2, 10 + d and the outlier value.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+</div>
+
+<script>
+/*MODEL*/
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const median = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+const meanDev = (a, c) => mean(a.map(v => Math.abs(v - c)));
+const variance = a => { const m = mean(a); return mean(a.map(v => (v - m) ** 2)); };
+const sample = (d, o) => [10 - d, 10 - d / 2, 10 + d / 2, 10 + d, o];
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+var NS = 'http://www.w3.org/2000/svg';
+var el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+var cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+var sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || (d === '-' ? '⁻' : d)).join('');
+var num = v => String(v).replace('-', '−');
+const two = v => num(Math.round(v * 100) / 100);
+function dots(s, values, y, lo, hi, marks) {
+  const X = v => 20 + (v - lo) * 360 / (hi - lo);
+  s.appendChild(el('line', { x1: 14, y1: y, x2: 386, y2: y, class: 'ax' }));
+  for (let v = lo; v <= hi; v += (hi - lo) / 10) s.appendChild(el('text', { x: X(v), y: y + 16, class: 'tx' }, num(v)));
+  const seen = {};
+  values.forEach(v => { seen[v] = (seen[v] || 0) + 1; s.appendChild(el('circle', { cx: X(v), cy: y - 9 - (seen[v] - 1) * 14, r: 6, class: 'hit' })); });
+  marks.forEach(([v, label, cls]) => { s.appendChild(el('line', { x1: X(v), y1: y - 76, x2: X(v), y2: y, class: cls })); s.appendChild(el('text', { x: X(v), y: y - 80 - (cls === 'par' ? 12 : 0), class: 'tx' }, label)); });
+}
+function draw1() {
+  const a = ["v1","v2","v3","v4","v5"].map(id => { const v = Number($(id).value); $(id + 'v').textContent = v; return v; });
+  const s = $('s1'); s.innerHTML = '';
+  const m = mean(a), md = median(a);
+  dots(s, a, 108, 0, 20, [[md, 'median', 'ray'], [m, 'mean', 'par']]);
+  $('n1').innerHTML = `Mean <b>${two(m)}</b>, median <b>${two(md)}</b>, range <b>${Math.max(...a) - Math.min(...a)}</b>.`;
+  cards('c1', [['Mean deviation about the mean', two(meanDev(a, m))], ['Mean deviation about the median', two(meanDev(a, md))]]);
+}
+function draw2() {
+  const d = Number($('d').value), o = Number($('o').value); $('dv').textContent = d; $('ov').textContent = o;
+  const a = sample(d, o), m = mean(a), sq = a.map(v => (v - m) ** 2), top = Math.max(1, ...sq);
+  const s = $('s2'); s.innerHTML = '';
+  sq.forEach((q, i) => {
+    const h = 110 * q / top, x = 20 + i * 74;
+    s.appendChild(el('rect', { x, y: 135 - h, width: 56, height: Math.max(h, 1), rx: 3, class: i === 4 ? 'hit' : 'bar' }));
+    s.appendChild(el('text', { x: x + 28, y: 129 - h, class: 'tx' }, two(q)));
+    s.appendChild(el('text', { x: x + 28, y: 152, class: 'tx' }, 'x = ' + two(a[i])));
+  });
+  $('n2').innerHTML = `Mean <b>${two(m)}</b>. The bars are the squared distances from it.`;
+  cards('c2', [['Variance', two(variance(a))], ['Standard deviation', two(Math.sqrt(variance(a)))]]);
+}
+for (const id of ["v1","v2","v3","v4","v5"]) $(id).oninput = draw1;
+for (const id of ['d', 'o']) $(id).oninput = draw2;
+$('checks').innerHTML = ['Variance was compared with the mean of the squares minus the square of the mean, and the median was checked to give the least mean deviation (tests/data-spread.test.js).'].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

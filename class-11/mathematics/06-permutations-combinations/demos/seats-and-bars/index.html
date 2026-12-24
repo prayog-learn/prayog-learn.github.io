@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Round tables and stars and bars</title>
+  <meta name="description" content="Turn a round table to see which seatings are the same, and place bars among stars to share identical objects.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px}
+.ctl b{min-width:2.2em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+svg text{font-family:inherit;fill:var(--text-primary);text-anchor:middle}
+svg .seat{fill:var(--bg-neutral);stroke:var(--accent);stroke-width:2}
+svg .bar{stroke:var(--accent);stroke-width:4}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/06-permutations-combinations/">Chapter 6: Permutations and Combinations</a></div>
+  <h1>Round tables and stars and bars</h1>
+  <p class="lede">Two ideas the exam loves: when do two seatings count as one, and how many ways are there to share identical things? Beyond your textbook, asked in the exam.</p>
+
+  <h2>1. Turning the table</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>people, n <input type="range" id="sn" min="3" max="8" step="1" value="5"> <b id="snv"></b></label>
+      <label>turn by seats <input type="range" id="turn" min="0" max="7" step="1" value="0"> <b id="turnv"></b></label>
+      <label>counting <select id="kind"><option value="table">round table</option><option value="neck">necklace</option><option value="row">straight row</option></select></label>
+      <label><input type="checkbox" id="flip"> flip over</label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 230" role="img" aria-label="People seated around a table"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. Stars and bars</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>identical sweets, n <input type="range" id="bn" min="3" max="10" step="1" value="7"> <b id="bnv"></b></label>
+      <label>children, r <input type="range" id="br" min="2" max="4" step="1" value="3"> <b id="brv"></b></label>
+      <label>each child gets <select id="min"><option value="0">none or more</option><option value="1">at least one</option></select></label>
+    </div>
+    <div class="ctl">
+      <label>show way number <input type="range" id="pick" min="1" max="286" step="1" value="1"> <b id="pickv"></b></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 90" role="img" aria-label="Sweets as stars cut into shares by bars"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: up to 8 people, 10 sweets and 4 children.</p>
+</div>
+
+<script>
+/*MODEL*/
+const fact = k => (k <= 1 ? 1 : k * fact(k - 1));
+const comb = (n, r) => (r < 0 || r > n ? 0 : fact(n) / fact(r) / fact(n - r));
+const seating = (n, turn, flip) => Array.from({ length: n }, (_, i) => ((flip ? turn - i : turn + i) % n + n) % n);
+const counts = n => ({ row: fact(n), table: fact(n - 1), neck: fact(n - 1) / 2 });
+function shares(n, r, min) {
+  if (r === 1) return n >= min ? [[n]] : [];
+  const out = [];
+  for (let x = min; x <= n; x++) for (const rest of shares(n - x, r - 1, min)) out.push([x, ...rest]);
+  return out;
+}
+const formula = (n, r, min) => (min ? comb(n - 1, r - 1) : comb(n + r - 1, r - 1));
+/*END MODEL*/
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const cards = rows => rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+const wire = (ids, draw) => ids.forEach(id => { $(id).oninput = draw; $(id).onchange = draw; });
+$('checks').innerHTML = ["The round table and necklace counts were checked by listing every row and grouping the ones that are turns or flips of each other.","The stars and bars counts were checked by listing every share (tests/seats-and-bars.test.js)."].map(t => `<li>${t}</li>`).join('');
+
+function drawSeats() {
+  const n = +$('sn').value, kind = $('kind').value;
+  const turn = +$('turn').value % n, flip = $('flip').checked;
+  $('snv').textContent = n; $('turnv').textContent = turn;
+  const order = seating(n, turn, flip), s = $('s1'); s.innerHTML = '';
+  if (kind !== 'row') s.appendChild(el('circle', { cx: 200, cy: 115, r: 62, class: 'seat' }));
+  order.forEach((p, i) => {
+    const t = 2 * Math.PI * i / n - Math.PI / 2;
+    const x = kind === 'row' ? (i + .5) * 400 / n : 200 + 90 * Math.cos(t), y = kind === 'row' ? 115 : 115 + 90 * Math.sin(t);
+    s.appendChild(el('circle', { cx: x, cy: y, r: 18, class: 'seat' }));
+    s.appendChild(el('text', { x, y: y + 5, 'font-size': 15 }, 'ABCDEFGH'[p]));
+  });
+  const c = counts(n), moved = turn !== 0 || flip;
+  const same = !moved || (kind === 'table' && !flip) || kind === 'neck';
+  $('n1').innerHTML = !moved ? 'Turn or flip the seating and see if it counts as new.' : same ? '<b>Same</b> seating: it is counted once.' : '<b>Different</b> seating: it is counted separately.';
+  $('c1').innerHTML = cards([['Straight row, n!', c.row], ['Round table, (n−1)!', c.table], ['Necklace, (n−1)!/2', c.neck]]);
+}
+function drawBars() {
+  const n = +$('bn').value, r = +$('br').value, min = +$('min').value;
+  const list = shares(n, r, min);
+  if (!list.length) {
+    $('bnv').textContent = n; $('brv').textContent = r; $('pickv').textContent = 0; $('s2').innerHTML = '';
+    $('n2').innerHTML = `No way: ${n} sweets cannot give each of ${r} children at least one.`;
+    $('c2').innerHTML = cards([['Bars used', r - 1], ['Ways', 0]]);
+    return;
+  }
+  const pick = Math.min(+$('pick').value, list.length);
+  $('pick').value = pick; $('bnv').textContent = n; $('brv').textContent = r; $('pickv').textContent = pick;
+  const s = $('s2'); s.innerHTML = '';
+  const share = list[pick - 1], w = 380 / (n + r - 1);
+  let k = 0;
+  share.forEach((x, child) => {
+    for (let i = 0; i < x; i++, k++) s.appendChild(el('text', { x: 10 + (k + .5) * w, y: 50, 'font-size': 24 }, '★'));
+    if (child < r - 1) { const bx = 10 + (k + .5) * w; s.appendChild(el('line', { x1: bx, y1: 20, x2: bx, y2: 65, class: 'bar' })); k++; }
+  });
+  $('n2').innerHTML = `Way ${pick} of <b>${list.length}</b>: the children get ${share.join(', ')}.`;
+  $('c2').innerHTML = cards([['Bars used', r - 1], ['Ways', formula(n, r, min)], ['Formula', min ? `C(${n - 1}, ${r - 1})` : `C(${n + r - 1}, ${r - 1})`]]);
+}
+wire(['sn', 'turn', 'kind', 'flip'], drawSeats); wire(['bn', 'br', 'min', 'pick'], drawBars);
+drawSeats(); drawBars();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

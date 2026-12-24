@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radians, the unit circle and the sine wave</title>
+  <meta name="description" content="Turn a point round the unit circle and read the angle in degrees and radians, its sine, cosine and tangent, then watch the graph.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .circ{fill:none;stroke:var(--text-muted);stroke-width:2}
+svg .arc{fill:none;stroke:var(--accent);stroke-width:5}
+svg .rad{stroke:var(--accent);stroke-width:2.4}
+svg .part{stroke:var(--text-primary);stroke-width:2;stroke-dasharray:6 4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .dot{fill:var(--accent)}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/03-trigonometry/">Chapter 3: Trigonometric Functions</a></div>
+  <h1>Radians, the unit circle and the sine wave</h1>
+  <p class="lede">Turn a point round a circle of radius 1. The arc it travels is the angle in radians; its two coordinates are the cosine and the sine.</p>
+
+  <h2>1. The angle and the point</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Angle <input type="range" id="a" min="-360" max="720" step="15" value="45"> <span id="av"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 400" role="img" aria-label="Unit circle with the chosen angle, its arc and the point"></svg></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Dashed lines show the two coordinates. A turn past 360° goes round again to the same point.</p>
+  </div>
+
+  <h2>2. From the circle to the graph</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Function <select id="fn"><option value="sin">sin x</option><option value="cos">cos x</option><option value="tan">tan x</option></select></label>
+      <label>x <input type="range" id="x" min="0" max="360" step="15" value="30"> <span id="xv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 320" role="img" aria-label="Graph of the chosen function from 0 to 360 degrees"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: angles move in steps of 15 degrees. The tangent graph is cut off above 4 and below −4.</p>
+</div>
+
+<script>
+/*MODEL*/
+const rad = d => (d * Math.PI) / 180;
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+// An angle in degrees (a multiple of 15) as a multiple of pi, e.g. -150 -> "−5π/6".
+function radText(deg) {
+  if (deg === 0) return '0';
+  const g = gcd(deg, 180), num = deg / g, den = 180 / g;
+  const n = Math.abs(num) === 1 ? 'π' : `${Math.abs(num)}π`;
+  return `${num < 0 ? '−' : ''}${n}${den === 1 ? '' : `/${den}`}`;
+}
+const clean = v => (Math.abs(v) < 1e-9 ? 0 : v);
+const point = deg => ({ cos: clean(Math.cos(rad(deg))), sin: clean(Math.sin(rad(deg))) });
+function value(fn, deg) {
+  const p = point(deg);
+  if (fn === 'sin') return p.sin;
+  if (fn === 'cos') return p.cos;
+  return p.cos === 0 ? NaN : clean(p.sin / p.cos);
+}
+// Which quadrant, or "axis" when the point is on an axis.
+function place(deg) {
+  const d = ((deg % 360) + 360) % 360;
+  return d % 90 === 0 ? 'on an axis' : ['I', 'II', 'III', 'IV'][Math.floor(d / 90)];
+}
+const FACTS = {
+  sin: { period: '2π (360°)', range: '[−1, 1]' },
+  cos: { period: '2π (360°)', range: '[−1, 1]' },
+  tan: { period: 'π (180°)', range: 'all real numbers' },
+};
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = v => (Number.isFinite(v) ? String(Math.round(v * 1000) / 1000).replace('-', '−') : 'not defined');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+
+function draw1() {
+  const d = Number($('a').value), p = point(d), s = $('s1'), R = 140, X = x => 200 + x * R, Y = y => 200 - y * R;
+  $('av').textContent = `${num(d)}°`;
+  s.innerHTML = '';
+  s.appendChild(el('line', { x1: 20, y1: 200, x2: 380, y2: 200, class: 'ax' }));
+  s.appendChild(el('line', { x1: 200, y1: 20, x2: 200, y2: 380, class: 'ax' }));
+  s.appendChild(el('circle', { cx: 200, cy: 200, r: R, class: 'circ' }));
+  // the arc, drawn as short steps; a second turn is drawn slightly outside the first
+  let path = '';
+  for (let t = 0; t <= Math.abs(d); t += 3) {
+    const a = Math.sign(d) * t, r = R + 6 * Math.floor(t / 360);
+    path += `${t ? 'L' : 'M'}${(200 + r * Math.cos(rad(a))).toFixed(1)} ${(200 - r * Math.sin(rad(a))).toFixed(1)}`;
+  }
+  if (path) s.appendChild(el('path', { d: path, class: 'arc' }));
+  s.appendChild(el('line', { x1: X(p.cos), y1: Y(p.sin), x2: X(p.cos), y2: 200, class: 'part' }));
+  s.appendChild(el('line', { x1: X(p.cos), y1: Y(p.sin), x2: 200, y2: Y(p.sin), class: 'part' }));
+  s.appendChild(el('line', { x1: 200, y1: 200, x2: X(p.cos), y2: Y(p.sin), class: 'rad' }));
+  s.appendChild(el('circle', { cx: X(p.cos), cy: Y(p.sin), r: 7, class: 'dot' }));
+  s.appendChild(el('text', { x: 372, y: 192, class: 'tx' }, '1'));
+  s.appendChild(el('text', { x: 214, y: 32, class: 'tx' }, '1'));
+  $('n1').innerHTML = `<b>${num(d)}°</b> is <b>${radText(d)}</b> radians. The point is (${num(p.cos)}, ${num(p.sin)}).`;
+  const where = place(d);
+  cards('c1', [['Degrees', `${num(d)}°`], ['Radians', radText(d)], ['cos (first coordinate)', num(p.cos)], ['sin (second coordinate)', num(p.sin)], ['Quadrant', where]]);
+}
+
+function draw2() {
+  const fn = $('fn').value, x = Number($('x').value), y = value(fn, x), s = $('s2');
+  const top = fn === 'tan' ? 4 : 1.25, X = d => 30 + (d / 360) * 350, Y = v => 160 - (v / top) * 130;
+  $('xv').textContent = `${num(x)}°`;
+  s.innerHTML = '';
+  for (let d = 0; d <= 360; d += 90) {
+    s.appendChild(el('line', { x1: X(d), y1: 25, x2: X(d), y2: 295, class: 'grid' }));
+    s.appendChild(el('text', { x: X(d), y: 312, class: 'tx' }, d ? radText(d) : '0'));
+  }
+  for (const v of fn === 'tan' ? [-2, 2] : [-1, 1]) {
+    s.appendChild(el('line', { x1: 30, y1: Y(v), x2: 380, y2: Y(v), class: 'grid' }));
+    s.appendChild(el('text', { x: 16, y: Y(v) + 5, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: 30, y1: 160, x2: 380, y2: 160, class: 'ax' }));
+  s.appendChild(el('line', { x1: 30, y1: 25, x2: 30, y2: 295, class: 'ax' }));
+  let d = '', last = null;
+  for (let i = 0; i <= 720; i++) {
+    const v = value(fn, i / 2);
+    if (!Number.isFinite(v) || Math.abs(v) > top) { last = null; continue; }
+    d += `${last === null || Math.abs(v - last) > 1 ? 'M' : 'L'}${X(i / 2).toFixed(1)} ${Y(v).toFixed(1)}`;
+    last = v;
+  }
+  s.appendChild(el('path', { d, class: 'g' }));
+  const shown = Number.isFinite(y) && Math.abs(y) <= top;
+  if (shown) s.appendChild(el('circle', { cx: X(x), cy: Y(y), r: 7, class: 'dot' }));
+  $('n2').innerHTML = `At x = <b>${radText(x)}</b>, ${fn} x is <b>${num(y)}</b>${Number.isFinite(y) && !shown ? ' (off the picture)' : ''}.`;
+  cards('c2', [[`${fn} x`, num(y)], ['Period', FACTS[fn].period], ['Range', FACTS[fn].range]]);
+}
+
+for (const id of ['a']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['fn', 'x']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'The radian fractions, quadrants and values were checked for every angle step (tests/unit-circle.test.js).',
+  'The periods and ranges shown were checked against values of the functions on a fine grid.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

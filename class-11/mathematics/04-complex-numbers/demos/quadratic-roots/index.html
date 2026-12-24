@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where the roots of a quadratic are</title>
+  <meta name="description" content="Change b and c in x² + bx + c and watch the graph, the discriminant and the two roots on the Argand plane.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .ring{fill:none;stroke:var(--text-muted);stroke-width:1.6;stroke-dasharray:5 4}
+svg .v1{stroke:var(--accent);stroke-width:2.6}
+svg .v2{stroke:var(--text-muted);stroke-width:2.6}
+svg .v3{stroke:var(--text-primary);stroke-width:2.6;stroke-dasharray:6 3}
+svg .dot{fill:var(--accent)}
+svg .dot2{fill:var(--text-muted)}
+svg .dot3{fill:var(--bg-neutral);stroke:var(--text-primary);stroke-width:2.4}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/04-complex-numbers/">Chapter 4: Complex Numbers</a></div>
+  <h1>Roots of x² + bx + c = 0</h1>
+  <p class="lede">Beyond your textbook, asked in the exam. Real roots are where the graph meets the axis. When it misses, the roots leave the real line.</p>
+
+  <h2>1. The graph and the discriminant</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>b <input type="range" id="b" min="-6" max="6" step="1" value="-2"> <span id="bv"></span></label>
+      <label>c <input type="range" id="c" min="-8" max="12" step="1" value="-3"> <span id="cv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 320" role="img" aria-label="Graph of y equals x squared plus b x plus c"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. The two roots as points</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>b <input type="range" id="q" min="-6" max="6" step="1" value="-4"> <span id="qv"></span></label>
+      <label>c <input type="range" id="w" min="-8" max="12" step="1" value="3"> <span id="wv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 400" role="img" aria-label="The two roots on the Argand plane"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: the leading coefficient is 1, b runs from −6 to 6 and c from −8 to 12. The graph is cut off above y = 30.</p>
+</div>
+
+<script>
+/*MODEL*/
+const disc = (b, c) => b * b - 4 * c;
+// the two roots of x^2 + bx + c as [re, im], smaller real part or negative imaginary part first
+function quadRoots(b, c) {
+  const D = disc(b, c), h = Math.sqrt(Math.abs(D)) / 2, m = 0 - b / 2;
+  return D >= 0 ? [[m - h, 0], [m + h, 0]] : [[m, 0 - h], [m, h]];
+}
+const kind = (b, c) => (disc(b, c) > 0 ? 'two real roots' : disc(b, c) === 0 ? 'one repeated real root' : 'two non-real conjugate roots');
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = (v, p = 100) => String(Math.round((Math.abs(v) < 1e-9 ? 0 : v) * p) / p).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+// a + ib as text
+const cx = (a, b, p = 100) => {
+  const x = Math.round(a * p) / p, y = Math.round(b * p) / p;
+  if (y === 0) return num(x, p);
+  const im = Math.abs(y) === 1 ? 'i' : num(Math.abs(y), p) + 'i';
+  if (x === 0) return (y < 0 ? '−' : '') + im;
+  return num(x, p) + (y < 0 ? ' − ' : ' + ') + im;
+};
+// a square Argand plane from -m to m, drawn in a 400 by 400 box
+function plane(s, m, step) {
+  s.innerHTML = '';
+  const X = x => 200 + (x / m) * 180, Y = y => 200 - (y / m) * 180;
+  for (let v = -Math.floor(m / step) * step; v <= m + 1e-9; v += step) {
+    s.appendChild(el('line', { x1: X(v), y1: Y(-m), x2: X(v), y2: Y(m), class: 'grid' }));
+    s.appendChild(el('line', { x1: X(-m), y1: Y(v), x2: X(m), y2: Y(v), class: 'grid' }));
+    if (Math.abs(v) > 1e-9) s.appendChild(el('text', { x: X(v), y: Y(0) + 16, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: X(-m), y1: Y(0), x2: X(m), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(-m), x2: X(0), y2: Y(m), class: 'ax' }));
+  s.appendChild(el('text', { x: X(m) - 12, y: Y(0) - 8, class: 'tx' }, 'Re'));
+  s.appendChild(el('text', { x: X(0) + 16, y: Y(m) + 12, class: 'tx' }, 'Im'));
+  return {
+    X, Y,
+    arrow(z, cls, dot, label) {
+      s.appendChild(el('line', { x1: X(0), y1: Y(0), x2: X(z[0]), y2: Y(z[1]), class: cls }));
+      s.appendChild(el('circle', { cx: X(z[0]), cy: Y(z[1]), r: 6, class: dot }));
+      if (label) s.appendChild(el('text', { x: X(z[0]) + (z[0] < 0 ? -14 : 14), y: Y(z[1]) + (z[1] < 0 ? 18 : -10), class: 'tx' }, label));
+    },
+    ring(rad) { s.appendChild(el('circle', { cx: X(0), cy: Y(0), r: (rad / m) * 180, class: 'ring' })); },
+  };
+}
+
+function draw1() {
+  const b = Number($('b').value), c = Number($('c').value), D = disc(b, c), z = quadRoots(b, c), s = $('s1');
+  $('bv').textContent = num(b); $('cv').textContent = num(c);
+  s.innerHTML = '';
+  const X = x => 200 + (x / 8) * 180, Y = y => 220 - y * 6.5;
+  for (let v = -8; v <= 8; v += 2) {
+    s.appendChild(el('line', { x1: X(v), y1: Y(30), x2: X(v), y2: Y(-14), class: 'grid' }));
+    s.appendChild(el('text', { x: X(v), y: Y(0) + 16, class: 'tx' }, num(v)));
+  }
+  for (const v of [-10, 10, 20, 30]) {
+    s.appendChild(el('line', { x1: X(-8), y1: Y(v), x2: X(8), y2: Y(v), class: 'grid' }));
+    s.appendChild(el('text', { x: X(0) + 14, y: Y(v) + 5, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: X(-8), y1: Y(0), x2: X(8), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(30), x2: X(0), y2: Y(-14), class: 'ax' }));
+  let d = '', pen = false;
+  for (let i = -320; i <= 320; i++) {
+    const x = i / 40, y = x * x + b * x + c;
+    if (y > 30 || y < -17) { pen = false; continue; }
+    d += `${pen ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
+    pen = true;
+  }
+  s.appendChild(el('path', { d, class: 'g' }));
+  if (D >= 0) for (const [x] of z) s.appendChild(el('circle', { cx: X(x), cy: Y(0), r: 6, class: 'dot' }));
+  $('n1').innerHTML = `D = b² − 4c = <b>${num(D)}</b>, so there are <b>${kind(b, c)}</b>.`;
+  cards('c1', [['Discriminant', num(D)], ['Roots', D === 0 ? num(z[0][0]) : D > 0 ? `${num(z[0][0])} and ${num(z[1][0])}` : `${cx(z[0][0], z[0][1])} and ${cx(z[1][0], z[1][1])}`], ['Lowest point of graph', `(${num(-b / 2)}, ${num(c - (b * b) / 4)})`]]);
+}
+
+function draw2() {
+  const b = Number($('q').value), c = Number($('w').value), D = disc(b, c), z = quadRoots(b, c), pl = plane($('s2'), 8, 2);
+  $('qv').textContent = num(b); $('wv').textContent = num(c);
+  pl.arrow(z[0], 'v1', 'dot', '');
+  pl.arrow(z[1], 'v2', 'dot3', '');
+  $('n2').innerHTML = D >= 0 ? `Both roots are on the real axis: <b>${num(z[0][0])}</b> and <b>${num(z[1][0])}</b>.` : `The roots are mirror images in the real axis: <b>${cx(z[0][0], z[0][1])}</b> and <b>${cx(z[1][0], z[1][1])}</b>.`;
+  cards('c2', [['Sum of roots = −b', num(0 - b)], ['Product of roots = c', num(c)], ['Each root has modulus', D < 0 ? num(Math.sqrt(c)) : 'differs for real roots']]);
+}
+
+for (const id of ['b', 'c']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['q', 'w']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'Every pair of roots at every slider point was put back into the equation (tests/quadratic-roots.test.js).',
+  'The roots were also found a second way, by a step-by-step numerical search, and the two agree.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Distance, foot and image of a point</title>
+  <meta name="description" content="Drop a perpendicular from a point to a line, find the mirror image, and see the shortest path that touches a line.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .ring{fill:none;stroke:var(--text-muted);stroke-width:1.6;stroke-dasharray:5 4}
+svg .v1{stroke:var(--accent);stroke-width:2.6}
+svg .v2{stroke:var(--text-muted);stroke-width:2.6}
+svg .v3{stroke:var(--text-primary);stroke-width:2.6;stroke-dasharray:6 3}
+svg .dot{fill:var(--accent)}
+svg .dot2{fill:var(--text-muted)}
+svg .dot3{fill:var(--bg-neutral);stroke:var(--text-primary);stroke-width:2.4}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/09-straight-lines/">Chapter 9: Straight Lines</a></div>
+  <h1>Foot, distance and image</h1>
+  <p class="lede">The shortest path is beyond your textbook, asked in the exam.</p>
+
+  <h2>1. From a point to a line</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>P x <input type="range" id="x" min="-5" max="5" step="1" value="4"> <span id="xv"></span></label>
+      <label>P y <input type="range" id="y" min="-5" max="5" step="1" value="5"> <span id="yv"></span></label>
+      <label>a <input type="range" id="a" min="-4" max="4" step="1" value="1"> <span id="av"></span></label>
+      <label>b <input type="range" id="b" min="-4" max="4" step="1" value="1"> <span id="bv"></span></label>
+      <label>c <input type="range" id="c" min="-6" max="6" step="1" value="-3"> <span id="cv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 400" role="img" aria-label="A point, the line, the foot of the perpendicular and the image"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. Shortest path from A to B by way of the x-axis</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>P x <input type="range" id="p" min="-5" max="5" step="0.5" value="0"> <span id="pv"></span></label>
+      <label>B height <input type="range" id="h" min="1" max="5" step="1" value="2"> <span id="hv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 400" role="img" aria-label="Path from A to a point P on the x-axis and on to B"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: whole-number points and coefficients. A = (−4, 4) is fixed and B has x = 4.</p>
+</div>
+
+<script>
+/*MODEL*/
+// foot, image and distance for the point (x, y) and the line ax + by + c = 0 (a, b not both 0)
+function drop(x, y, a, b, c) {
+  const k = (a * x + b * y + c) / (a * a + b * b);
+  return { foot: [x - a * k, y - b * k], image: [x - 2 * a * k, y - 2 * b * k], d: Math.abs(k) * Math.hypot(a, b) };
+}
+// A = (-4, 4), B = (4, h), P = (p, 0)
+const path = (p, h) => Math.hypot(p + 4, 4) + Math.hypot(4 - p, h);
+const best = h => ({ x: -4 + (8 * 4) / (4 + h), len: Math.hypot(8, 4 + h) });
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = (v, p = 100) => String(Math.round((Math.abs(v) < 1e-9 ? 0 : v) * p) / p).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+// a + ib as text
+const cx = (a, b, p = 100) => {
+  const x = Math.round(a * p) / p, y = Math.round(b * p) / p;
+  if (y === 0) return num(x, p);
+  const im = Math.abs(y) === 1 ? 'i' : num(Math.abs(y), p) + 'i';
+  if (x === 0) return (y < 0 ? '−' : '') + im;
+  return num(x, p) + (y < 0 ? ' − ' : ' + ') + im;
+};
+// a square Argand plane from -m to m, drawn in a 400 by 400 box
+function plane(s, m, step) {
+  s.innerHTML = '';
+  const X = x => 200 + (x / m) * 180, Y = y => 200 - (y / m) * 180;
+  for (let v = -Math.floor(m / step) * step; v <= m + 1e-9; v += step) {
+    s.appendChild(el('line', { x1: X(v), y1: Y(-m), x2: X(v), y2: Y(m), class: 'grid' }));
+    s.appendChild(el('line', { x1: X(-m), y1: Y(v), x2: X(m), y2: Y(v), class: 'grid' }));
+    if (Math.abs(v) > 1e-9) s.appendChild(el('text', { x: X(v), y: Y(0) + 16, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: X(-m), y1: Y(0), x2: X(m), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(-m), x2: X(0), y2: Y(m), class: 'ax' }));
+  s.appendChild(el('text', { x: X(m) - 12, y: Y(0) - 8, class: 'tx' }, 'Re'));
+  s.appendChild(el('text', { x: X(0) + 16, y: Y(m) + 12, class: 'tx' }, 'Im'));
+  return {
+    X, Y,
+    arrow(z, cls, dot, label) {
+      s.appendChild(el('line', { x1: X(0), y1: Y(0), x2: X(z[0]), y2: Y(z[1]), class: cls }));
+      s.appendChild(el('circle', { cx: X(z[0]), cy: Y(z[1]), r: 6, class: dot }));
+      if (label) s.appendChild(el('text', { x: X(z[0]) + (z[0] < 0 ? -14 : 14), y: Y(z[1]) + (z[1] < 0 ? 18 : -10), class: 'tx' }, label));
+    },
+    ring(rad) { s.appendChild(el('circle', { cx: X(0), cy: Y(0), r: (rad / m) * 180, class: 'ring' })); },
+  };
+}
+
+function grid(s, m, step) {
+  s.innerHTML = '';
+  const X = x => 200 + (x / m) * 180, Y = y => 200 - (y / m) * 180;
+  for (let v = -m; v <= m; v += step) {
+    s.appendChild(el('line', { x1: X(v), y1: Y(-m), x2: X(v), y2: Y(m), class: 'grid' }));
+    s.appendChild(el('line', { x1: X(-m), y1: Y(v), x2: X(m), y2: Y(v), class: 'grid' }));
+    if (v !== 0) s.appendChild(el('text', { x: X(v), y: Y(0) + 16, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: X(-m), y1: Y(0), x2: X(m), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(-m), x2: X(0), y2: Y(m), class: 'ax' }));
+  return {
+    X, Y,
+    seg(p, q, cls) { s.appendChild(el('line', { x1: X(p[0]), y1: Y(p[1]), x2: X(q[0]), y2: Y(q[1]), class: cls })); },
+    // the line ax + by + c = 0, clipped to the box
+    line(a, b, c, cls) {
+      const pts = [];
+      if (b !== 0) for (const x of [-m, m]) { const y = -(a * x + c) / b; if (Math.abs(y) <= m + 1e-9) pts.push([x, y]); }
+      if (a !== 0) for (const y of [-m, m]) { const x = -(b * y + c) / a; if (Math.abs(x) < m - 1e-9) pts.push([x, y]); }
+      if (pts.length > 1) this.seg(pts[0], pts[pts.length - 1], cls);
+    },
+    point(p, cls, label) {
+      s.appendChild(el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 6, class: cls }));
+      if (label) s.appendChild(el('text', { x: X(p[0]) + 14, y: Y(p[1]) - 10, class: 'tx' }, label));
+    },
+  };
+}
+// "ax + by + c = 0" as text
+const eqn = (a, b, c) => {
+  let t = '';
+  for (const [k, v] of [[a, 'x'], [b, 'y'], [c, '']]) {
+    if (Math.abs(k) < 1e-9) continue;
+    const size = Math.abs(k) === 1 && v ? '' : num(Math.abs(k));
+    t += t ? (k < 0 ? ' − ' : ' + ') + size + v : (k < 0 ? '−' : '') + size + v;
+  }
+  return t + ' = 0';
+};
+function draw1() {
+  const [x, y, a, b, c] = ['x', 'y', 'a', 'b', 'c'].map(id => Number($(id).value)), g = grid($('s1'), 8, 2);
+  for (const id of ['x', 'y', 'a', 'b', 'c']) $(id + 'v').textContent = num(Number($(id).value));
+  g.point([x, y], 'dot', 'P');
+  if (a === 0 && b === 0) {
+    $('n1').innerHTML = 'With a = 0 and b = 0 there is no line.';
+    cards('c1', [['Distance', 'none'], ['Foot', 'none'], ['Image', 'none']]);
+    return;
+  }
+  const o = drop(x, y, a, b, c);
+  g.line(a, b, c, 'v1');
+  g.seg([x, y], o.image, 'v3');
+  g.point(o.foot, 'dot2', 'F');
+  g.point(o.image, 'dot3', 'P′');
+  $('n1').innerHTML = o.d < 1e-9 ? `P is on the line ${eqn(a, b, c)}.` : `P is <b>${num(o.d)}</b> from the line ${eqn(a, b, c)}.`;
+  cards('c1', [['Distance', num(o.d)], ['Foot F', `(${num(o.foot[0])}, ${num(o.foot[1])})`], ['Image P′', `(${num(o.image[0])}, ${num(o.image[1])})`]]);
+}
+
+function draw2() {
+  const p = Number($('p').value), h = Number($('h').value), g = grid($('s2'), 6, 2), m = best(h);
+  $('pv').textContent = num(p); $('hv').textContent = num(h);
+  g.seg([-4, 4], [p, 0], 'v1');
+  g.seg([p, 0], [4, h], 'v1');
+  g.seg([-4, 4], [4, -h], 'v3');
+  g.point([-4, 4], 'dot', 'A');
+  g.point([4, h], 'dot', 'B');
+  g.point([4, -h], 'dot3', 'B′');
+  g.point([p, 0], 'dot2', 'P');
+  $('n2').innerHTML = `AP + PB = <b>${num(path(p, h))}</b>. The least possible is ${num(m.len)}, the straight distance from A to the image B′.`;
+  cards('c2', [['AP + PB', num(path(p, h), 1000)], ['Least value', num(m.len)], ['Best P x', num(m.x)]]);
+}
+
+for (const id of ['x', 'y', 'a', 'b', 'c']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['p', 'h']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'The foot was checked to lie on the line with the join at right angles to it (tests/foot-image.test.js).',
+  'The least path was checked against a fine search along the axis.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

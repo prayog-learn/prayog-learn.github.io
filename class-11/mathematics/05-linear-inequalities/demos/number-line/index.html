@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solving inequalities on the number line</title>
+  <meta name="description" content="Change the numbers in a linear inequality and watch the solution ray move, including the sign reversal. Then find the common part of two inequalities.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .ray{stroke:var(--accent);stroke-width:7;stroke-linecap:round;fill:none}
+svg .dot{fill:var(--accent);stroke:var(--accent);stroke-width:2.5}
+svg .hole{fill:var(--card);stroke:var(--accent);stroke-width:2.5}
+svg .tx{font-size:12px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+svg .nm{font-size:14px;font-weight:600;fill:var(--text-primary);text-anchor:start;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/05-linear-inequalities/">Chapter 5: Linear Inequalities</a></div>
+  <h1>Solving on the number line</h1>
+  <p class="lede">Solve like an equation, but watch the sign when you divide by a negative number.</p>
+
+  <h2>1. One inequality: ax + b &lt; c</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>a <input type="range" id="a" min="-4" max="4" step="1" value="2"> <span id="av"></span></label>
+      <label>b <input type="range" id="b" min="-8" max="8" step="1" value="3"> <span id="bv"></span></label>
+      <label>c <input type="range" id="c" min="-8" max="8" step="1" value="7"> <span id="cv"></span></label>
+      <label>Sign <select id="op"><option value="lt">&lt;</option><option value="le">≤</option><option value="gt">&gt;</option><option value="ge">≥</option></select></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 80" role="img" aria-label="Number line showing the solution set"></svg></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">A filled dot is included, an open circle is not. The line shows −10 to 10.</p>
+  </div>
+
+  <h2>2. Two inequalities together</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>x &gt; p, p <input type="range" id="p" min="-8" max="8" step="1" value="-2"> <span id="pv"></span></label>
+      <label>x ≤ q, q <input type="range" id="q" min="-8" max="8" step="1" value="5"> <span id="qv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 210" role="img" aria-label="Three number lines: each inequality and their common part"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: whole-number coefficients only.</p>
+</div>
+
+<script>
+/*MODEL*/
+const OPS = { lt: '<', le: '≤', gt: '>', ge: '≥' };
+const FLIP = { lt: 'gt', le: 'ge', gt: 'lt', ge: 'le' };
+const holds = (op, l, r) => (op === 'lt' ? l < r : op === 'le' ? l <= r : op === 'gt' ? l > r : l >= r);
+const gcd = (m, n) => (n ? gcd(n, m % n) : Math.abs(m));
+function frac(n, d) {
+  if (d < 0) { n = -n; d = -d; }
+  const g = gcd(n, d) || 1; n /= g; d /= g;
+  return (n < 0 ? '−' : '') + (d === 1 ? String(Math.abs(n)) : `${Math.abs(n)}/${d}`);
+}
+// Solve a x + b (op) c. kind: 'ray' (x op bound), 'all' or 'none'.
+function solve(a, b, c, op) {
+  if (a === 0) return { kind: holds(op, b, c) ? 'all' : 'none' };
+  return { kind: 'ray', op: a < 0 ? FLIP[op] : op, bound: (c - b) / a, text: frac(c - b, a), flipped: a < 0 };
+}
+function interval(s) {
+  if (s.kind === 'all') return '(−∞, ∞)';
+  if (s.kind === 'none') return '∅';
+  return { lt: `(−∞, ${s.text})`, le: `(−∞, ${s.text}]`, gt: `(${s.text}, ∞)`, ge: `[${s.text}, ∞)` }[s.op];
+}
+const num = v => String(v).replace('-', '−');
+const both = (p, q) => (p < q ? `(${num(p)}, ${num(q)}]` : '∅');
+const integersIn = (p, q) => Math.max(0, q - p);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+const X = v => 200 + v * 18;
+function axis(s, y) {
+  s.appendChild(el('line', { x1: X(-10.6), y1: y, x2: X(10.6), y2: y, class: 'ax' }));
+  for (let v = -10; v <= 10; v++) {
+    s.appendChild(el('line', { x1: X(v), y1: y - 3, x2: X(v), y2: y + 3, class: 'ax' }));
+    if (v % 2 === 0) s.appendChild(el('text', { x: X(v), y: y + 18, class: 'tx' }, num(v)));
+  }
+}
+const seg = (s, y, lo, hi) => { if (hi > lo) s.appendChild(el('line', { x1: X(lo), y1: y, x2: X(hi), y2: y, class: 'ray' })); };
+const end = (s, y, v, closed) => { if (Math.abs(v) <= 10.6) s.appendChild(el('circle', { cx: X(v), cy: y, r: 6, class: closed ? 'dot' : 'hole' })); };
+const clamp = v => Math.max(-10.6, Math.min(10.6, v));
+
+function draw1() {
+  const a = Number($('a').value), b = Number($('b').value), c = Number($('c').value), op = $('op').value;
+  $('av').textContent = num(a); $('bv').textContent = num(b); $('cv').textContent = num(c);
+  const r = solve(a, b, c, op), s = $('s1'); s.innerHTML = ''; axis(s, 40);
+  if (r.kind === 'all') seg(s, 40, -10.6, 10.6);
+  if (r.kind === 'ray') {
+    const right = r.op === 'gt' || r.op === 'ge';
+    seg(s, 40, right ? clamp(r.bound) : -10.6, right ? 10.6 : clamp(r.bound));
+    end(s, 40, r.bound, r.op === 'le' || r.op === 'ge');
+  }
+  const left = `${a === 1 ? '' : a === -1 ? '−' : num(a)}x${b === 0 ? '' : b > 0 ? ` + ${b}` : ` − ${-b}`}`;
+  const given = `${a === 0 ? num(b) : left} ${OPS[op]} ${num(c)}`;
+  const answer = r.kind === 'ray' ? `x ${OPS[r.op]} ${r.text}` : r.kind === 'all' ? 'every real x' : 'no solution';
+  $('n1').innerHTML = r.kind !== 'ray' ? `<b>${given}</b>: with a = 0 the x term vanishes, so the answer is ${answer}.`
+    : `<b>${given}</b> gives <b>${answer}</b>.${r.flipped ? ' We divided by a negative number, so the sign reversed.' : ''}`;
+  cards('c1', [['Solution', answer], ['Interval', interval(r)]]);
+}
+function draw2() {
+  const p = Number($('p').value), q = Number($('q').value);
+  $('pv').textContent = num(p); $('qv').textContent = num(q);
+  const s = $('s2'); s.innerHTML = '';
+  [['x > ' + num(p), 40], ['x ≤ ' + num(q), 110], ['both', 180]].forEach(([name, y]) => { s.appendChild(el('text', { x: 8, y: y - 16, class: 'nm' }, name)); axis(s, y); });
+  seg(s, 40, p, 10.6); end(s, 40, p, false);
+  seg(s, 110, -10.6, q); end(s, 110, q, true);
+  if (p < q) { seg(s, 180, p, q); end(s, 180, p, false); end(s, 180, q, true); }
+  $('n2').innerHTML = p < q ? `Both hold for x in <b>${both(p, q)}</b>.` : 'The two rays do not overlap, so <b>no x satisfies both</b>.';
+  cards('c2', [['Common part', both(p, q)], ['Integers in it', integersIn(p, q)]]);
+}
+
+for (const id of ['a', 'b', 'c', 'op']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['p', 'q']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'Every setting of a, b, c and the sign was checked against testing points one at a time (tests/number-line.test.js).',
+  'The common part and its integer count were compared with a direct count for every p and q.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

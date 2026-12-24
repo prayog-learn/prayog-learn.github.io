@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standard graphs and how they shift</title>
+  <meta name="description" content="Slide x along the graphs of modulus, signum, greatest integer and other functions, then shift and flip a graph and watch the equation and range change.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl select{max-width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .base{fill:none;stroke:var(--text-muted);stroke-width:2;stroke-dasharray:5 5}
+svg .dot{fill:var(--accent)}
+svg .hole{fill:var(--card);stroke:var(--accent);stroke-width:2}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/02-relations-functions/">Chapter 2: Relations and Functions</a></div>
+  <h1>Standard graphs and how they shift</h1>
+  <p class="lede">Know each basic shape, its domain and its range. Then move and flip it and read the new equation.</p>
+
+  <h2>1. The standard functions</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Function <select id="fn"></select></label>
+      <label>x <input type="range" id="x" min="-4" max="4" step="0.5" value="1.5"> <span id="xv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 400" role="img" aria-label="Graph of the chosen function with a point at the chosen x"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. Shift and flip (beyond your textbook, asked in the exam)</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Shape <select id="base"></select></label>
+      <label>h <input type="range" id="h" min="-4" max="4" step="1" value="0"> <span id="hv"></span></label>
+      <label>k <input type="range" id="k" min="-4" max="4" step="1" value="0"> <span id="kv"></span></label>
+      <label><input type="checkbox" id="flip"> Flip upside down</label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 400" role="img" aria-label="The basic graph dashed and the shifted graph solid"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">The dashed curve is the basic shape. The solid curve is y = f(x − h) + k, or y = −f(x − h) + k when flipped.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: the window shows x and y from −5 to 5 only. An open circle means the point is not on the graph.</p>
+</div>
+
+<script>
+/*MODEL*/
+const STD = [
+  { id: 'identity', name: 'x', f: x => x, domain: 'all real x', range: 'all real numbers' },
+  { id: 'constant', name: 'constant 2', f: () => 2, domain: 'all real x', range: '{2}' },
+  { id: 'square', name: 'x²', f: x => x * x, domain: 'all real x', range: '[0, ∞)' },
+  { id: 'cube', name: 'x³', f: x => x * x * x, domain: 'all real x', range: 'all real numbers' },
+  { id: 'reciprocal', name: '1/x', f: x => (x === 0 ? NaN : 1 / x), domain: 'x ≠ 0', range: 'all real numbers except 0' },
+  { id: 'modulus', name: '|x|', f: x => Math.abs(x), domain: 'all real x', range: '[0, ∞)' },
+  { id: 'signum', name: 'signum', f: x => Math.sign(x), domain: 'all real x', range: '{−1, 0, 1}' },
+  { id: 'floor', name: '[x]', f: x => Math.floor(x), domain: 'all real x', range: 'all integers' },
+  { id: 'frac', name: 'x − [x]', f: x => x - Math.floor(x), domain: 'all real x', range: '[0, 1)' },
+];
+// Shapes for panel 2: domain starts at dmin (x - h >= 0 for the root), and the base value has a floor lo.
+const BASES = [
+  { id: 'square', name: 'x²', f: x => x * x, lo: 0, root: false },
+  { id: 'modulus', name: '|x|', f: x => Math.abs(x), lo: 0, root: false },
+  { id: 'root', name: '√x', f: x => (x < 0 ? NaN : Math.sqrt(x)), lo: 0, root: true },
+];
+const stdBy = id => STD.find(s => s.id === id);
+const baseBy = id => BASES.find(b => b.id === id);
+const moved = (id, h, k, flip) => x => (flip ? -1 : 1) * baseBy(id).f(x - h) + k;
+const inside = h => (h === 0 ? 'x' : h > 0 ? `x − ${h}` : `x + ${-h}`);
+function formula(id, h, k, flip) {
+  const t = inside(h);
+  const core = id === 'square' ? (h === 0 ? 'x²' : `(${t})²`) : id === 'modulus' ? `|${t}|` : (h === 0 ? '√x' : `√(${t})`);
+  return `y = ${flip ? '−' : ''}${core}${k === 0 ? '' : k > 0 ? ` + ${k}` : ` − ${-k}`}`;
+}
+const rangeText = (k, flip) => (flip ? `(−∞, ${k}]` : `[${k}, ∞)`).replace(/-/g, '−');
+const domainText = (id, h) => (baseBy(id).root ? `[${h}, ∞)`.replace(/-/g, '−') : 'all real x');
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = v => String(Math.round(v * 1000) / 1000).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+const X = x => 200 + x * 38, Y = y => 200 - y * 38;
+
+function axes(s) {
+  s.innerHTML = '';
+  for (let i = -5; i <= 5; i++) {
+    s.appendChild(el('line', { x1: X(i), y1: Y(5), x2: X(i), y2: Y(-5), class: 'grid' }));
+    s.appendChild(el('line', { x1: X(-5), y1: Y(i), x2: X(5), y2: Y(i), class: 'grid' }));
+    if (i && i % 2 === 0) {
+      s.appendChild(el('text', { x: X(i), y: Y(0) + 16, class: 'tx' }, num(i)));
+      s.appendChild(el('text', { x: X(0) - 12, y: Y(i) + 5, class: 'tx' }, num(i)));
+    }
+  }
+  s.appendChild(el('line', { x1: X(-5), y1: Y(0), x2: X(5), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(5), x2: X(0), y2: Y(-5), class: 'ax' }));
+}
+// Draw f as separate pieces, broken wherever it jumps, leaves the window or is not defined.
+function plot(s, f, cls) {
+  let d = '', last = null;
+  for (let i = -1000; i <= 1000; i++) {
+    const x = i / 200, y = f(x);
+    if (!Number.isFinite(y) || Math.abs(y) > 5) { last = null; continue; }
+    const jump = last === null || Math.abs(y - last) > 0.5;
+    d += `${jump ? 'M' : 'L'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
+    last = y;
+  }
+  s.appendChild(el('path', { d, class: cls }));
+}
+const dot = (s, x, y, cls) => { if (Number.isFinite(y) && Math.abs(y) <= 5) s.appendChild(el('circle', { cx: X(x), cy: Y(y), r: cls === 'hole' ? 4.5 : 5.5, class: cls })); };
+function ends(s, id) {
+  if (id === 'floor' || id === 'frac') for (let n = -5; n <= 5; n++) {
+    const y = id === 'floor' ? n : 0, open = id === 'floor' ? n - 1 : 1;
+    dot(s, n, open, 'hole'); dot(s, n, y, 'dot');
+  }
+  if (id === 'signum') { dot(s, 0, 1, 'hole'); dot(s, 0, -1, 'hole'); dot(s, 0, 0, 'dot'); }
+}
+
+function draw1() {
+  const fn = stdBy($('fn').value), x = Number($('x').value), y = fn.f(x);
+  $('xv').textContent = num(x);
+  const s = $('s1'); axes(s); plot(s, fn.f, 'g'); ends(s, fn.id);
+  if (Number.isFinite(y) && Math.abs(y) <= 5) s.appendChild(el('circle', { cx: X(x), cy: Y(y), r: 8, class: 'dot', 'fill-opacity': .45 }));
+  const value = Number.isFinite(y) ? num(y) : 'not defined';
+  $('n1').innerHTML = `At x = <b>${num(x)}</b>, ${fn.name} is <b>${value}</b>${Number.isFinite(y) && Math.abs(y) > 5 ? ' (off the picture)' : ''}.`;
+  cards('c1', [['f(x)', value], ['Domain', fn.domain], ['Range', fn.range]]);
+}
+function draw2() {
+  const id = $('base').value, h = Number($('h').value), k = Number($('k').value), flip = $('flip').checked;
+  $('hv').textContent = num(h); $('kv').textContent = num(k);
+  const s = $('s2'); axes(s); plot(s, baseBy(id).f, 'base'); plot(s, moved(id, h, k, flip), 'g'); dot(s, h, k, 'dot');
+  $('n2').innerHTML = `<b>${formula(id, h, k, flip)}</b>. The ${id === 'root' ? 'starting point' : 'vertex'} is at (${num(h)}, ${num(k)}).`;
+  cards('c2', [['Equation', formula(id, h, k, flip)], ['Domain', domainText(id, h)], ['Range', rangeText(k, flip)]]);
+}
+
+$('fn').innerHTML = STD.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+$('fn').value = 'modulus';
+$('base').innerHTML = BASES.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+for (const id of ['fn', 'x']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['base', 'h', 'k', 'flip']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'Each stated range was checked against values of the function on a fine grid (tests/function-graphs.test.js).',
+  'Every shifted graph was checked point by point against moving the basic graph\'s points.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

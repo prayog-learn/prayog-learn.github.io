@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Term explorer</title>
+  <meta name="description" content="Pick one term of a binomial expansion without writing the rest, and find the middle term and the term independent of x.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+svg .cell{fill:var(--bg-neutral);stroke:var(--border,#ccc);stroke-width:1}
+svg .row{fill:var(--card);stroke:var(--accent);stroke-width:2}
+svg .hit{fill:var(--accent);stroke:var(--accent)}
+svg .par{fill:var(--card);stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3}
+svg .bar{fill:var(--bg-neutral);stroke:var(--accent);stroke-width:1.5}
+svg .tx{font-size:11px;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+svg .on{fill:var(--card);font-weight:700}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/07-binomial-theorem/">Chapter 7: Binomial Theorem</a></div>
+  <h1>Term explorer</h1>
+  <p class="lede">Beyond your textbook, asked in the exam: find one term without writing the whole expansion.</p>
+
+  <h2>1. One term of (x + k)ⁿ</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>n <input type="range" id="n" min="2" max="8" step="1" value="6"> <span id="nv"></span></label>
+      <label>k <input type="range" id="k" min="-3" max="3" step="1" value="2"> <span id="kv"></span></label>
+      <label>r <input type="range" id="r" min="0" max="8" step="1" value="2"> <span id="rv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 170" role="img" aria-label="Bars showing the size of each coefficient, with the chosen term filled"></svg></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Bar heights show the size of each coefficient, ignoring its sign.</p>
+  </div>
+
+  <h2>2. The power of x in (xᵖ + 1/x^q)ⁿ</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>p <input type="range" id="p" min="1" max="3" step="1" value="2"> <span id="pv"></span></label>
+      <label>q <input type="range" id="q" min="1" max="3" step="1" value="1"> <span id="qv"></span></label>
+      <label>n <input type="range" id="m" min="2" max="9" step="1" value="6"> <span id="mv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 70" role="img" aria-label="The power of x in every term, with the term free of x filled"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">Each box shows the power of x for that r.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+</div>
+
+<script>
+/*MODEL*/
+const choose = (n, r) => { let v = 1; for (let i = 1; i <= r; i++) v = v * (n - r + i) / i; return Math.round(v); };
+// Coefficient of x^(n-r) in (x + k)^n.
+const coefficient = (n, r, k) => choose(n, r) * k ** r;
+const middle = n => (n % 2 ? [(n + 1) / 2, (n + 3) / 2] : [n / 2 + 1]);
+const power = (p, q, n, r) => p * n - (p + q) * r;
+// The r that leaves no x, or null.
+const independent = (p, q, n) => ((p * n) % (p + q) === 0 ? (p * n) / (p + q) : null);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || (d === '-' ? '⁻' : d)).join('');
+const num = v => String(v).replace('-', '−');
+const xp = e => (e === 0 ? '' : e === 1 ? 'x' : 'x' + sup(e));
+function draw1() {
+  const n = Number($('n').value), k = Number($('k').value), r = Math.min(Number($('r').value), n);
+  $('nv').textContent = n; $('kv').textContent = num(k); $('rv').textContent = r;
+  const s = $('s1'); s.innerHTML = '';
+  const all = Array.from({ length: n + 1 }, (_, i) => coefficient(n, i, k));
+  const top = Math.max(...all.map(Math.abs)), w = 380 / (n + 1);
+  all.forEach((c, i) => {
+    const h = 120 * Math.abs(c) / top, x = 10 + i * w;
+    s.appendChild(el('rect', { x: x + 4, y: 145 - h, width: w - 8, height: h, rx: 3, class: i === r ? 'hit' : 'bar' }));
+    s.appendChild(el('text', { x: x + w / 2, y: 140 - h, class: 'tx' }, num(c)));
+    s.appendChild(el('text', { x: x + w / 2, y: 162, class: 'tx' }, 'r=' + i));
+  });
+  const c = coefficient(n, r, k);
+  const term = c === 0 ? '0' : (xp(n - r) && Math.abs(c) === 1 ? (c < 0 ? '−' : '') : num(c)) + xp(n - r);
+  $('n1').innerHTML = `Term number <b>${r + 1}</b> of (x ${k < 0 ? '−' : '+'} ${Math.abs(k)})${sup(n)} is <b>${term}</b>.`;
+  cards('c1', [['T' + (r + 1), `C(${n}, ${r}) · ${k < 0 ? '(' + num(k) + ')' : k}${sup(r)} = ${num(c)}`], ['Middle term number', middle(n).join(' and ')]]);
+}
+function draw2() {
+  const p = Number($('p').value), q = Number($('q').value), n = Number($('m').value);
+  $('pv').textContent = p; $('qv').textContent = q; $('mv').textContent = n;
+  const s = $('s2'); s.innerHTML = '';
+  const w = 390 / (n + 1), free = independent(p, q, n);
+  for (let r = 0; r <= n; r++) {
+    const x = 5 + r * w;
+    s.appendChild(el('rect', { x: x + 2, y: 12, width: w - 4, height: 30, rx: 4, class: r === free ? 'hit' : 'cell' }));
+    s.appendChild(el('text', { x: x + w / 2, y: 31, class: r === free ? 'tx on' : 'tx' }, num(power(p, q, n, r))));
+    s.appendChild(el('text', { x: x + w / 2, y: 60, class: 'tx' }, 'r=' + r));
+  }
+  $('n2').innerHTML = free === null ? `No term is free of x: ${p * n} is not a multiple of ${p + q}.` : `The term with r = <b>${free}</b> is free of x. It equals <b>${choose(n, free)}</b>.`;
+  cards('c2', [['Power of x', `${p * n} − ${p + q}r`], ['Term free of x', free === null ? 'none' : `C(${n}, ${free}) = ${choose(n, free)}`]]);
+}
+for (const id of ['n', 'k', 'r']) $(id).oninput = draw1;
+for (const id of ['p', 'q', 'm']) $(id).oninput = draw2;
+$('checks').innerHTML = ['Every term was compared with multiplying the brackets out one at a time (tests/term-explorer.test.js).'].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

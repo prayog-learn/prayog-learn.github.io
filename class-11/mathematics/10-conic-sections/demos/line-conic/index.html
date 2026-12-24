@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When does a line touch?</title>
+  <meta name="description" content="Move a line across a circle and a parabola and see when it cuts, touches or misses.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px}
+.ctl b{min-width:2.2em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+svg text{font-family:inherit;fill:var(--text-primary);text-anchor:middle}
+svg .ax{stroke:var(--text-secondary);stroke-width:.8}
+svg .cv{fill:none;stroke:var(--accent);stroke-width:2.5}
+svg .ln{stroke:var(--text-primary);stroke-width:1.5}
+svg .dash{stroke:var(--text-secondary);stroke-width:1.2;stroke-dasharray:4 4}
+svg .pt{fill:var(--accent)} svg .hit{fill:var(--text-primary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/10-conic-sections/">Chapter 10: Conic Sections</a></div>
+  <h1>When does a line touch?</h1>
+  <p class="lede">Put the line into the curve and count the roots. Two, one or none. Beyond your textbook, asked in the exam.</p>
+
+  <h2>1. A line and the circle x² + y² = 25</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>slope m <input type="range" id="m" min="-2" max="2" step="0.25" value="0.75"> <b id="mv"></b></label>
+      <label>intercept c <input type="range" id="k" min="-12" max="12" step="0.25" value="2"> <b id="kv"></b></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 300" role="img" aria-label="Graph of the curve"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. A line and the parabola y² = 8x</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>slope m <input type="range" id="pm" min="0.5" max="3" step="0.5" value="1"> <b id="pmv"></b></label>
+      <label>intercept c <input type="range" id="pk" min="-4" max="6" step="0.25" value="0"> <b id="pkv"></b></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 300" role="img" aria-label="Graph of the curve"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: slider steps of 0.25, so a touching line that needs a square root cannot be set exactly.</p>
+</div>
+
+<script>
+/*MODEL*/
+const R2 = 25, A = 2; // circle x² + y² = R2, parabola y² = 4Ax
+function roots(p, q, r) {
+  const D = q * q - 4 * p * r;
+  if (Math.abs(D) < 1e-9) return { D: 0, xs: [-q / (2 * p)] };
+  if (D < 0) return { D, xs: [] };
+  return { D, xs: [(-q - Math.sqrt(D)) / (2 * p), (-q + Math.sqrt(D)) / (2 * p)] };
+}
+const circleLine = (m, c) => ({ ...roots(1 + m * m, 2 * m * c, c * c - R2), dist: Math.abs(c) / Math.sqrt(1 + m * m) });
+const parabolaLine = (m, c) => ({ ...roots(m * m, 2 * m * c - 4 * A, c * c), touch: A / m });
+/*END MODEL*/
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const cards = rows => rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+const wire = (ids, draw) => ids.forEach(id => { $(id).oninput = draw; $(id).onchange = draw; });
+$('checks').innerHTML = ["The number of meeting points was checked against a fine scan along the line, and the touching values against the formulas (tests/line-conic.test.js)."].map(t => `<li>${t}</li>`).join('');
+
+const frame = (s, k) => { s.innerHTML = ''; const P = (x, y) => [200 + k * x, 150 - k * y];
+  s.appendChild(el('line', { x1: 0, y1: 150, x2: 400, y2: 150, class: 'ax' })); s.appendChild(el('line', { x1: 200, y1: 0, x2: 200, y2: 300, class: 'ax' }));
+  return {
+    path: pts => s.appendChild(el('polyline', { points: pts.map(p => P(...p).join(',')).join(' '), class: 'cv' })),
+    seg: (a, b, cls) => { const [x1, y1] = P(...a), [x2, y2] = P(...b); s.appendChild(el('line', { x1, y1, x2, y2, class: cls })); },
+    dot: (p, label, cls = 'pt') => { const [cx, cy] = P(...p); s.appendChild(el('circle', { cx, cy, r: 4.5, class: cls })); if (label) s.appendChild(el('text', { x: cx, y: cy - 8, 'font-size': 13 }, label)); },
+  };
+};
+const f2 = v => (Math.round(v * 100) / 100).toString();
+const word = n => (n === 2 ? 'cuts it at two points' : n === 1 ? '<b>touches</b> it at one point' : 'misses it');
+function drawCircle() {
+  const m = +$('m').value, c = +$('k').value, r = circleLine(m, c);
+  $('mv').textContent = m; $('kv').textContent = c;
+  const g = frame($('s1'), 18), pts = [];
+  for (let d = 0; d <= 360; d += 3) pts.push([5 * Math.cos(d * Math.PI / 180), 5 * Math.sin(d * Math.PI / 180)]);
+  g.path(pts); g.seg([-12, -12 * m + c], [12, 12 * m + c], 'ln');
+  r.xs.forEach(x => g.dot([x, m * x + c], '', 'hit'));
+  $('n1').innerHTML = `y = ${m}x + (${c}) ${word(r.xs.length)}.`;
+  $('c1').innerHTML = cards([['Distance from centre', f2(r.dist)], ['Radius', 5], ['Discriminant', f2(r.D)], ['Meeting points', r.xs.length]]);
+}
+function drawParabola() {
+  const m = +$('pm').value, c = +$('pk').value, r = parabolaLine(m, c);
+  $('pmv').textContent = m; $('pkv').textContent = c;
+  const g = frame($('s2'), 16), pts = [];
+  for (let y = -9; y <= 9; y += 0.25) pts.push([y * y / (4 * A), y]);
+  g.path(pts); g.seg([-10, -10 * m + c], [10, 10 * m + c], 'ln');
+  r.xs.forEach(x => g.dot([x, m * x + c], '', 'hit'));
+  $('n2').innerHTML = `y = ${m}x + (${c}) ${word(r.xs.length)}.`;
+  $('c2').innerHTML = cards([['Touching value c = a/m', f2(r.touch)], ['Your c', c], ['Meeting points', r.xs.length]]);
+}
+wire(['m', 'k'], drawCircle); wire(['pm', 'pk'], drawParabola);
+drawCircle(); drawParabola();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adding angles: compound, double and triple angle values</title>
+  <meta name="description" content="Choose two angles and compare sin and cos of their sum with the two parts of the formula, then check the double and triple angle formulas on their graphs.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl select{max-width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .circ{fill:none;stroke:var(--text-muted);stroke-width:2}
+svg .ra{stroke:var(--text-muted);stroke-width:2.4}
+svg .rs{stroke:var(--accent);stroke-width:3}
+svg .part{stroke:var(--text-primary);stroke-width:2;stroke-dasharray:6 4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .dot{fill:var(--accent)}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/03-trigonometry/">Chapter 3: Trigonometric Functions</a></div>
+  <h1>Adding angles</h1>
+  <p class="lede">The sine of a sum is not the sum of the sines. See what it is instead, then check the double and triple angle formulas.</p>
+
+  <h2>1. Two angles added</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>A <input type="range" id="a" min="0" max="180" step="15" value="30"> <span id="av"></span></label>
+      <label>B <input type="range" id="b" min="0" max="180" step="15" value="45"> <span id="bv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 400" role="img" aria-label="Unit circle showing angle A and angle A plus B"></svg></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">The grey radius is at angle A, the coloured radius at A + B. Its height is sin(A + B) and its across distance is cos(A + B).</p>
+  </div>
+
+  <h2>2. Double and triple angles</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Formula <select id="kind"><option value="s2">sin 2x</option><option value="c2">cos 2x</option><option value="s3">sin 3x</option><option value="c3">cos 3x</option></select></label>
+      <label>x <input type="range" id="x" min="0" max="360" step="15" value="30"> <span id="xv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 300" role="img" aria-label="Graph of the chosen multiple angle function"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: angles move in steps of 15 degrees. Values are rounded to three decimals.</p>
+</div>
+
+<script>
+/*MODEL*/
+const rad = d => (d * Math.PI) / 180;
+const clean = v => (Math.abs(v) < 1e-9 ? 0 : v);
+const sin = d => clean(Math.sin(rad(d)));
+const cos = d => clean(Math.cos(rad(d)));
+function sumParts(a, b) {
+  return {
+    sinParts: [sin(a) * cos(b), cos(a) * sin(b)],
+    cosParts: [cos(a) * cos(b), sin(a) * sin(b)],
+    sinSum: sin(a + b),
+    cosSum: cos(a + b),
+    wrong: sin(a) + sin(b),
+  };
+}
+const KINDS = {
+  s2: { name: 'sin 2x', n: 2, f: d => sin(2 * d), rule: '2 sin x cos x', r: d => 2 * sin(d) * cos(d) },
+  c2: { name: 'cos 2x', n: 2, f: d => cos(2 * d), rule: '1 − 2 sin² x', r: d => 1 - 2 * sin(d) ** 2 },
+  s3: { name: 'sin 3x', n: 3, f: d => sin(3 * d), rule: '3 sin x − 4 sin³ x', r: d => 3 * sin(d) - 4 * sin(d) ** 3 },
+  c3: { name: 'cos 3x', n: 3, f: d => cos(3 * d), rule: '4 cos³ x − 3 cos x', r: d => 4 * cos(d) ** 3 - 3 * cos(d) },
+};
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = v => String(Math.round(clean(v) * 1000) / 1000).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+const plus = (p, q, op) => `${num(p)} ${op} ${q < -1e-9 ? `(${num(q)})` : num(q)}`;
+
+function draw1() {
+  const a = Number($('a').value), b = Number($('b').value), v = sumParts(a, b), s = $('s1'), R = 140;
+  const X = x => 200 + x * R, Y = y => 200 - y * R;
+  $('av').textContent = `${a}°`; $('bv').textContent = `${b}°`;
+  s.innerHTML = '';
+  s.appendChild(el('line', { x1: 20, y1: 200, x2: 380, y2: 200, class: 'ax' }));
+  s.appendChild(el('line', { x1: 200, y1: 20, x2: 200, y2: 380, class: 'ax' }));
+  s.appendChild(el('circle', { cx: 200, cy: 200, r: R, class: 'circ' }));
+  s.appendChild(el('line', { x1: 200, y1: 200, x2: X(cos(a)), y2: Y(sin(a)), class: 'ra' }));
+  s.appendChild(el('line', { x1: X(v.cosSum), y1: Y(v.sinSum), x2: X(v.cosSum), y2: 200, class: 'part' }));
+  s.appendChild(el('line', { x1: 200, y1: 200, x2: X(v.cosSum), y2: Y(v.sinSum), class: 'rs' }));
+  s.appendChild(el('circle', { cx: X(v.cosSum), cy: Y(v.sinSum), r: 7, class: 'dot' }));
+  s.appendChild(el('circle', { cx: X(cos(a)), cy: Y(sin(a)), r: 5, class: 'circ' }));
+  $('n1').innerHTML = `sin(${a}° + ${b}°) = <b>${num(v.sinSum)}</b>, but sin ${a}° + sin ${b}° = <b>${num(v.wrong)}</b>.`;
+  cards('c1', [
+    ['sin A cos B + cos A sin B', `${plus(v.sinParts[0], v.sinParts[1], '+')} = ${num(v.sinParts[0] + v.sinParts[1])}`],
+    ['sin(A + B)', num(v.sinSum)],
+    ['cos A cos B − sin A sin B', `${plus(v.cosParts[0], v.cosParts[1], '−')} = ${num(v.cosParts[0] - v.cosParts[1])}`],
+    ['cos(A + B)', num(v.cosSum)],
+  ]);
+}
+
+function draw2() {
+  const k = KINDS[$('kind').value], x = Number($('x').value), s = $('s2');
+  const X = d => 30 + (d / 360) * 350, Y = v => 140 - v * 100;
+  $('xv').textContent = `${x}°`;
+  s.innerHTML = '';
+  for (let d = 0; d <= 360; d += 90) {
+    s.appendChild(el('line', { x1: X(d), y1: 25, x2: X(d), y2: 255, class: 'grid' }));
+    s.appendChild(el('text', { x: X(d), y: 280, class: 'tx' }, `${d}°`));
+  }
+  for (const v of [-1, 1]) {
+    s.appendChild(el('line', { x1: 30, y1: Y(v), x2: 380, y2: Y(v), class: 'grid' }));
+    s.appendChild(el('text', { x: 16, y: Y(v) + 5, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: 30, y1: 140, x2: 380, y2: 140, class: 'ax' }));
+  s.appendChild(el('line', { x1: 30, y1: 25, x2: 30, y2: 255, class: 'ax' }));
+  let d = '';
+  for (let i = 0; i <= 720; i++) d += `${i ? 'L' : 'M'}${X(i / 2).toFixed(1)} ${Y(k.f(i / 2)).toFixed(1)}`;
+  s.appendChild(el('path', { d, class: 'g' }));
+  s.appendChild(el('circle', { cx: X(x), cy: Y(k.f(x)), r: 7, class: 'dot' }));
+  $('n2').innerHTML = `At x = <b>${x}°</b>: ${k.name} = ${k.rule} = <b>${num(k.r(x))}</b>.`;
+  cards('c2', [[`${k.name} (angle ${k.n * x}°)`, num(k.f(x))], [k.rule, num(k.r(x))], ['Complete waves in 360°', String(k.n)]]);
+}
+
+for (const id of ['a', 'b']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['kind', 'x']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'The sum formulas were checked for every pair of angles by rotating a point twice (tests/angle-sum.test.js).',
+  'The double and triple angle formulas were checked on a fine grid of angles.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modulus and sign changes</title>
+  <meta name="description" content="See a modulus inequality as a distance on the number line, then watch how the sign of a product or quotient changes at each zero.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .ray{stroke:var(--accent);stroke-width:7;stroke-linecap:round;fill:none}
+svg .dot{fill:var(--accent);stroke:var(--accent);stroke-width:2.5}
+svg .hole{fill:var(--card);stroke:var(--accent);stroke-width:2.5}
+svg .tx{font-size:12px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+svg .sg{font-size:22px;font-weight:700;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/05-linear-inequalities/">Chapter 5: Linear Inequalities</a></div>
+  <h1>Modulus and sign changes</h1>
+  <p class="lede">Beyond your textbook, asked in the exam: a modulus is a distance, and a sign can change only at a zero.</p>
+
+  <h2>1. |x − m| and a distance r</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>m <input type="range" id="m" min="-5" max="5" step="1" value="2"> <span id="mv"></span></label>
+      <label>r <input type="range" id="r" min="1" max="5" step="1" value="3"> <span id="rv"></span></label>
+      <label>Sign <select id="side"><option value="lt">&lt; (closer)</option><option value="gt">&gt; (farther)</option></select></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 80" role="img" aria-label="Number line showing the points within or beyond distance r of m"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. Signs of (x − p)(x − q)ᵏ and a quotient</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>p <input type="range" id="p" min="-6" max="6" step="1" value="-2"> <span id="pv"></span></label>
+      <label>q <input type="range" id="q" min="-6" max="6" step="1" value="3"> <span id="qv"></span></label>
+      <label>Form <select id="form"><option value="product">(x − p)(x − q)</option><option value="square">(x − p)(x − q)²</option><option value="quotient">(x − p) / (x − q)</option></select></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 100" role="img" aria-label="Sign chart: plus and minus between the zeros"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">The thick line marks where the expression is negative or zero (≤ 0).</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: whole-number points only; at most two different zeros.</p>
+</div>
+
+<script>
+/*MODEL*/
+const num = v => String(v).replace('-', '−');
+function modulusAnswer(m, r, side) {
+  return side === 'lt' ? `(${num(m - r)}, ${num(m + r)})` : `(−∞, ${num(m - r)}) ∪ (${num(m + r)}, ∞)`;
+}
+const value = (form, p, q, x) => (form === 'product' ? (x - p) * (x - q) : form === 'square' ? (x - p) * (x - q) ** 2 : x === q ? NaN : (x - p) / (x - q));
+// Zeros in order, the sign of each piece between them, and the set where the value is <= 0.
+function chart(form, p, q) {
+  const zeros = [...new Set([p, q])].sort((x, y) => x - y);
+  const cuts = [-Infinity, ...zeros, Infinity];
+  const pieces = cuts.slice(0, -1).map((lo, i) => {
+    const hi = cuts[i + 1];
+    const probe = lo === -Infinity ? hi - 0.5 : hi === Infinity ? lo + 0.5 : (lo + hi) / 2;
+    return { lo, hi, sign: value(form, p, q, probe) > 0 ? '+' : '−' };
+  });
+  // join negative pieces with the zeros that satisfy value <= 0
+  const parts = [];
+  const zeroOk = z => value(form, p, q, z) <= 0;
+  const items = [];
+  pieces.forEach((pc, i) => { items.push({ ...pc, in: pc.sign === '−' }); if (i < zeros.length) items.push({ lo: zeros[i], hi: zeros[i], point: true, in: zeroOk(zeros[i]) }); });
+  let run = null;
+  for (const it of items) {
+    if (it.in) {
+      if (!run) run = { lo: it.lo, hi: it.hi, left: !!it.point, right: !!it.point };
+      else { run.hi = it.hi; run.right = !!it.point; }
+    } else if (run) { parts.push(run); run = null; }
+  }
+  if (run) parts.push(run);
+  return { zeros, pieces, parts };
+}
+function setText(parts) {
+  if (!parts.length) return '∅';
+  return parts.map(s => (s.lo === s.hi ? `{${num(s.lo)}}` : `${s.left ? '[' : '('}${s.lo === -Infinity ? '−∞' : num(s.lo)}, ${s.hi === Infinity ? '∞' : num(s.hi)}${s.right ? ']' : ')'}`)).join(' ∪ ');
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+const X = v => 200 + v * 18;
+function axis(s, y) {
+  s.appendChild(el('line', { x1: X(-10.6), y1: y, x2: X(10.6), y2: y, class: 'ax' }));
+  for (let v = -10; v <= 10; v++) {
+    s.appendChild(el('line', { x1: X(v), y1: y - 3, x2: X(v), y2: y + 3, class: 'ax' }));
+    if (v % 2 === 0) s.appendChild(el('text', { x: X(v), y: y + 18, class: 'tx' }, num(v)));
+  }
+}
+const seg = (s, y, lo, hi) => { if (hi > lo) s.appendChild(el('line', { x1: X(lo), y1: y, x2: X(hi), y2: y, class: 'ray' })); };
+const end = (s, y, v, closed) => s.appendChild(el('circle', { cx: X(v), cy: y, r: 6, class: closed ? 'dot' : 'hole' }));
+
+function draw1() {
+  const m = Number($('m').value), r = Number($('r').value), side = $('side').value;
+  $('mv').textContent = num(m); $('rv').textContent = num(r);
+  const s = $('s1'); s.innerHTML = ''; axis(s, 40);
+  if (side === 'lt') seg(s, 40, m - r, m + r); else { seg(s, 40, -10.6, m - r); seg(s, 40, m + r, 10.6); }
+  end(s, 40, m - r, false); end(s, 40, m + r, false);
+  s.appendChild(el('circle', { cx: X(m), cy: 40, r: 3.5, class: 'dot' }));
+  s.appendChild(el('text', { x: X(m), y: 24, class: 'tx' }, 'm'));
+  const inside = `|x ${m >= 0 ? '−' : '+'} ${Math.abs(m)}|`;
+  $('n1').innerHTML = `<b>${inside} ${side === 'lt' ? '<' : '>'} ${r}</b>: the points ${side === 'lt' ? 'closer to' : 'farther from'} ${num(m)} than ${r}.`;
+  cards('c1', [['Solution', modulusAnswer(m, r, side)], ['Ends', `${num(m - r)} and ${num(m + r)}`]]);
+}
+function draw2() {
+  const p = Number($('p').value), q = Number($('q').value), form = $('form').value;
+  $('pv').textContent = num(p); $('qv').textContent = num(q);
+  const c = chart(form, p, q), s = $('s2'); s.innerHTML = ''; axis(s, 60);
+  for (const part of c.parts) seg(s, 60, Math.max(-10.6, part.lo), Math.min(10.6, part.hi));
+  for (const z of c.zeros) end(s, 60, z, value(form, p, q, z) <= 0);
+  for (const pc of c.pieces) {
+    const lo = Math.max(-10.6, pc.lo), hi = Math.min(10.6, pc.hi);
+    s.appendChild(el('text', { x: X((lo + hi) / 2), y: 36, class: 'sg' }, pc.sign));
+  }
+  const note = p === q ? 'p and q are the same point here.' : form === 'square' ? 'The sign does not change at q, because its factor is squared.'
+    : form === 'quotient' ? 'q makes the denominator zero, so it is never included.' : 'The sign changes at both zeros.';
+  $('n2').innerHTML = `Zeros at ${c.zeros.map(num).join(' and ')}. ${note}`;
+  cards('c2', [['Expression ≤ 0 on', setText(c.parts)], ['Signs, left to right', c.pieces.map(x => x.sign).join('  ')]]);
+}
+
+for (const id of ['m', 'r', 'side']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['p', 'q', 'form']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'Every modulus setting was checked point by point against the distance (tests/sign-chart.test.js).',
+  'Every sign chart, for all p and q and all three forms, was checked against the value of the expression at quarter-unit points.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

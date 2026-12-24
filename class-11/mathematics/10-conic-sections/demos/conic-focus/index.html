@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One rule, four curves</title>
+  <meta name="description" content="Change the eccentricity and watch a circle become an ellipse, a parabola and a hyperbola; check the sum and difference of focal distances.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px}
+.ctl b{min-width:2.2em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+svg text{font-family:inherit;fill:var(--text-primary);text-anchor:middle}
+svg .ax{stroke:var(--text-secondary);stroke-width:.8}
+svg .cv{fill:none;stroke:var(--accent);stroke-width:2.5}
+svg .ln{stroke:var(--text-primary);stroke-width:1.5}
+svg .dash{stroke:var(--text-secondary);stroke-width:1.2;stroke-dasharray:4 4}
+svg .pt{fill:var(--accent)} svg .hit{fill:var(--text-primary)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/10-conic-sections/">Chapter 10: Conic Sections</a></div>
+  <h1>One rule, four curves</h1>
+  <p class="lede">One number, the eccentricity, decides which curve you get. Then the two foci give a second test.</p>
+
+  <h2>1. Focus and directrix</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>eccentricity e <input type="range" id="ecc" min="0" max="2" step="0.1" value="0.5"> <b id="eccv"></b></label>
+      <label>move P (degrees) <input type="range" id="th" min="-110" max="110" step="5" value="60"> <b id="thv"></b></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 300" role="img" aria-label="Graph of the curve"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. Two foci</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>curve <select id="kind"><option value="ellipse">ellipse</option><option value="hyperbola">hyperbola</option></select></label>
+      <label>a <input type="range" id="a" min="2" max="5" step="1" value="5"> <b id="av"></b></label>
+      <label>c (focus) <input type="range" id="c" min="1" max="6" step="1" value="3"> <b id="cv"></b></label>
+      <label>move P <input type="range" id="u" min="0" max="100" step="1" value="30"> <b id="uv"></b></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 300" role="img" aria-label="Graph of the curve"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: only part of the parabola and one branch of the first hyperbola are drawn.</p>
+</div>
+
+<script>
+/*MODEL*/
+const L = 2; // half the latus rectum in panel 1
+const polar = (e, deg) => { const t = deg * Math.PI / 180, r = L / (1 + e * Math.cos(t)); return { x: r * Math.cos(t), y: r * Math.sin(t), r }; };
+const kindName = e => (e === 0 ? 'circle' : e < 1 ? 'ellipse' : e === 1 ? 'parabola' : 'hyperbola');
+function twoFoci(kind, a, c, u) {
+  c = kind === 'ellipse' ? Math.min(c, a - 1) : Math.max(c, a + 1);
+  const b = Math.sqrt(Math.abs(a * a - c * c)), t = u / 100;
+  const point = kind === 'ellipse'
+    ? [a * Math.cos(2 * Math.PI * t), b * Math.sin(2 * Math.PI * t)]
+    : [a * Math.cosh(3 * t - 1.5), b * Math.sinh(3 * t - 1.5)];
+  const d1 = Math.hypot(point[0] + c, point[1]), d2 = Math.hypot(point[0] - c, point[1]);
+  return { a, b, c, e: c / a, point, d1, d2 };
+}
+/*END MODEL*/
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const cards = rows => rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+const wire = (ids, draw) => ids.forEach(id => { $(id).oninput = draw; $(id).onchange = draw; });
+$('checks').innerHTML = ["For many angles the distance to the focus divided by the distance to the directrix was checked to equal e.","The sum (ellipse) and difference (hyperbola) of the two distances were checked to equal 2a (tests/conic-focus.test.js)."].map(t => `<li>${t}</li>`).join('');
+
+const frame = (s, k) => { s.innerHTML = ''; const P = (x, y) => [200 + k * x, 150 - k * y];
+  s.appendChild(el('line', { x1: 0, y1: 150, x2: 400, y2: 150, class: 'ax' })); s.appendChild(el('line', { x1: 200, y1: 0, x2: 200, y2: 300, class: 'ax' }));
+  return {
+    path: pts => s.appendChild(el('polyline', { points: pts.map(p => P(...p).join(',')).join(' '), class: 'cv' })),
+    seg: (a, b, cls) => { const [x1, y1] = P(...a), [x2, y2] = P(...b); s.appendChild(el('line', { x1, y1, x2, y2, class: cls })); },
+    dot: (p, label, cls = 'pt') => { const [cx, cy] = P(...p); s.appendChild(el('circle', { cx, cy, r: 4.5, class: cls })); if (label) s.appendChild(el('text', { x: cx, y: cy - 8, 'font-size': 13 }, label)); },
+  };
+};
+const f2 = v => (Math.round(v * 100) / 100).toString();
+function drawOne() {
+  const e = Math.round(+$('ecc').value * 10) / 10, th = +$('th').value;
+  $('eccv').textContent = e; $('thv').textContent = th;
+  const g = frame($('s1'), 34), pts = [];
+  for (let d = -180; d <= 180; d += 2) { const t = d * Math.PI / 180; if (1 + e * Math.cos(t) > 0.12) pts.push([polar(e, d).x, polar(e, d).y]); }
+  g.path(pts);
+  const p = polar(e, th);
+  g.dot([0, 0], 'S');
+  if (e > 0) { const dx = L / e; g.seg([dx, -5], [dx, 5], 'dash'); g.seg([p.x, p.y], [dx, p.y], 'dash'); }
+  g.seg([0, 0], [p.x, p.y], 'ln'); g.dot([p.x, p.y], 'P', 'hit');
+  const pm = e > 0 ? L / e - p.x : Infinity;
+  $('n1').innerHTML = e === 0 ? 'e = 0: a <b>circle</b>. The directrix is infinitely far away.' : `e = ${e}: ${e < 1 ? 'an' : 'a'} <b>${kindName(e)}</b>. PS is always e times PM.`;
+  if (e === 1) $('n1').innerHTML = 'e = 1: a <b>parabola</b>. PS always equals PM.';
+  $('c1').innerHTML = cards([['PS (to focus)', f2(p.r)], ['PM (to directrix)', e > 0 ? f2(pm) : '—'], ['PS ÷ PM', e > 0 ? f2(p.r / pm) : '0']]);
+}
+function drawTwo() {
+  const kind = $('kind').value, u = +$('u').value;
+  const r = twoFoci(kind, +$('a').value, +$('c').value, u);
+  $('c').value = r.c; $('av').textContent = r.a; $('cv').textContent = r.c; $('uv').textContent = u;
+  const g = frame($('s2'), 16), pts = [];
+  if (kind === 'ellipse') { for (let i = 0; i <= 100; i++) pts.push(twoFoci(kind, r.a, r.c, i).point); g.path(pts); }
+  else for (const sign of [1, -1]) { const branch = []; for (let i = 0; i <= 100; i++) { const [x, y] = twoFoci(kind, r.a, r.c, i).point; branch.push([sign * x, y]); } g.path(branch); }
+  g.dot([-r.c, 0], 'F1'); g.dot([r.c, 0], 'F2');
+  g.seg([-r.c, 0], r.point, 'ln'); g.seg([r.c, 0], r.point, 'ln'); g.dot(r.point, 'P', 'hit');
+  const both = kind === 'ellipse' ? r.d1 + r.d2 : Math.abs(r.d1 - r.d2);
+  $('n2').innerHTML = kind === 'ellipse' ? `PF1 + PF2 = <b>${f2(both)}</b> = 2a, wherever P is.` : `PF1 − PF2 = <b>${f2(both)}</b> = 2a, wherever P is on this branch.`;
+  $('c2').innerHTML = cards([['PF1', f2(r.d1)], ['PF2', f2(r.d2)], ['b²', kind === 'ellipse' ? r.a * r.a - r.c * r.c : r.c * r.c - r.a * r.a], ['e = c/a', f2(r.e)]]);
+}
+wire(['ecc', 'th'], drawOne); wire(['kind', 'a', 'c', 'u'], drawTwo);
+drawOne(); drawTwo();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

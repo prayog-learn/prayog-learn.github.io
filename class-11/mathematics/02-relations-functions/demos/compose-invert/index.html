@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One-one, onto and composing functions</title>
+  <meta name="description" content="Send each input to an output and see when a function is one-one, onto and has an inverse. Then compose two functions in both orders.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl select{max-width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .ln{fill:none;stroke:var(--text-primary);stroke-width:1.4}
+svg .ar{stroke:var(--accent);stroke-width:2;fill:none}
+svg .tx{font-size:17px;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+svg .sm{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+svg .dim{fill:var(--text-muted)}
+svg .box{fill:var(--bg-neutral);stroke:var(--accent);stroke-width:1.4}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/02-relations-functions/">Chapter 2: Relations and Functions</a></div>
+  <h1>One-one, onto and composing</h1>
+  <p class="lede">Beyond your textbook, asked in the exam: when can a function be run backwards, and what happens when one feeds another?</p>
+
+  <h2>1. Build a function</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Outputs in B <select id="size"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+      <label>f(1) <select id="f1"></select></label>
+      <label>f(2) <select id="f2"></select></label>
+      <label>f(3) <select id="f3"></select></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 260" role="img" aria-label="Arrow diagram of f from A to B"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. Compose two functions</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>f <select id="ff"></select></label>
+      <label>g <select id="gg"></select></label>
+      <label>x <input type="range" id="x" min="-4" max="4" step="1" value="2"> <span id="xv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 210" role="img" aria-label="Two chains: f then g, and g then f"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">g∘f means f first, then g. f∘g means g first, then f.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: three inputs and up to four outputs in the first panel; a few simple rules in the second.</p>
+</div>
+
+<script>
+/*MODEL*/
+const IN = [1, 2, 3], OUT = ['p', 'q', 'r', 's'];
+function describe(images, size) {
+  const B = OUT.slice(0, size);
+  const range = B.filter(b => images.includes(b));
+  const oneOne = new Set(images).size === images.length;
+  const onto = range.length === B.length;
+  return { range, oneOne, onto, inverse: oneOne && onto };
+}
+const FNS = [
+  { id: 'plus1', name: 'x + 1', f: x => x + 1 },
+  { id: 'double', name: '2x', f: x => 2 * x },
+  { id: 'square', name: 'x²', f: x => x * x },
+  { id: 'minus3', name: 'x − 3', f: x => x - 3 },
+  { id: 'abs', name: '|x|', f: x => Math.abs(x) },
+];
+const fnBy = id => FNS.find(f => f.id === id);
+const chain = (first, second, x) => { const mid = fnBy(first).f(x); return [x, mid, fnBy(second).f(mid)]; };
+// Do the two orders agree for every x from -100 to 100?
+const sameEverywhere = (f, g) => { for (let x = -100; x <= 100; x++) if (chain(f, g, x)[2] !== chain(g, f, x)[2]) return false; return true; };
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = v => String(v).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+const yes = b => (b ? 'Yes' : 'No');
+
+function marker(s, id) {
+  const defs = el('defs', {}), mk = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' });
+  mk.appendChild(el('path', { d: 'M0 0L10 5L0 10z', fill: 'var(--accent)' })); defs.appendChild(mk); s.appendChild(defs);
+}
+function sizeChanged() {
+  const size = Number($('size').value);
+  for (const [i, id] of ['f1', 'f2', 'f3'].entries()) {
+    const was = $(id).value;
+    $(id).innerHTML = OUT.slice(0, size).map(b => `<option value="${b}">${b}</option>`).join('');
+    $(id).value = OUT.slice(0, size).includes(was) ? was : OUT[Math.min(i, size - 1)];
+  }
+  draw1();
+}
+function draw1() {
+  const size = Number($('size').value), images = ['f1', 'f2', 'f3'].map(id => $(id).value), d = describe(images, size);
+  const s = $('s1'); s.innerHTML = ''; marker(s, 't1');
+  const ay = i => 75 + i * 65, by = i => 130 + (i - (size - 1) / 2) * 55;
+  s.appendChild(el('ellipse', { cx: 90, cy: 140, rx: 38, ry: 105, class: 'ln' }));
+  s.appendChild(el('ellipse', { cx: 310, cy: 135, rx: 38, ry: 120, class: 'ln' }));
+  s.appendChild(el('text', { x: 90, y: 25, class: 'tx' }, 'A'));
+  s.appendChild(el('text', { x: 310, y: 12, class: 'tx' }, 'B'));
+  IN.forEach((a, i) => s.appendChild(el('text', { x: 90, y: ay(i) + 6, class: 'tx' }, a)));
+  OUT.slice(0, size).forEach((b, i) => s.appendChild(el('text', { x: 310, y: by(i) + 6, class: d.range.includes(b) ? 'tx' : 'tx dim' }, b)));
+  images.forEach((b, i) => s.appendChild(el('line', { x1: 102, y1: ay(i), x2: 297, y2: by(OUT.indexOf(b)), class: 'ar', 'marker-end': 'url(#t1)' })));
+  $('n1').innerHTML = d.inverse ? '<b>One-one and onto.</b> Turn every arrow round and you get the inverse function.'
+    : !d.oneOne && !d.onto ? '<b>Neither.</b> Two inputs share an output, and some output gets no arrow.'
+    : d.oneOne ? '<b>One-one, not onto.</b> Some output gets no arrow, so it has no inverse on B.'
+    : '<b>Onto, not one-one.</b> Two inputs share an output, so it cannot be turned round.';
+  cards('c1', [['One-one', yes(d.oneOne)], ['Onto', yes(d.onto)], ['Range', '{' + d.range.join(', ') + '}'], ['Has an inverse', yes(d.inverse)]]);
+}
+function draw2() {
+  const f = $('ff').value, g = $('gg').value, x = Number($('x').value);
+  $('xv').textContent = num(x);
+  const a = chain(f, g, x), b = chain(g, f, x);
+  const s = $('s2'); s.innerHTML = ''; marker(s, 't2');
+  [[a, ['f', 'g'], 45, 'g∘f'], [b, ['g', 'f'], 140, 'f∘g']].forEach(([vals, names, y, label]) => {
+    s.appendChild(el('text', { x: 200, y: y - 26, class: 'sm' }, label));
+    vals.forEach((v, i) => {
+      const cx = 50 + i * 150;
+      s.appendChild(el('rect', { x: cx - 30, y: y - 18, width: 60, height: 40, rx: 8, class: 'box' }));
+      s.appendChild(el('text', { x: cx, y: y + 8, class: 'tx' }, num(v)));
+    });
+    names.forEach((n, i) => {
+      s.appendChild(el('line', { x1: 84 + i * 150, y1: y + 2, x2: 166 + i * 150, y2: y + 2, class: 'ar', 'marker-end': 'url(#t2)' }));
+      s.appendChild(el('text', { x: 125 + i * 150, y: y - 6, class: 'sm' }, n));
+    });
+  });
+  const same = sameEverywhere(f, g);
+  $('n2').innerHTML = a[2] !== b[2] ? `At x = ${num(x)} the two orders give <b>${num(a[2])}</b> and <b>${num(b[2])}</b>. Order matters.`
+    : same ? `Both orders give <b>${num(a[2])}</b>. For this pair they agree for every x.` : `Both orders give <b>${num(a[2])}</b> here, but try another x: they are not always equal.`;
+  cards('c2', [['g(f(x))', num(a[2])], ['f(g(x))', num(b[2])], ['Same for all x?', yes(same)]]);
+}
+
+$('size').value = '4';
+sizeChanged();
+$('size').onchange = sizeChanged;
+for (const id of ['f1', 'f2', 'f3']) $(id).onchange = draw1;
+const opts = FNS.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+$('ff').innerHTML = opts; $('gg').innerHTML = opts;
+$('ff').value = 'plus1'; $('gg').value = 'square';
+for (const id of ['ff', 'gg', 'x']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'One-one and onto were compared with a direct count on every function from three inputs to two, three and four outputs (tests/compose-invert.test.js).',
+  'Both composites were compared with the combined formulas worked out by hand.',
+].map(t => `<li>${t}</li>`).join('');
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

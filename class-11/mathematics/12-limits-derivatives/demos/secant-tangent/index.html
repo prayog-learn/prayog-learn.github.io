@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From secant to tangent</title>
+  <meta name="description" content="Shrink the gap between two points to turn a secant into a tangent, then watch a function and its derivative together.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .ring{fill:none;stroke:var(--text-muted);stroke-width:1.6;stroke-dasharray:5 4}
+svg .v1{stroke:var(--accent);stroke-width:2.6}
+svg .v2{stroke:var(--text-muted);stroke-width:2.6}
+svg .v3{stroke:var(--text-primary);stroke-width:2.6;stroke-dasharray:6 3}
+svg .dot{fill:var(--accent)}
+svg .dot2{fill:var(--text-muted)}
+svg .dot3{fill:var(--bg-neutral);stroke:var(--text-primary);stroke-width:2.4}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/12-limits-derivatives/">Chapter 12: Limits and Derivatives</a></div>
+  <h1>From secant to tangent</h1>
+  <p class="lede">The derivative is the slope the secants approach.</p>
+
+  <h2>1. Shrink the gap h</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>a <input type="range" id="a" min="-2" max="2" step="1" value="1"> <span id="av"></span></label>
+      <label>h <input type="range" id="h" min="0" max="2" step="0.25" value="2"> <span id="hv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 400" role="img" aria-label="A curve, a secant line and the tangent"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. A function and its derivative</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>x <input type="range" id="p" min="-2.5" max="2.5" step="0.5" value="-2"> <span id="pv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 400" role="img" aria-label="A cubic, its tangent and its derivative"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: the first curve is y = x²/2, the second y = x³/3 − x.</p>
+</div>
+
+<script>
+/*MODEL*/
+const f = x => (x * x) / 2;
+const secant = (a, h) => (h === 0 ? null : (f(a + h) - f(a)) / h);
+const g = x => (x * x * x) / 3 - x;
+const dg = x => x * x - 1;
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = (v, p = 100) => String(Math.round((Math.abs(v) < 1e-9 ? 0 : v) * p) / p).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+// a + ib as text
+const cx = (a, b, p = 100) => {
+  const x = Math.round(a * p) / p, y = Math.round(b * p) / p;
+  if (y === 0) return num(x, p);
+  const im = Math.abs(y) === 1 ? 'i' : num(Math.abs(y), p) + 'i';
+  if (x === 0) return (y < 0 ? '−' : '') + im;
+  return num(x, p) + (y < 0 ? ' − ' : ' + ') + im;
+};
+// a square Argand plane from -m to m, drawn in a 400 by 400 box
+function plane(s, m, step) {
+  s.innerHTML = '';
+  const X = x => 200 + (x / m) * 180, Y = y => 200 - (y / m) * 180;
+  for (let v = -Math.floor(m / step) * step; v <= m + 1e-9; v += step) {
+    s.appendChild(el('line', { x1: X(v), y1: Y(-m), x2: X(v), y2: Y(m), class: 'grid' }));
+    s.appendChild(el('line', { x1: X(-m), y1: Y(v), x2: X(m), y2: Y(v), class: 'grid' }));
+    if (Math.abs(v) > 1e-9) s.appendChild(el('text', { x: X(v), y: Y(0) + 16, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: X(-m), y1: Y(0), x2: X(m), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(-m), x2: X(0), y2: Y(m), class: 'ax' }));
+  s.appendChild(el('text', { x: X(m) - 12, y: Y(0) - 8, class: 'tx' }, 'Re'));
+  s.appendChild(el('text', { x: X(0) + 16, y: Y(m) + 12, class: 'tx' }, 'Im'));
+  return {
+    X, Y,
+    arrow(z, cls, dot, label) {
+      s.appendChild(el('line', { x1: X(0), y1: Y(0), x2: X(z[0]), y2: Y(z[1]), class: cls }));
+      s.appendChild(el('circle', { cx: X(z[0]), cy: Y(z[1]), r: 6, class: dot }));
+      if (label) s.appendChild(el('text', { x: X(z[0]) + (z[0] < 0 ? -14 : 14), y: Y(z[1]) + (z[1] < 0 ? 18 : -10), class: 'tx' }, label));
+    },
+    ring(rad) { s.appendChild(el('circle', { cx: X(0), cy: Y(0), r: (rad / m) * 180, class: 'ring' })); },
+  };
+}
+
+function view(s, x0, x1, y0, y1) {
+  s.innerHTML = '';
+  const X = x => 20 + ((x - x0) / (x1 - x0)) * 360, Y = y => 380 - ((y - y0) / (y1 - y0)) * 360;
+  const seg = (p, q, cls) => s.appendChild(el('line', { x1: X(p[0]), y1: Y(p[1]), x2: X(q[0]), y2: Y(q[1]), class: cls }));
+  if (y0 <= 0 && y1 >= 0) seg([x0, 0], [x1, 0], 'ax');
+  if (x0 <= 0 && x1 >= 0) seg([0, y0], [0, y1], 'ax');
+  return {
+    X, Y, seg,
+    curve(f, cls) {
+      let last = null;
+      for (let i = 0; i <= 120; i++) {
+        const x = x0 + ((x1 - x0) * i) / 120, y = f(x);
+        const p = Number.isFinite(y) && y >= y0 && y <= y1 ? [x, y] : null;
+        if (p && last && Math.abs(p[1] - last[1]) < (y1 - y0) / 3) seg(last, p, cls);
+        last = p;
+      }
+    },
+    point(p, cls, label) {
+      s.appendChild(el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 6, class: cls }));
+      if (label) s.appendChild(el('text', { x: X(p[0]) + 10, y: Y(p[1]) - 10, class: 'tx' }, label));
+    },
+  };
+}
+function draw1() {
+  const a = Number($('a').value), h = Number($('h').value), m = secant(a, h), v = view($('s1'), -3, 5, -2, 8);
+  $('av').textContent = num(a); $('hv').textContent = num(h);
+  v.curve(f, 'v1');
+  v.curve(x => f(a) + a * (x - a), 'v3');
+  if (m !== null) {
+    v.curve(x => f(a) + m * (x - a), 'ring');
+    v.point([a + h, f(a + h)], 'dot2', 'Q');
+  }
+  v.point([a, f(a)], 'dot', 'P');
+  $('n1').innerHTML = m === null ? 'h = 0 gives <b>no secant</b>: it is 0/0. The limit is the tangent, slope ' + num(a) + '.' : 'Secant slope <b>' + num(m, 1000) + '</b>. As h shrinks it approaches ' + num(a) + '.';
+  cards('c1', [['h', num(h)], ['Secant slope', m === null ? 'none' : num(m, 1000)], ['Tangent slope', num(a)]]);
+}
+
+function draw2() {
+  const x = Number($('p').value), v = view($('s2'), -3, 3, -4, 6), m = dg(x);
+  $('pv').textContent = num(x);
+  v.curve(g, 'v1');
+  v.curve(dg, 'v3');
+  v.seg([x - 0.6, g(x) - 0.6 * m], [x + 0.6, g(x) + 0.6 * m], 'ax');
+  v.point([x, g(x)], 'dot', '');
+  v.point([x, m], 'dot3', '');
+  $('n2').innerHTML = m > 0 ? 'The slope is <b>positive</b>: the curve is rising.' : m < 0 ? 'The slope is <b>negative</b>: the curve is falling.' : 'The slope is <b>zero</b>: the tangent is flat.';
+  cards('c2', [['f(x)', num(g(x))], ["f'(x) = x² − 1", num(m)], ['Direction', m > 0 ? 'rising' : m < 0 ? 'falling' : 'flat']]);
+}
+
+for (const id of ['a', 'h']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['p']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'The secant slope was compared with a + h/2 at every position (tests/secant-tangent.test.js).',
+  'The derivative was compared with a numerical slope.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

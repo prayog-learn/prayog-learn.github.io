@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arrange or choose?</title>
+  <meta name="description" content="Grow a counting tree with and without repeats, then group arrangements into selections to see why nPr equals nCr times r factorial.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:140px}
+.ctl b{min-width:2.2em;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+svg text{font-family:inherit;fill:var(--text-primary);text-anchor:middle}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:13px;padding:4px 9px;border:1px solid var(--border,#ccc);border-radius:999px;background:var(--bg-neutral);color:var(--text-primary)}
+svg .br{stroke:var(--text-secondary);stroke-width:1;fill:none}
+svg circle{fill:var(--accent)}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/06-permutations-combinations/">Chapter 6: Permutations and Combinations</a></div>
+  <h1>Arrange or choose?</h1>
+  <p class="lede">Every counting question asks two things: may an item be used again, and does the order matter?</p>
+
+  <h2>1. A counting tree</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>letters to use, n <input type="range" id="tn" min="2" max="4" step="1" value="3"> <b id="tnv"></b></label>
+      <label>places to fill, r <input type="range" id="tr" min="1" max="3" step="1" value="2"> <b id="trv"></b></label>
+      <label>repeats <select id="rep"><option value="no">not allowed</option><option value="yes">allowed</option></select></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 220" role="img" aria-label="Tree showing the choices for each place"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. Arrange, then forget the order</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>n <input type="range" id="cn" min="3" max="6" step="1" value="4"> <b id="cnv"></b></label>
+      <label>r <input type="range" id="cr" min="1" max="4" step="1" value="2"> <b id="crv"></b></label>
+      <label>order <select id="ord"><option value="yes">matters</option><option value="no">does not matter</option></select></label>
+    </div>
+    <div class="pills" id="s2"></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: small numbers only, so that every case can be shown.</p>
+</div>
+
+<script>
+/*MODEL*/
+const LETTERS = 'ABCDEF';
+const fact = k => (k <= 1 ? 1 : k * fact(k - 1));
+function strings(n, r, repeat) {
+  let out = [''];
+  for (let i = 0; i < r; i++) out = out.flatMap(s => [...LETTERS.slice(0, n)].filter(c => repeat || !s.includes(c)).map(c => s + c));
+  return out;
+}
+const groups = (n, r) => {
+  const map = new Map();
+  for (const s of strings(n, r, false)) { const k = [...s].sort().join(''); map.set(k, [...(map.get(k) || []), s]); }
+  return [...map];
+};
+/*END MODEL*/
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const cards = rows => rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+const wire = (ids, draw) => ids.forEach(id => { $(id).oninput = draw; $(id).onchange = draw; });
+$('checks').innerHTML = ["Every count shown was checked against a list made by trying all strings one by one (tests/arrange-choose.test.js)."].map(t => `<li>${t}</li>`).join('');
+
+function drawTree() {
+  const n = +$('tn').value, rep = $('rep').value === 'yes';
+  const r = Math.min(+$('tr').value, rep ? 3 : n);
+  $('tr').value = r; $('tnv').textContent = n; $('trv').textContent = r;
+  const leaves = strings(n, r, rep), s = $('s1'); s.innerHTML = '';
+  const levels = [['']];
+  for (let i = 1; i <= r; i++) levels.push(strings(n, i, rep));
+  const at = (lv, i) => [(i + .5) * 400 / levels[lv].length, 16 + lv * (180 / r)];
+  for (let lv = 1; lv <= r; lv++) levels[lv].forEach((w, i) => {
+    const [x, y] = at(lv, i), [px, py] = at(lv - 1, levels[lv - 1].indexOf(w.slice(0, -1)));
+    s.appendChild(el('line', { x1: px, y1: py, x2: x, y2: y, class: 'br' }));
+    s.appendChild(el('circle', { cx: x, cy: y, r: 3 }));
+    if (levels[lv].length <= 24) s.appendChild(el('text', { x, y: y + 14, 'font-size': levels[lv].length > 16 ? 9 : 12 }, w.slice(-1)));
+  });
+  s.appendChild(el('circle', { cx: 200, cy: 16, r: 4 }));
+  const factors = Array.from({ length: r }, (_, i) => (rep ? n : n - i));
+  $('n1').innerHTML = `${factors.join(' × ')} = <b>${leaves.length}</b> strings of length ${r}.`;
+  $('c1').innerHTML = cards([['Choices per place', factors.join(', ')], ['Total', leaves.length], [rep ? 'Rule' : 'Rule (nPr)', rep ? `${n}<sup>${r}</sup>` : `<sup>${n}</sup>P<sub>${r}</sub>`]]);
+}
+function drawGroups() {
+  const n = +$('cn').value, r = Math.min(+$('cr').value, n), ordered = $('ord').value === 'yes';
+  $('cr').value = r; $('cnv').textContent = n; $('crv').textContent = r;
+  const g = groups(n, r), p = strings(n, r, false).length;
+  const list = ordered ? strings(n, r, false) : g.map(([k]) => '{' + [...k].join(',') + '}');
+  $('s2').innerHTML = list.length <= 72 ? list.map(w => `<span class="pill">${w}</span>`).join('') : `<span class="pill">${list.length} arrangements, too many to show</span>`;
+  $('n2').innerHTML = ordered ? `Order matters: <b>${p}</b> arrangements.` : `Order ignored: each group of ${r} stands for ${fact(r)} arrangements, so <b>${g.length}</b> selections.`;
+  $('c2').innerHTML = cards([['Arrangements', p], ['Orders of one group', fact(r)], ['Selections', g.length], ['Check', `${g.length} × ${fact(r)} = ${p}`]]);
+}
+wire(['tn', 'tr', 'rep'], drawTree); wire(['cn', 'cr', 'ord'], drawGroups);
+drawTree(); drawGroups();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

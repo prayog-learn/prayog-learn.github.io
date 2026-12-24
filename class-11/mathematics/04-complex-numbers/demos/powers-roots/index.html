@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Powers of i and roots of one</title>
+  <meta name="description" content="Watch the powers of i go round in fours, then see the n roots of one spaced evenly on a circle.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .ring{fill:none;stroke:var(--text-muted);stroke-width:1.6;stroke-dasharray:5 4}
+svg .v1{stroke:var(--accent);stroke-width:2.6}
+svg .v2{stroke:var(--text-muted);stroke-width:2.6}
+svg .v3{stroke:var(--text-primary);stroke-width:2.6;stroke-dasharray:6 3}
+svg .dot{fill:var(--accent)}
+svg .dot2{fill:var(--text-muted)}
+svg .dot3{fill:var(--bg-neutral);stroke:var(--text-primary);stroke-width:2.4}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/04-complex-numbers/">Chapter 4: Complex Numbers</a></div>
+  <h1>Going round the unit circle</h1>
+  <p class="lede">Multiplying by i is a quarter turn. The roots of one (second part) are beyond your textbook, asked in the exam.</p>
+
+  <h2>1. Powers of i</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>n <input type="range" id="n" min="0" max="40" step="1" value="1"> <span id="nv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 400" role="img" aria-label="The point i to the n on the unit circle"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. The n roots of z to the n equals 1</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>n <input type="range" id="m" min="2" max="12" step="1" value="3"> <span id="mv"></span></label>
+      <label>root number <input type="range" id="k" min="0" max="11" step="1" value="1"> <span id="kv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 400" role="img" aria-label="The nth roots of one spaced on the unit circle"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: n up to 40 in the first part and 12 in the second. Decimals are rounded.</p>
+</div>
+
+<script>
+/*MODEL*/
+// i^n repeats with period 4
+const powI = n => [[1, 0], [0, 1], [-1, 0], [0, -1]][((n % 4) + 4) % 4];
+// i + i^2 + ... + i^n
+const sumI = n => [[0, 0], [0, 1], [-1, 1], [-1, 0]][((n % 4) + 4) % 4];
+const roots = n => Array.from({ length: n }, (_, k) => [Math.cos((2 * Math.PI * k) / n), Math.sin((2 * Math.PI * k) / n)]);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = (v, p = 100) => String(Math.round((Math.abs(v) < 1e-9 ? 0 : v) * p) / p).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+// a + ib as text
+const cx = (a, b, p = 100) => {
+  const x = Math.round(a * p) / p, y = Math.round(b * p) / p;
+  if (y === 0) return num(x, p);
+  const im = Math.abs(y) === 1 ? 'i' : num(Math.abs(y), p) + 'i';
+  if (x === 0) return (y < 0 ? '−' : '') + im;
+  return num(x, p) + (y < 0 ? ' − ' : ' + ') + im;
+};
+// a square Argand plane from -m to m, drawn in a 400 by 400 box
+function plane(s, m, step) {
+  s.innerHTML = '';
+  const X = x => 200 + (x / m) * 180, Y = y => 200 - (y / m) * 180;
+  for (let v = -Math.floor(m / step) * step; v <= m + 1e-9; v += step) {
+    s.appendChild(el('line', { x1: X(v), y1: Y(-m), x2: X(v), y2: Y(m), class: 'grid' }));
+    s.appendChild(el('line', { x1: X(-m), y1: Y(v), x2: X(m), y2: Y(v), class: 'grid' }));
+    if (Math.abs(v) > 1e-9) s.appendChild(el('text', { x: X(v), y: Y(0) + 16, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: X(-m), y1: Y(0), x2: X(m), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(-m), x2: X(0), y2: Y(m), class: 'ax' }));
+  s.appendChild(el('text', { x: X(m) - 12, y: Y(0) - 8, class: 'tx' }, 'Re'));
+  s.appendChild(el('text', { x: X(0) + 16, y: Y(m) + 12, class: 'tx' }, 'Im'));
+  return {
+    X, Y,
+    arrow(z, cls, dot, label) {
+      s.appendChild(el('line', { x1: X(0), y1: Y(0), x2: X(z[0]), y2: Y(z[1]), class: cls }));
+      s.appendChild(el('circle', { cx: X(z[0]), cy: Y(z[1]), r: 6, class: dot }));
+      if (label) s.appendChild(el('text', { x: X(z[0]) + (z[0] < 0 ? -14 : 14), y: Y(z[1]) + (z[1] < 0 ? 18 : -10), class: 'tx' }, label));
+    },
+    ring(rad) { s.appendChild(el('circle', { cx: X(0), cy: Y(0), r: (rad / m) * 180, class: 'ring' })); },
+  };
+}
+
+function draw1() {
+  const n = Number($('n').value), z = powI(n), s = sumI(n), pl = plane($('s1'), 1.5, 1);
+  $('nv').textContent = String(n);
+  pl.ring(1);
+  for (let k = 0; k < 4; k++) pl.arrow(powI(k), 'grid', 'dot2', '');
+  pl.arrow(z, 'v1', 'dot', cx(z[0], z[1]));
+  $('n1').innerHTML = `n = ${n} leaves remainder <b>${n % 4}</b> on division by 4, so i<sup>${n}</sup> = <b>${cx(z[0], z[1])}</b>.`;
+  cards('c1', [['i to the n', cx(z[0], z[1])], ['Remainder of n ÷ 4', String(n % 4)], ['Sum i + i² + … up to n', cx(s[0], s[1])]]);
+}
+
+function draw2() {
+  const n = Number($('m').value), k = Number($('k').value) % n, all = roots(n), pl = plane($('s2'), 1.5, 1);
+  $('mv').textContent = String(n); $('kv').textContent = String(k);
+  pl.ring(1);
+  const pts = all.map(z => `${pl.X(z[0])},${pl.Y(z[1])}`).join(' ');
+  $('s2').appendChild(el('polygon', { points: pts, class: 'ring' }));
+  all.forEach((z, j) => { if (j !== k) pl.arrow(z, 'grid', 'dot2', ''); });
+  pl.arrow(all[k], 'v1', 'dot', '');
+  const total = all.reduce((t, z) => [t[0] + z[0], t[1] + z[1]], [0, 0]);
+  $('n2').innerHTML = `z<sup>${n}</sup> = 1 has <b>${n}</b> roots, <b>${num(360 / n, 10)}°</b> apart. Together they add to ${cx(total[0], total[1])}.`;
+  cards('c2', [['Chosen root', cx(all[k][0], all[k][1], 1000)], ['Its angle', num((360 * k) / n, 10) + '°'], ['Sum of all roots', cx(total[0], total[1])]]);
+}
+
+for (const id of ['n']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['m', 'k']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'The powers and the running sums were checked by multiplying by i one step at a time (tests/powers-roots.test.js).',
+  'Each root was multiplied by itself n times to see that it gives 1.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

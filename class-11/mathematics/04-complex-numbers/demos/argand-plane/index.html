@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Points, modulus, argument and multiplication</title>
+  <meta name="description" content="See a complex number as a point, read its modulus, argument and conjugate, then watch multiplication turn and stretch it.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .ring{fill:none;stroke:var(--text-muted);stroke-width:1.6;stroke-dasharray:5 4}
+svg .v1{stroke:var(--accent);stroke-width:2.6}
+svg .v2{stroke:var(--text-muted);stroke-width:2.6}
+svg .v3{stroke:var(--text-primary);stroke-width:2.6;stroke-dasharray:6 3}
+svg .dot{fill:var(--accent)}
+svg .dot2{fill:var(--text-muted)}
+svg .dot3{fill:var(--bg-neutral);stroke:var(--text-primary);stroke-width:2.4}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/04-complex-numbers/">Chapter 4: Complex Numbers</a></div>
+  <h1>Complex numbers as points</h1>
+  <p class="lede">A complex number x + iy is the point (x, y). The argument and multiplying by turning are beyond your textbook, asked in the exam.</p>
+
+  <h2>1. A point, its modulus and argument</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>x <input type="range" id="x" min="-5" max="5" step="1" value="3"> <span id="xv"></span></label>
+      <label>y <input type="range" id="y" min="-5" max="5" step="1" value="4"> <span id="yv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 400" role="img" aria-label="The number z and its conjugate on the Argand plane"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. Multiplying two numbers</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>|z| <input type="range" id="p" min="0.5" max="2" step="0.5" value="2"> <span id="pv"></span></label>
+      <label>arg z° <input type="range" id="t" min="-180" max="180" step="15" value="30"> <span id="tv"></span></label>
+      <label>|w| <input type="range" id="q" min="0.5" max="2" step="0.5" value="1.5"> <span id="qv"></span></label>
+      <label>arg w° <input type="range" id="u" min="-180" max="180" step="15" value="60"> <span id="uv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 400" role="img" aria-label="The numbers z, w and their product on the Argand plane"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: x and y are whole numbers from −5 to 5. Angles are shown to one decimal. The argument of zero is not defined.</p>
+</div>
+
+<script>
+/*MODEL*/
+const modulus = (x, y) => Math.hypot(x, y);
+// principal argument in degrees, in (-180, 180]; null for zero
+function argDeg(x, y) {
+  if (x === 0 && y === 0) return null;
+  const a = (Math.atan2(y, x) * 180) / Math.PI;
+  return a <= -180 + 1e-9 ? 180 : a;
+}
+const principal = a => { const m = ((a % 360) + 360) % 360; return m > 180 ? m - 360 : m; };
+const fromPolar = (r, t) => [r * Math.cos((t * Math.PI) / 180), r * Math.sin((t * Math.PI) / 180)];
+const multiply = (z, w) => [z[0] * w[0] - z[1] * w[1], z[0] * w[1] + z[1] * w[0]];
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = (v, p = 100) => String(Math.round((Math.abs(v) < 1e-9 ? 0 : v) * p) / p).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+// a + ib as text
+const cx = (a, b, p = 100) => {
+  const x = Math.round(a * p) / p, y = Math.round(b * p) / p;
+  if (y === 0) return num(x, p);
+  const im = Math.abs(y) === 1 ? 'i' : num(Math.abs(y), p) + 'i';
+  if (x === 0) return (y < 0 ? '−' : '') + im;
+  return num(x, p) + (y < 0 ? ' − ' : ' + ') + im;
+};
+// a square Argand plane from -m to m, drawn in a 400 by 400 box
+function plane(s, m, step) {
+  s.innerHTML = '';
+  const X = x => 200 + (x / m) * 180, Y = y => 200 - (y / m) * 180;
+  for (let v = -Math.floor(m / step) * step; v <= m + 1e-9; v += step) {
+    s.appendChild(el('line', { x1: X(v), y1: Y(-m), x2: X(v), y2: Y(m), class: 'grid' }));
+    s.appendChild(el('line', { x1: X(-m), y1: Y(v), x2: X(m), y2: Y(v), class: 'grid' }));
+    if (Math.abs(v) > 1e-9) s.appendChild(el('text', { x: X(v), y: Y(0) + 16, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: X(-m), y1: Y(0), x2: X(m), y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: X(0), y1: Y(-m), x2: X(0), y2: Y(m), class: 'ax' }));
+  s.appendChild(el('text', { x: X(m) - 12, y: Y(0) - 8, class: 'tx' }, 'Re'));
+  s.appendChild(el('text', { x: X(0) + 16, y: Y(m) + 12, class: 'tx' }, 'Im'));
+  return {
+    X, Y,
+    arrow(z, cls, dot, label) {
+      s.appendChild(el('line', { x1: X(0), y1: Y(0), x2: X(z[0]), y2: Y(z[1]), class: cls }));
+      s.appendChild(el('circle', { cx: X(z[0]), cy: Y(z[1]), r: 6, class: dot }));
+      if (label) s.appendChild(el('text', { x: X(z[0]) + (z[0] < 0 ? -14 : 14), y: Y(z[1]) + (z[1] < 0 ? 18 : -10), class: 'tx' }, label));
+    },
+    ring(rad) { s.appendChild(el('circle', { cx: X(0), cy: Y(0), r: (rad / m) * 180, class: 'ring' })); },
+  };
+}
+
+function draw1() {
+  const x = Number($('x').value), y = Number($('y').value), pl = plane($('s1'), 6, 2);
+  $('xv').textContent = num(x); $('yv').textContent = num(y);
+  const m = modulus(x, y), a = argDeg(x, y);
+  if (m > 0) pl.ring(m);
+  pl.arrow([x, -y], 'v2', 'dot2', y === 0 ? '' : 'z̄');
+  pl.arrow([x, y], 'v1', 'dot', 'z');
+  $('n1').innerHTML = a === null ? 'z = <b>0</b>: the modulus is 0 and there is no argument.' : `z = <b>${cx(x, y)}</b> is ${num(m)} from the origin, at an angle of <b>${num(a, 10)}°</b>.`;
+  cards('c1', [['Modulus |z|', num(m)], ['Argument', a === null ? 'none' : num(a, 10) + '°'], ['Conjugate z̄', cx(x, -y)], ['z × z̄', num(x * x + y * y)]]);
+}
+
+function draw2() {
+  const p = Number($('p').value), t = Number($('t').value), q = Number($('q').value), u = Number($('u').value);
+  $('pv').textContent = num(p); $('tv').textContent = num(t) + '°'; $('qv').textContent = num(q); $('uv').textContent = num(u) + '°';
+  const z = fromPolar(p, t), w = fromPolar(q, u), v = multiply(z, w), pl = plane($('s2'), 4.4, 1);
+  pl.ring(1);
+  pl.arrow(z, 'v1', 'dot', 'z');
+  pl.arrow(w, 'v2', 'dot2', 'w');
+  pl.arrow(v, 'v3', 'dot3', 'zw');
+  const a = principal(t + u);
+  $('n2').innerHTML = `Multiply the lengths: <b>${num(p * q)}</b>. Add the angles: ${num(t)}° + ${num(u)}° points along <b>${num(a)}°</b>.`;
+  cards('c2', [['|zw|', num(p * q)], ['Argument of zw', num(a) + '°'], ['zw as a + ib', cx(v[0], v[1])]]);
+}
+
+for (const id of ['x', 'y']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['p', 't', 'q', 'u']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'The modulus and argument were checked by rebuilding x and y from them at every slider point (tests/argand-plane.test.js).',
+  'Every product was checked twice: by multiplying brackets and by multiplying lengths and adding angles.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Progressions</title>
+  <meta name="description" content="Change the first term, the step and the number of terms, and compare an arithmetic progression with a geometric one.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+svg .ax{stroke:var(--text-primary);stroke-width:1.2}
+svg .ray{stroke:var(--accent);stroke-width:7;stroke-linecap:round}
+svg .cell{fill:var(--bg-neutral);stroke:var(--border,#ccc);stroke-width:1}
+svg .row{fill:var(--card);stroke:var(--accent);stroke-width:2}
+svg .hit{fill:var(--accent);stroke:var(--accent)}
+svg .par{fill:var(--card);stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3}
+svg .bar{fill:var(--bg-neutral);stroke:var(--accent);stroke-width:1.5}
+svg .tx{font-size:11px;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+svg .on{fill:var(--card);font-weight:700}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/08-sequences-series/">Chapter 8: Sequences and Series</a></div>
+  <h1>Progressions</h1>
+  <p class="lede">An A.P. adds the same step each time. A G.P. multiplies by the same ratio.</p>
+
+  <h2>1. Arithmetic: add d (beyond your textbook)</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>a <input type="range" id="a" min="-5" max="10" step="1" value="2"> <span id="av"></span></label>
+      <label>d <input type="range" id="d" min="-4" max="5" step="1" value="3"> <span id="dv"></span></label>
+      <label>n <input type="range" id="n" min="2" max="10" step="1" value="6"> <span id="nv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 170" role="img" aria-label="Bars for the terms of an arithmetic progression"></svg></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">The filled bar is the last term.</p>
+  </div>
+
+  <h2>2. Geometric: multiply by r</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>a <input type="range" id="b" min="1" max="5" step="1" value="2"> <span id="bv"></span></label>
+      <label>r <input type="range" id="r" min="-3" max="3" step="1" value="2"> <span id="rv"></span></label>
+      <label>n <input type="range" id="m" min="2" max="8" step="1" value="5"> <span id="mv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 170" role="img" aria-label="Bars for the terms of a geometric progression"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">r = 0 is not allowed in a G.P., so it is skipped.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+</div>
+
+<script>
+/*MODEL*/
+const apTerms = (a, d, n) => Array.from({ length: n }, (_, i) => a + i * d);
+const gpTerms = (a, r, n) => Array.from({ length: n }, (_, i) => a * r ** i);
+const apSum = (a, d, n) => (n * (2 * a + (n - 1) * d)) / 2;
+const gpSum = (a, r, n) => (r === 1 ? n * a : (a * (r ** n - 1)) / (r - 1));
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+var NS = 'http://www.w3.org/2000/svg';
+var el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+var cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+var sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || (d === '-' ? '⁻' : d)).join('');
+var num = v => String(v).replace('-', '−');
+function bars(s, values, mark) {
+  s.innerHTML = '';
+  const top = Math.max(0, ...values), low = Math.min(0, ...values), span = top - low || 1;
+  const zero = 20 + 120 * top / span, w = 380 / values.length;
+  values.forEach((v, i) => {
+    const h = 120 * Math.abs(v) / span, x = 10 + i * w;
+    s.appendChild(el('rect', { x: x + 3, y: v >= 0 ? zero - h : zero, width: w - 6, height: Math.max(h, 1), rx: 3, class: i === mark ? 'hit' : 'bar' }));
+    s.appendChild(el('text', { x: x + w / 2, y: v >= 0 ? zero - h - 4 : zero + h + 12, class: 'tx' }, short(v)));
+  });
+  s.appendChild(el('line', { x1: 8, y1: zero, x2: 392, y2: zero, class: 'ax' }));
+}
+const short = v => num(Math.abs(v) >= 10000 ? v.toExponential(0) : Math.round(v * 100) / 100);
+function draw1() {
+  const a = Number($('a').value), d = Number($('d').value), n = Number($('n').value);
+  $('av').textContent = num(a); $('dv').textContent = num(d); $('nv').textContent = n;
+  const t = apTerms(a, d, n);
+  bars($('s1'), t, n - 1);
+  $('n1').innerHTML = `Terms: ${t.map(num).join(', ')}.`;
+  cards('c1', [['Term ' + n, num(t[n - 1])], ['Sum of ' + n + ' terms', num(apSum(a, d, n))]]);
+}
+function draw2() {
+  const a = Number($('b').value), r = Number($('r').value) || 1, n = Number($('m').value);
+  $('bv').textContent = a; $('rv').textContent = num(r); $('mv').textContent = n;
+  const t = gpTerms(a, r, n);
+  bars($('s2'), t, n - 1);
+  $('n2').innerHTML = `Terms: ${t.map(num).join(', ')}.`;
+  cards('c2', [['Term ' + n, num(t[n - 1])], ['Sum of ' + n + ' terms', num(gpSum(a, r, n))]]);
+}
+for (const id of ['a', 'd', 'n']) $(id).oninput = draw1;
+for (const id of ['b', 'r', 'm']) $(id).oninput = draw2;
+$('checks').innerHTML = ['Both sum formulas were compared with adding the terms one at a time (tests/progressions.test.js).'].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

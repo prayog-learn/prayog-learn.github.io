@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The two means</title>
+  <meta name="description" content="See the arithmetic mean and geometric mean of two numbers as lengths in a half circle, and place geometric means between two numbers.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+svg .ax{stroke:var(--text-primary);stroke-width:1.2}
+svg .ray{stroke:var(--accent);stroke-width:7;stroke-linecap:round}
+svg .cell{fill:var(--bg-neutral);stroke:var(--border,#ccc);stroke-width:1}
+svg .row{fill:var(--card);stroke:var(--accent);stroke-width:2}
+svg .hit{fill:var(--accent);stroke:var(--accent)}
+svg .par{fill:var(--card);stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3}
+svg .bar{fill:var(--bg-neutral);stroke:var(--accent);stroke-width:1.5}
+svg .tx{font-size:11px;fill:var(--text-primary);text-anchor:middle;font-family:inherit}
+svg .on{fill:var(--card);font-weight:700}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/08-sequences-series/">Chapter 8: Sequences and Series</a></div>
+  <h1>The two means</h1>
+  <p class="lede">For positive numbers the arithmetic mean is never smaller than the geometric mean.</p>
+
+  <h2>1. Two means in a half circle</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>a <input type="range" id="a" min="1" max="16" step="1" value="4"> <span id="av"></span></label>
+      <label>b <input type="range" id="b" min="1" max="16" step="1" value="9"> <span id="bv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 180" role="img" aria-label="Half circle with the radius as the arithmetic mean and the upright line as the geometric mean"></svg></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">The diameter is a + b. The dashed line is the radius; the thick line stands where a meets b.</p>
+  </div>
+
+  <h2>2. Geometric means between two numbers</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>start <input type="range" id="p" min="1" max="4" step="1" value="2"> <span id="pv"></span></label>
+      <label>ratio <input type="range" id="r" min="2" max="3" step="1" value="2"> <span id="rv"></span></label>
+      <label>means <input type="range" id="k" min="1" max="4" step="1" value="2"> <span id="kv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 170" role="img" aria-label="Bars for the start, the inserted means and the end"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">The filled bars are the inserted means.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+</div>
+
+<script>
+/*MODEL*/
+const am = (a, b) => (a + b) / 2;
+const gm = (a, b) => Math.sqrt(a * b);
+// start, k means, end: each term is the one before times r
+const inserted = (p, r, k) => Array.from({ length: k + 2 }, (_, i) => p * r ** i);
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+var NS = 'http://www.w3.org/2000/svg';
+var el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+var cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+var sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || (d === '-' ? '⁻' : d)).join('');
+var num = v => String(v).replace('-', '−');
+const two = v => String(Math.round(v * 100) / 100);
+function draw1() {
+  const a = Number($('a').value), b = Number($('b').value);
+  $('av').textContent = a; $('bv').textContent = b;
+  const s = $('s1'); s.innerHTML = '';
+  const u = 320 / (a + b), R = 160, base = 170, x0 = 40, cx = x0 + R, fx = x0 + a * u, h = gm(a, b) * u;
+  s.appendChild(el('path', { d: `M ${x0} ${base} A ${R} ${R} 0 0 1 ${x0 + 320} ${base}`, fill: 'none', class: 'ax' }));
+  s.appendChild(el('line', { x1: x0, y1: base, x2: x0 + 320, y2: base, class: 'ax' }));
+  s.appendChild(el('line', { x1: cx, y1: base, x2: cx, y2: base - R, class: 'par' }));
+  s.appendChild(el('line', { x1: fx, y1: base, x2: fx, y2: base - h, class: 'ray' }));
+  s.appendChild(el('text', { x: x0 + a * u / 2, y: base - 5, class: 'tx' }, 'a'));
+  s.appendChild(el('text', { x: fx + b * u / 2, y: base - 5, class: 'tx' }, 'b'));
+  $('n1').innerHTML = a === b ? `a and b are equal, so both means are <b>${a}</b>.` : `The radius (${two(am(a, b))}) is longer than the upright line (${two(gm(a, b))}).`;
+  cards('c1', [['Arithmetic mean', two(am(a, b))], ['Geometric mean', two(gm(a, b))]]);
+}
+function draw2() {
+  const p = Number($('p').value), r = Number($('r').value), k = Number($('k').value);
+  $('pv').textContent = p; $('rv').textContent = r; $('kv').textContent = k;
+  const t = inserted(p, r, k), s = $('s2'); s.innerHTML = '';
+  const top = t[t.length - 1], w = 380 / t.length;
+  t.forEach((v, i) => {
+    const h = 130 * v / top, x = 10 + i * w;
+    s.appendChild(el('rect', { x: x + 4, y: 150 - h, width: w - 8, height: h, rx: 3, class: i && i <= k ? 'hit' : 'bar' }));
+    s.appendChild(el('text', { x: x + w / 2, y: 145 - h, class: 'tx' }, String(v)));
+  });
+  const means = t.slice(1, -1);
+  $('n2').innerHTML = `Between ${p} and ${top}: <b>${means.join(', ')}</b>.`;
+  cards('c2', [['Common ratio', String(r)], ['Product of the means', String(means.reduce((x, y) => x * y, 1))]]);
+}
+for (const id of ['a', 'b']) $(id).oninput = draw1;
+for (const id of ['p', 'r', 'k']) $(id).oninput = draw2;
+$('checks').innerHTML = ['The upright line was checked against the circle, and each inserted list for a constant ratio (tests/am-gm.test.js).'].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

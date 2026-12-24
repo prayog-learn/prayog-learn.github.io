@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stretched waves, equations and largest values</title>
+  <meta name="description" content="Count the solutions of sin kx = c on a graph, then find the largest and smallest values of a cos x + b sin x + d.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.wide svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+svg .grid{stroke:var(--border);stroke-width:1}
+svg .ax{stroke:var(--text-primary);stroke-width:1.4}
+svg .g{fill:none;stroke:var(--accent);stroke-width:2.6}
+svg .lv{stroke:var(--text-muted);stroke-width:2;stroke-dasharray:6 4}
+svg .dot{fill:var(--accent)}
+svg .tx{font-size:14px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/03-trigonometry/">Chapter 3: Trigonometric Functions</a></div>
+  <h1>Equations and largest values</h1>
+  <p class="lede">Beyond your textbook, asked in the exam. Solving an equation means finding where a wave meets a level line.</p>
+
+  <h2>1. How many solutions?</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl">
+      <label>Wave <select id="fn"><option value="sin">sin kx</option><option value="cos">cos kx</option></select></label>
+      <label>k <input type="range" id="k" min="1" max="5" step="1" value="2"> <span id="kv"></span></label>
+      <label>c <input type="range" id="c" min="-1" max="1" step="0.25" value="0.5"> <span id="cv"></span></label>
+    </div>
+    <div class="wide"><svg id="s1" viewBox="0 0 400 300" role="img" aria-label="The wave, the level line and the meeting points from 0 to 360 degrees"></svg></div>
+    <div class="cards" id="c1"></div>
+  </div>
+
+  <h2>2. Largest and smallest values of a cos x + b sin x + d</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>a <input type="range" id="a" min="-6" max="6" step="1" value="3"> <span id="av"></span></label>
+      <label>b <input type="range" id="b" min="-6" max="6" step="1" value="4"> <span id="bv"></span></label>
+      <label>d <input type="range" id="d" min="-5" max="5" step="1" value="0"> <span id="dv"></span></label>
+    </div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 320" role="img" aria-label="Graph of a cos x plus b sin x plus d with its largest and smallest values"></svg></div>
+    <div class="cards" id="c2"></div>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: the angle runs from 0 to 360 degrees, both ends included. Angles are rounded to one decimal.</p>
+</div>
+
+<script>
+/*MODEL*/
+const rad = d => (d * Math.PI) / 180;
+const deg = r => (r * 180) / Math.PI;
+const wave = (fn, k) => x => (fn === 'sin' ? Math.sin(rad(k * x)) : Math.cos(rad(k * x)));
+// All x in [0, 360] degrees with sin kx = c or cos kx = c, from the general solution.
+function solve(fn, k, c) {
+  const base = fn === 'sin' ? [deg(Math.asin(c)), 180 - deg(Math.asin(c))] : [deg(Math.acos(c)), -deg(Math.acos(c))];
+  const out = [];
+  for (let n = -1; n <= k + 1; n++) {
+    for (const u of base) {
+      const x = (u + 360 * n) / k;
+      if (x > -1e-9 && x < 360 + 1e-9 && !out.some(y => Math.abs(y - x) < 1e-6)) out.push(Math.abs(x) < 1e-9 ? 0 : x);
+    }
+  }
+  return out.sort((p, q) => p - q);
+}
+const comb = (a, b, d) => x => a * Math.cos(rad(x)) + b * Math.sin(rad(x)) + d;
+function extremes(a, b, d) {
+  const R = Math.hypot(a, b);
+  const at = R === 0 ? null : (deg(Math.atan2(b, a)) + 360) % 360;
+  return { R, max: d + R, min: d - R, atMax: at, atMin: at === null ? null : (at + 180) % 360 };
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const num = (v, p = 100) => String(Math.round((Math.abs(v) < 1e-9 ? 0 : v) * p) / p).replace('-', '−');
+const cards = (id, rows) => { $(id).innerHTML = rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join(''); };
+const X = d => 30 + (d / 360) * 350;
+
+function frame(s, Y, levels, height) {
+  s.innerHTML = '';
+  for (let d = 0; d <= 360; d += 90) {
+    s.appendChild(el('line', { x1: X(d), y1: 20, x2: X(d), y2: height - 35, class: 'grid' }));
+    s.appendChild(el('text', { x: X(d), y: height - 12, class: 'tx' }, `${d}°`));
+  }
+  for (const v of levels) {
+    s.appendChild(el('line', { x1: 30, y1: Y(v), x2: 380, y2: Y(v), class: 'grid' }));
+    s.appendChild(el('text', { x: 14, y: Y(v) + 5, class: 'tx' }, num(v)));
+  }
+  s.appendChild(el('line', { x1: 30, y1: Y(0), x2: 380, y2: Y(0), class: 'ax' }));
+  s.appendChild(el('line', { x1: 30, y1: 20, x2: 30, y2: height - 35, class: 'ax' }));
+}
+function curve(s, f, Y) {
+  let d = '';
+  for (let i = 0; i <= 1440; i++) d += `${i ? 'L' : 'M'}${X(i / 4).toFixed(1)} ${Y(f(i / 4)).toFixed(1)}`;
+  s.appendChild(el('path', { d, class: 'g' }));
+}
+
+function draw1() {
+  const fn = $('fn').value, k = Number($('k').value), c = Number($('c').value), s = $('s1');
+  const Y = v => 140 - v * 100;
+  $('kv').textContent = String(k); $('cv').textContent = num(c);
+  frame(s, Y, [-1, 1], 300);
+  s.appendChild(el('line', { x1: 30, y1: Y(c), x2: 380, y2: Y(c), class: 'lv' }));
+  curve(s, wave(fn, k), Y);
+  const xs = solve(fn, k, c);
+  for (const x of xs) s.appendChild(el('circle', { cx: X(x), cy: Y(c), r: 5.5, class: 'dot' }));
+  $('n1').innerHTML = `${fn} ${k === 1 ? '' : k}x = ${num(c)} has <b>${xs.length}</b> solution${xs.length === 1 ? '' : 's'} from 0° to 360°.`;
+  cards('c1', [['Number of solutions', String(xs.length)], ['Waves in 360°', String(k)], ['First solutions', xs.slice(0, 3).map(x => `${num(x, 10)}°`).join(', ')]]);
+}
+
+function draw2() {
+  const a = Number($('a').value), b = Number($('b').value), d = Number($('d').value), s = $('s2');
+  const e = extremes(a, b, d), top = 14, Y = v => 150 - (v / top) * 125;
+  $('av').textContent = num(a); $('bv').textContent = num(b); $('dv').textContent = num(d);
+  frame(s, Y, [-10, -5, 5, 10], 320);
+  for (const v of [e.max, e.min]) s.appendChild(el('line', { x1: 30, y1: Y(v), x2: 380, y2: Y(v), class: 'lv' }));
+  curve(s, comb(a, b, d), Y);
+  if (e.atMax !== null) for (const [x, v] of [[e.atMax, e.max], [e.atMin, e.min]]) s.appendChild(el('circle', { cx: X(x), cy: Y(v), r: 6, class: 'dot' }));
+  $('n2').innerHTML = e.atMax === null ? `With a = 0 and b = 0 the value is always <b>${num(d)}</b>.` : `Largest <b>${num(e.max)}</b> at ${num(e.atMax, 10)}°, smallest <b>${num(e.min)}</b> at ${num(e.atMin, 10)}°.`;
+  cards('c2', [['Amplitude √(a² + b²)', num(e.R)], ['Largest value', num(e.max)], ['Smallest value', num(e.min)]]);
+}
+
+for (const id of ['fn', 'k', 'c']) { $(id).oninput = draw1; $(id).onchange = draw1; }
+for (const id of ['a', 'b', 'd']) { $(id).oninput = draw2; $(id).onchange = draw2; }
+$('checks').innerHTML = [
+  'Every solution count was checked against a fine search along the graph (tests/trig-waves.test.js).',
+  'The largest and smallest values were checked against the values of the expression at many angles.',
+].map(t => `<li>${t}</li>`).join('');
+draw1();
+draw2();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>

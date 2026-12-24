@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head><base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subsets, the power set and intervals</title>
+  <meta name="description" content="Choose which elements go in to build every subset of a set and see why there are 2 to the power n of them. Then combine two intervals on a number line.">
+  <link rel="stylesheet" href="../shared/lab.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0;font-size:13px;color:var(--text-secondary)}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{width:150px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+.card{background:var(--bg-neutral);border-radius:var(--radius);padding:.6rem .9rem}
+.card .k{font-size:12px;color:var(--text-secondary)}.card .v{font-size:16px;font-weight:500;color:var(--text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.narr{font-size:15px;color:var(--text-primary);min-height:44px;margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--bg-neutral)}
+.note{font-size:13px;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13px;padding:4px 8px;border:1px solid var(--border);border-radius:999px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.chip.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.wide svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+:root{--ci:#4a86e8;--cj:#e8963a;--cr:#8a5bc7}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ci:#5b95f0;--cj:#f0a24f;--cr:#a47ad8}}
+svg .ax{stroke:var(--text-secondary);stroke-width:1.5}
+svg .tk{font-size:12px;fill:var(--text-secondary);text-anchor:middle;font-family:inherit}
+svg .nm{font-size:14px;fill:var(--text-primary);font-family:inherit}
+</style>
+</head>
+<body><div style="background:#fff4d6;color:#5c4300;padding:8px 14px;font:14px/1.4 system-ui,sans-serif;border-bottom:1px solid #ecd9a0"><strong>Draft:</strong> made with AI, not yet checked by a teacher. May contain mistakes. Not for exam preparation yet.</div>
+<div class="wrap">
+  <div class="crumb"><a href="../../../../../">Prayog Learn</a> / Mathematics / <a href="../../../../../class-11/mathematics/01-sets/">Chapter 1: Sets</a></div>
+  <h1>Subsets, the power set and intervals</h1>
+  <p class="lede">Each subset is a list of yes and no answers: is this element in? That is why a set with n elements has 2 to the power n subsets.</p>
+
+  <h2>1. Build a subset</h2>
+  <div class="panel">
+    <div class="narr" id="n1" aria-live="polite"></div>
+    <div class="ctl"><label>Size of the set, n <input type="range" id="size" min="0" max="5" step="1" value="3"> <b id="sizev"></b></label></div>
+    <div class="ctl" id="s1">
+      <label><input type="checkbox" id="e1"> 2 in</label>
+      <label><input type="checkbox" id="e2"> 3 in</label>
+      <label><input type="checkbox" id="e3"> 5 in</label>
+      <label><input type="checkbox" id="e4"> 7 in</label>
+      <label><input type="checkbox" id="e5"> 11 in</label>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="cards" id="c1"></div>
+    <p class="note">Each pill is one subset. The list of all of them is the power set (beyond your textbook). The highlighted pill is the subset your ticks make.</p>
+  </div>
+
+  <h2>2. Two intervals on a number line</h2>
+  <div class="panel">
+    <div class="narr" id="n2" aria-live="polite"></div>
+    <div class="ctl">
+      <label>I from <input type="range" id="a1" min="-8" max="8" step="1" value="-4"></label>
+      <label>I to <input type="range" id="b1" min="-8" max="8" step="1" value="3"></label>
+      <label><input type="checkbox" id="l1" checked> left end in</label>
+      <label><input type="checkbox" id="r1"> right end in</label>
+    </div>
+    <div class="ctl">
+      <label>J from <input type="range" id="a2" min="-8" max="8" step="1" value="1"></label>
+      <label>J to <input type="range" id="b2" min="-8" max="8" step="1" value="6"></label>
+      <label><input type="checkbox" id="l2"> left end in</label>
+      <label><input type="checkbox" id="r2" checked> right end in</label>
+    </div>
+    <div class="ctl"><label>Result <select id="iop"><option value="and">in both I and J</option><option value="or">in I or J</option><option value="idiff">in I but not J</option><option value="not">not in I</option></select></label></div>
+    <div class="wide"><svg id="s2" viewBox="0 0 400 190" role="img" aria-label="Number line with interval I, interval J and the result"></svg></div>
+    <div class="cards" id="c2"></div>
+    <p class="note">A filled dot means the end belongs, an open dot means it does not. If "from" is larger than "to", the two are swapped. When both sit on one number, the interval holds that single point only if both ends are in.</p>
+  </div>
+
+  <h2>How we checked it</h2>
+  <ul id="checks"></ul>
+  <p class="note">Limits: sets of at most 5 elements; interval ends are whole numbers from −8 to 8.</p>
+</div>
+
+<script>
+/*MODEL*/
+const ELEMENTS = [2, 3, 5, 7, 11];
+// All subsets of the first n elements, listed by the yes/no pattern 0 to 2^n - 1.
+function allSubsets(n) { return Array.from({ length: 1 << n }, (_, m) => ELEMENTS.slice(0, n).filter((_, i) => m & (1 << i))); }
+function subsetMask(ticks, n) { return ticks.slice(0, n).reduce((m, t, i) => m + (t ? 1 << i : 0), 0); }
+function makeInterval(a, b, left, right) { return a <= b ? { a, b, left, right } : { a: b, b: a, left: right, right: left }; }
+const has = (I, x) => (x > I.a || (x === I.a && I.left)) && (x < I.b || (x === I.b && I.right));
+const OPS = { and: (i, j) => i && j, or: (i, j) => i || j, idiff: (i, j) => i && !j, not: (i, j) => !i };
+// The result as a list of pieces. Membership can only change at an end of I or J, so test every end and
+// the middle of every gap between them, then join neighbouring pieces that are both in.
+function combine(I, J, op) {
+  const inSet = x => OPS[op](has(I, x), has(J, x));
+  const ends = [...new Set([I.a, I.b, J.a, J.b])].sort((x, y) => x - y);
+  const cells = [{ lo: -Infinity, hi: ends[0], point: false, probe: ends[0] - 1 }];
+  ends.forEach((e, k) => {
+    cells.push({ lo: e, hi: e, point: true, probe: e });
+    const next = k + 1 < ends.length ? ends[k + 1] : Infinity;
+    cells.push({ lo: e, hi: next, point: false, probe: next === Infinity ? e + 1 : (e + next) / 2 });
+  });
+  const out = [];
+  let cur = null;
+  for (const c of cells) {
+    if (!inSet(c.probe)) { cur = null; continue; }
+    if (!cur) { cur = { a: c.lo, b: c.hi, left: c.point, right: c.point }; out.push(cur); }
+    else { cur.b = c.hi; cur.right = c.point; }
+  }
+  return out;
+}
+const show = v => (v === Infinity ? '∞' : v === -Infinity ? '−∞' : String(v).replace('-', '−'));
+function notation(pieces) {
+  if (!pieces.length) return 'empty set';
+  return pieces.map(p => (p.a === p.b ? `{${show(p.a)}}` : `${p.left ? '[' : '('}${show(p.a)}, ${show(p.b)}${p.right ? ']' : ')'}`)).join(' ∪ ');
+}
+/*END MODEL*/
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const set = xs => (xs.length ? '{' + xs.join(', ') + '}' : '∅');
+const cards = rows => rows.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+function drawSubsets() {
+  const n = +$('size').value;
+  $('sizev').textContent = n;
+  const ticks = [1, 2, 3, 4, 5].map(i => { const c = $('e' + i); c.disabled = i > n; c.parentElement.style.opacity = i > n ? .35 : 1; return c.checked; });
+  const list = allSubsets(n), m = subsetMask(ticks, n);
+  $('chips').innerHTML = list.map((s, i) => `<span class="chip${i === m ? ' on' : ''}">${set(s)}</span>`).join('');
+  $('n1').innerHTML = `A = <b>${set(ELEMENTS.slice(0, n))}</b>. Your subset is <b>${set(list[m])}</b>.`;
+  $('c1').innerHTML = cards([['Subsets of A', `2<sup>${n}</sup> = ${list.length}`], ['Proper subsets', list.length - 1], ['Elements of P(A)', list.length], ['Size of your subset', list[m].length]]);
+}
+
+const X = v => 200 + v * 22;
+function drawLine() {
+  const num = id => +$(id).value, on = id => $(id).checked;
+  const I = makeInterval(num('a1'), num('b1'), on('l1'), on('r1')), J = makeInterval(num('a2'), num('b2'), on('l2'), on('r2'));
+  const op = $('iop').value, res = combine(I, J, op);
+  const s = $('s2'); s.innerHTML = '';
+  const row = (y, label, colour, pieces) => {
+    s.appendChild(el('line', { x1: 10, x2: 390, y1: y, y2: y, class: 'ax' }));
+    s.appendChild(el('text', { x: 10, y: y - 10, class: 'nm' }, label));
+    for (const p of pieces) {
+      const x1 = p.a === -Infinity ? 6 : X(p.a), x2 = p.b === Infinity ? 394 : X(p.b);
+      s.appendChild(el('line', { x1, x2, y1: y, y2: y, stroke: colour, 'stroke-width': 7 }));
+      for (const [v, inc] of [[p.a, p.left], [p.b, p.right]]) if (Number.isFinite(v)) s.appendChild(el('circle', { cx: X(v), cy: y, r: 6, fill: inc ? colour : 'var(--card)', stroke: colour, 'stroke-width': 3 }));
+    }
+  };
+  // a single point with an open end is empty, so it gets no drawing
+  const own = K => (K.a < K.b || (K.left && K.right) ? [K] : []);
+  row(36, 'I', 'var(--ci)', own(I));
+  row(86, 'J', 'var(--cj)', own(J));
+  row(146, 'Result', 'var(--cr)', res);
+  for (let v = -8; v <= 8; v += 2) { s.appendChild(el('line', { x1: X(v), x2: X(v), y1: 160, y2: 166, class: 'ax' })); s.appendChild(el('text', { x: X(v), y: 182, class: 'tk' }, show(v))); }
+  const one = K => notation(own(K));
+  $('n2').innerHTML = `I = <b>${one(I)}</b>, J = <b>${one(J)}</b>. Result: <b>${notation(res)}</b>.`;
+  $('c2').innerHTML = cards([['I', one(I)], ['J', one(J)], ['Result', notation(res)]]);
+}
+
+for (const id of ['size', 'e1', 'e2', 'e3', 'e4', 'e5']) { $(id).oninput = drawSubsets; $(id).onchange = drawSubsets; }
+for (const id of ['a1', 'b1', 'l1', 'r1', 'a2', 'b2', 'l2', 'r2', 'iop']) { $(id).oninput = drawLine; $(id).onchange = drawLine; }
+$('checks').innerHTML = [
+  'The subset lists for n = 0 to 5 were checked: 2 to the power n different sets, each inside A (tests/subsets-intervals.test.js).',
+  'Thousands of random pairs of intervals were checked point by point against plain inequalities.',
+].map(t => `<li>${t}</li>`).join('');
+drawSubsets(); drawLine();
+</script>
+<script src="../shared/guide.js"></script>
+<p style="text-align:center;font:13px/1.4 system-ui,sans-serif;color:#5b6776;padding:12px">Prayog Learn is independent and is not connected with NCERT, CBSE or NTA. Draft demo for our own team.</p></body>
+</html>
